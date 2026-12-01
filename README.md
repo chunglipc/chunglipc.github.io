@@ -55,6 +55,11 @@
 - 首頁有 schema.org「Church」結構化資料（地址、電話、聚會時間），方便 Google 顯示。
 
 ## 上線（GitHub Pages）
+**已上線**：https://felixleong3636.github.io/clpc-website/ （程式庫：https://github.com/felixleong3636/clpc-website）
+
+**之後要改網站**：在這個資料夾改好檔案後執行 `git add -A`、`git commit -m "說明"`、`git push`，約 1 分鐘後網站自動更新。
+
+首次設定步驟（已完成，留作紀錄）：
 1. 用教會的 GitHub 帳號建立一個新的 repository（例如 `clpc-website`），把 `church-website` 資料夾裡的所有檔案（含 `.github`）上傳到 `main` 分支。
 2. 到 repository 的 **Settings → Pages**，Source 選 **GitHub Actions**。
 3. 到 **Actions** 分頁，打開「Deploy site」，按 **Run workflow**。完成後會顯示網址。
