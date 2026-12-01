@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>舊堂 360° 參觀｜中壢長老教會</title>
+  <meta name="description" content="在舊堂拆除前留下的 360° 全景紀錄：B1 主日學、副堂、教室、牧師辦公室到頂樓。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="&#20013;&#22754;&#38263;&#32769;&#25945;&#26371;">
+  <meta property="og:title" content="舊堂 360° 參觀｜中壢長老教會">
+  <meta property="og:description" content="在舊堂拆除前留下的 360° 全景紀錄：B1 主日學、副堂、教室、牧師辦公室到頂樓。">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f26b1d">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5.15.1/index.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/compass-plugin@5.15.1/index.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="tour-page">
+
+<main class="tour">
+  <div class="tour-stage" aria-label="360° 全景，拖曳環看"></div>
+
+  <div class="tour-head">
+    <p class="eyebrow">OLD SANCTUARY · 360° TOUR</p>
+    <h1 class="zh-heavy">走進舊堂</h1>
+    <p class="tour-place"><b class="tour-floor">1F</b><span class="tour-room">副堂</span></p>
+  </div>
+
+  <!-- 樓層剖面（點樓層切換） -->
+  <nav class="floors" aria-label="選擇樓層"></nav>
+
+  <!-- 同樓層的視角縮圖 -->
+  <div class="views" aria-label="同樓層的位置"></div>
+
+  <div class="tour-tools">
+    <button type="button" class="tbtn" data-act="prev" aria-label="上一個位置">←</button>
+    <button type="button" class="tbtn" data-act="auto" aria-label="自動旋轉" aria-pressed="true">⟳</button>
+    <button type="button" class="tbtn" data-act="next" aria-label="下一個位置">→</button>
+    <button type="button" class="tbtn" data-act="gyro" aria-label="轉動手機環看" title="轉動手機環看" hidden>📱</button>
+    <button type="button" class="tbtn" data-act="full" aria-label="全螢幕" title="全螢幕">⛶</button>
+  </div>
+  <p class="tour-hint">拖曳環看・點地上的箭頭走到下一個房間</p>
+</main>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+  "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+  "@photo-sphere-viewer/virtual-tour-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5.15.1/index.module.js",
+  "@photo-sphere-viewer/markers-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.module.js",
+  "@photo-sphere-viewer/compass-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/compass-plugin@5.15.1/index.module.js",
+  "@photo-sphere-viewer/autorotate-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/autorotate-plugin@5.15.1/index.module.js",
+  "@photo-sphere-viewer/gyroscope-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/gyroscope-plugin@5.15.1/index.module.js"
+} }
+</script>
+<script src="js/main.js"></script>
+<script type="module" src="js/tour.js"></script>
+</body>
+</html>

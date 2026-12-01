@@ -1,0 +1,66 @@
+# 中壢長老教會網站
+
+純 HTML / CSS / JS，不需要安裝任何套件，可直接放到任何靜態網站空間（GitHub Pages、Netlify、學校或教會主機皆可）。
+
+## 檔案
+| 檔案 | 內容 |
+|---|---|
+| `index.html` | 首頁 |
+| `about.html` | 關於我們／信仰／牧者 |
+| `worship.html` | 聚會時間、交通地圖 |
+| `groups.html` | 團契、事工課程、講道 |
+| `rebuild.html` | 教會重建計畫（時間軸、奉獻帳戶） |
+| `news.html` | 最新消息 |
+| `css/style.css` | 全站樣式（顏色在最上方 `:root`） |
+| `js/main.js` | 共用選單、頁尾、聯絡資訊（改這裡全站一起更新） |
+
+## 常見修改
+- **新增消息**：在 `news.html` 複製一個 `<article class="news-card">…</article>`，修改日期、標題、內容；`data-cat` 填分類（建堂／活動／課程／讀經／徵才）。首頁的 3 則消息在 `index.html` 的「最新消息」區塊。
+- **新增講道**：在 `groups.html` 的 `#sermons` 複製一個 `<div class="sermon">`。
+- **直播連結**：`groups.html` 搜尋 `TODO`，把 `href="#"` 換成 YouTube 頻道網址。
+- **重建進度**：`rebuild.html` 的時間軸，完成的項目 class 用 `tl-item done`，進行中用 `tl-item now`。標示「待補」的地方請補上正確資訊。
+
+## 3D 與空拍
+- **首頁 3D 導覽**（`js/hero3d.js`）：可切換「舊堂」（依 2026 年空拍影像建模）與「新堂」（示意）。熱點 A–E 的文字在檔案最上方的 `MODES`。
+- **新堂 3D（建築師模型）**：`models/newchurch.glb`（桌機，約 10 MB）、`models/newchurch-m.glb`（手機，約 3 MB），由建築師的 `中壢長老教會3D模型.skp`（SketchUp 2024）用 Blender 5.3＋開源外掛 [Sketchup_Importer](https://github.com/RedHaloStudio/Sketchup_Importer) 0.27 轉出：只留建築本體、刪掉周邊街景／家具／人物／地下室，貼圖縮到 512（手機 256），Draco 壓縮。
+  - 建堂頁 `rebuild.html#model`：可旋轉縮放的展示（`js/newchurch3d.js`），捲到附近才下載；載入前顯示 `media/newchurch-poster.webp`。
+  - 首頁 3D：先顯示示意模型，按「新堂」時才下載建築師模型並替換（同大小，熱點不用改）。
+  - 建築師之後若改設計：重新匯入新的 `.skp`、輸出同檔名的兩個 `.glb` 覆蓋即可。
+- **舊堂空拍捲動**（`rebuild.html#drone`、`js/drone.js`）：影格在 `media/drone/`（116 張，取自空拍影片 263–292 秒）。字幕在 `rebuild.html` 的 `.cap`，`data-at` 是出現的捲動進度（0–1）。
+
+- **舊堂 360° 參觀**（`tour.html`、`js/tour.js`）：使用開源的 [Photo Sphere Viewer](https://github.com/mistic100/Photo-Sphere-Viewer)（MIT）＋虛擬導覽外掛。42 張全景在 `media/pano/`（已縮成 4096×2048，原檔在 `D:\建堂\360中壢教會`）。名稱與樓層在 `tour.js` 的 `PANOS`；網址加 `#p15` 可直接開某一張。
+  - **校正地上的箭頭**：打開 `tour.html?edit`，在左側面板點一個目的地，再點畫面上通往那裡的門口或樓梯。全部校正完按「複製全部設定」，貼進 `js/tour-links.json` 存檔即可。
+  - **回憶標記**：在 `tour.js` 的 `MEMORIES` 加上 `{ node, yaw, pitch, title, text }`（座標可用校正模式點選取得）。
+
+## 相簿與行事曆
+- **相簿**（`photos.html`）：使用 [PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe)（MIT）。照片清單在 `js/gallery-data.js`，照片放 `media/gallery/`（大圖約 1600 寬、縮圖約 600 寬），每張填 `src`、`thumb`、`w`、`h`、`caption`；舊堂照片加 `tour: 'p01'` 會出現「走進 360°」連結。
+- **行事曆**（`news.html` 上方）：使用 [FullCalendar](https://github.com/fullcalendar/fullcalendar)（MIT）。每週聚會與特別活動在 `js/calendar.js` 的 `WEEKLY`、`EVENTS`。
+  - 想改成同工直接在 Google 日曆維護：把日曆設為公開，到 Google Cloud 建立 Calendar API 金鑰，填進 `calendar.js` 最上方的 `GOOGLE.apiKey` 與 `GOOGLE.calendarId`。
+
+## YouTube 頻道聯動
+- 首頁「在家也能一起敬拜」與團契頁「主日的話語」會自動顯示頻道最新的主日講道與短片（`js/youtube.js`）。
+- 影片清單存在 `js/videos.js`，**更新方式**：在 `church-website` 資料夾執行
+  `powershell -ExecutionPolicy Bypass -File update-videos.ps1`
+  （讀取頻道的公開 RSS，不需要 API 金鑰）。
+- **已設定自動排程**：Windows 工作排程器裡的「ChungliChurch-UpdateYouTube」，每週日 13:00 與 20:00 自動執行（電腦當時關機的話，開機後會補跑）。要停用可在工作排程器裡停用或刪除該工作。
+- 注意：排程只更新**這台電腦上**的檔案；網站上線後，還需要把更新後的 `js/videos.js` 上傳到網站主機（或改用 GitHub Actions 自動更新）。
+- 講道標題格式「【講題】講員 | 台語禮拜LIVE直播 | 中壢長老教會 | 2026.11.22」會自動拆成講題、講員、語言、日期；維持這個命名習慣即可。
+- 播放器採「點了才載入」＋ youtube-nocookie 隱私模式，不拖慢網頁。
+
+## 效能與分享
+- 360° 全景是 WebP：桌機載 `pXX.webp`（4096 寬），手機或省流量模式載 `pXX-m.webp`（2048 寬），手機只預載同一層。
+- 舊堂空拍：桌機用 `media/drone/dXXXX.jpg`，手機用 `mXXXX.webp`（640 寬）。
+- 首頁 3D 在手機上關閉陰影、降低解析度、少畫一圈街廓；全站 three.js 統一為 0.185.1。
+- 分享預覽圖：`media/og.jpg`（1200×630）。網站上線後，請把各頁 `og:image` 改成完整網址（例如 `https://你的網域/media/og.jpg`），LINE/Facebook 才抓得到。
+- 首頁有 schema.org「Church」結構化資料（地址、電話、聚會時間），方便 Google 顯示。
+
+## 上線（GitHub Pages）
+1. 用教會的 GitHub 帳號建立一個新的 repository（例如 `clpc-website`），把 `church-website` 資料夾裡的所有檔案（含 `.github`）上傳到 `main` 分支。
+2. 到 repository 的 **Settings → Pages**，Source 選 **GitHub Actions**。
+3. 到 **Actions** 分頁，打開「Deploy site」，按 **Run workflow**。完成後會顯示網址。
+4. 之後每週日 13:00、20:00 會自動抓 YouTube 新影片並重新部署，本機排程可以停用。
+5. 部署時會自動：把 `og:image` 改成完整網址、產生 `sitemap.xml`、填好 `robots.txt`。
+6. 要用自己的網域：Settings → Pages → Custom domain 填網域，再到網域商設定 DNS（CNAME 指向 `帳號.github.io`）。
+
+## 本機預覽
+在 PowerShell 執行：`powershell -ExecutionPolicy Bypass -File church-website\serve.ps1`，再打開 http://localhost:8080

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教會重建計畫｜中壢長老教會</title>
+  <meta name="description" content="中壢長老教會設教 140 週年，舊堂拆除、新堂動土。邀請您一同禱告、奉獻、參與建堂。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="&#20013;&#22754;&#38263;&#32769;&#25945;&#26371;">
+  <meta property="og:title" content="教會重建計畫｜中壢長老教會">
+  <meta property="og:description" content="中壢長老教會設教 140 週年，舊堂拆除、新堂動土。邀請您一同禱告、奉獻、參與建堂。">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f26b1d">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="page-hero sky">
+  <div class="wrap">
+    <p class="eyebrow">THE NEXT 140 YEARS</p>
+    <h1 class="display" style="margin-top:14px">Together We Build, Together We Bless</h1>
+    <p class="zh-heavy">同心建造<br>代代蒙福</p>
+    <p class="lead">「建造神的教會，從禱告開始。」在設教 140 週年，我們拆除陪伴了半世紀的 1974 年禮拜堂，在原址為下一代建造新的教會大樓。</p>
+    <div class="chips">
+      <span class="chip on">禱告</span><span class="chip">奉獻</span><span class="chip">參與</span>
+    </div>
+  </div>
+</section>
+
+<!-- 經文大字 -->
+<section class="pad">
+  <div class="wrap">
+    <p class="manifesto reveal" style="font-size:clamp(28px,4.6vw,60px)">
+      <span class="en-line">NEHEMIAH 1:4–11</span>
+      我聽見這話，就坐下哭泣，<br>
+      悲哀幾日，在天上的神面前<span class="circled">禁食祈禱<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 60 C 6 22, 96 2, 164 14 C 206 24, 198 82, 118 92 C 54 98, 4 80, 20 44 C 30 24, 74 14, 112 12"/></svg></span>。
+    </p>
+    <p style="text-align:center;margin-top:20px;font-size:14px;color:var(--ink-soft)">尼希米記 1:4（和合本）</p>
+  </div>
+</section>
+
+<!-- 新堂 3D：建築師 SketchUp 模型轉檔（js/newchurch3d.js） -->
+<section class="pad on-white" id="model">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">The New Church</span><span class="zh">新堂 3D 模型</span></div>
+    <p class="lead reveal" style="max-width:720px">這是建築師提供的新堂設計模型。拖曳可以轉一圈，滾輪或雙指可以拉近，看看我們一起盼望的家。</p>
+    <div class="nc reveal" data-newchurch>
+      <div class="nc-stage">
+        <img class="nc-poster" src="media/newchurch-poster.webp" alt="新堂設計模型外觀" loading="lazy">
+        <div class="nc-load" aria-hidden="true"><span>模型載入中…</span><b><i></i></b></div>
+      </div>
+      <div class="nc-views" role="group" aria-label="切換視角">
+        <button type="button" class="chip on" data-view="overview">全景</button>
+        <button type="button" class="chip" data-view="street">街道視角</button>
+        <button type="button" class="chip" data-view="top">鳥瞰</button>
+        <button type="button" class="chip" data-view="back">背面</button>
+      </div>
+      <p class="nc-note">設計階段模型，實際以施工圖與完工為準。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 舊堂空拍：捲動控制的環繞飛行（影格在 media/drone/，共 116 張） -->
+<section class="drone" id="drone" data-drone data-frames="116" data-path="media/drone/d" aria-label="舊堂空拍環繞">
+  <div class="drone-sticky">
+    <canvas class="drone-canvas" aria-hidden="true"></canvas>
+    <div class="drone-shade"></div>
+    <div class="drone-head">
+      <p class="eyebrow" style="color:#fff">AERIAL · 舊堂空拍</p>
+      <p class="display">FAREWELL, OLD SANCTUARY</p><h2 class="zh-heavy">告別舊堂</h2>
+    </div>
+    <div class="drone-captions">
+      <p class="cap" data-at="0"><b>1974.10.27</b>三層樓禮拜堂落成獻堂</p>
+      <p class="cap" data-at="0.28"><b>中平路上</b>白色鐘塔，陪伴一代又一代</p>
+      <p class="cap" data-at="0.56"><b>2025.10.26</b>惜別感恩禮拜，向舊堂道別</p>
+      <p class="cap" data-at="0.8"><b>2026.11.01</b>拆除動土・同心建造，代代蒙福</p>
+    </div>
+    <div class="drone-bar"><span></span></div>
+    <p class="drone-hint">往下捲動，環繞舊堂 ↓</p>
+    <p class="drone-loading">空拍影像載入中…</p>
+    <a class="btn primary drone-cta" href="tour.html">360° 走進舊堂 <span class="arr">→</span></a>
+  </div>
+</section>
+
+<!-- 建堂異象（資料來源：建堂網站） -->
+<section class="pad on-white" style="border-top:1.5px solid #111;border-bottom:1.5px solid #111">
+  <div class="wrap split">
+    <div class="reveal">
+      <h2 class="stack-title">建堂的目的<br>與異象</h2>
+      <p class="zh-sub">OUR VISION</p>
+      <div class="info-grid" style="grid-template-columns:1fr;gap:14px;margin-top:10px">
+        <div class="info"><h3>01 · Open Door</h3><p class="zh">廣傳福音的平台</p><p>向社區打開大門，讓未信者進入上帝的家。</p></div>
+        <div class="info"><h3>02 · Serve</h3><p class="zh">服務共好的中心</p><p>結合托育、日照等事工，關懷社區、回應需要。</p></div>
+        <div class="info"><h3>03 · Disciple</h3><p class="zh">培育門徒的搖籃</p><p>使信徒在真理中紮根，生命不斷成長。</p></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="frame" style="padding:0;overflow:hidden">
+        <i class="c1"></i><i class="c2"></i>
+        <img src="https://static.wixstatic.com/media/0f1f7a_2a9ae3c1f482419d85b982b131fda7dd~mv2.jpg/v1/fill/w_1280,h_720,q_85/render.jpg" alt="新堂外觀示意圖：紅磚立面的教會大樓" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;object-position:85% 50%">
+        <span class="tag" style="left:20px;bottom:-14px;background:#ff6a13">新堂外觀示意</span>
+      </div>
+      <p style="margin-top:30px;font-size:14px;color:var(--ink-soft)">在首頁的 3D 導覽切換「新堂」，可以 360° 轉動看新堂示意模型。</p>
+      <p style="margin-top:14px"><a class="btn" href="index.html">看 3D 新堂 <span class="arr">→</span></a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 奉獻進度 -->
+<section class="pad on-ink">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Building Fund</span><span class="zh">建堂奉獻</span></div>
+    <div class="reveal" style="max-width:880px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div>
+          <p style="font-size:14px;opacity:.75">已奉獻（截至 2025 年 12 月 7 日）</p>
+          <p style="font-family:Inter,sans-serif;font-weight:500;font-size:clamp(40px,7vw,80px);line-height:1;letter-spacing:-.02em">$<span data-count="94966044">94,966,044</span></p>
+        </div>
+        <div style="text-align:right">
+          <p style="font-size:14px;opacity:.75">第一階段目標</p>
+          <p style="font-family:Inter,sans-serif;font-weight:500;font-size:clamp(22px,3vw,32px)">$170,000,000</p>
+        </div>
+      </div>
+      <div class="progress" data-progress="55.9"><div class="bar"></div><div class="lbl"><span>55.9%</span><span>同心建造</span></div></div>
+      <p style="margin-top:16px;font-size:13.5px;opacity:.75">數字取自建堂網站，最新進度請見 <a href="https://chunglipc.wixsite.com/chunglipc" target="_blank" rel="noopener">興起建造｜建堂網站 ↗</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 時間軸（資料來源：建堂網站、主日週報） -->
+<section class="pad" id="timeline">
+  <div class="wrap split tl-split">
+    <div class="reveal">
+      <h2 class="stack-title">建堂進度</h2>
+      <p class="zh-sub">TIMELINE</p>
+      <p class="prose">從地質鑽探、設立法人、遷入臨時會堂，到舊堂拆除動土，每一步都是會眾同心禱告的成果。請繼續為工程平安、經費預備與遴選營造商禱告。</p>
+      <p style="margin-top:22px"><a class="btn" href="https://chunglipc.wixsite.com/chunglipc" target="_blank" rel="noopener">建堂網站完整紀錄 <span class="arr">↗</span></a></p>
+    </div>
+    <div class="timeline reveal">
+      <div class="tl-item done"><div class="tl-date">2023.10</div><div class="tl-dot"></div><div class="tl-body"><h3>完成地質鑽探工程</h3><p>2023 年 10 月 6 日完成，為新堂設計做準備。</p></div></div>
+      <div class="tl-item done"><div class="tl-date">2024.03</div><div class="tl-dot"></div><div class="tl-body"><h3>建堂法人設立登記</h3><p>財團法人台灣基督長老教會新竹中會中壢教會設立登記。</p></div></div>
+      <div class="tl-item done"><div class="tl-date">2024.06</div><div class="tl-dot"></div><div class="tl-body"><h3>承租臨時禮拜堂</h3><p>承租中平路第一銀行大樓 6、7 樓，9 月起進行隔間施工。</p></div></div>
+      <div class="tl-item done"><div class="tl-date">2025.10.26</div><div class="tl-dot"></div><div class="tl-body"><h3>惜別感恩禮拜</h3><p>在 1974 年落成的禮拜堂，獻上最後的感恩敬拜。</p></div></div>
+      <div class="tl-item done"><div class="tl-date">2025.11.02</div><div class="tl-dot"></div><div class="tl-body"><h3>臨時會堂啟用</h3><p>重建期間主日禮拜改在中平路 155 號 6 樓舉行。</p></div></div>
+      <div class="tl-item done"><div class="tl-date">2025.12</div><div class="tl-dot"></div><div class="tl-body"><h3>拆除及建造執照送件</h3><p>土地重建計畫依危老條例送件審查。</p></div></div>
+      <div class="tl-item done"><div class="tl-date">2026.11.01</div><div class="tl-dot"></div><div class="tl-body"><h3>舊堂拆除動土禮拜</h3><p>台華語合場禮拜後，全體在舊堂廣場舉行拆除動土祝福禱告。</p></div></div>
+      <div class="tl-item now"><div class="tl-date">NOW</div><div class="tl-dot"></div><div class="tl-body"><h3>拆除與遴選營造商</h3><p>請為預備誠信專業的營造商、工程平安順利禱告。</p></div></div>
+      <div class="tl-item"><div class="tl-date">未來</div><div class="tl-dot"></div><div class="tl-body"><h3>新堂落成感恩禮拜</h3><p>期待在新堂一同獻上感恩。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 如何參與 -->
+<section class="pad on-blue" id="give">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">How To Help</span><span class="zh">你也可以一起蓋這個家</span></div>
+    <div class="info-grid">
+      <div class="info reveal">
+        <h3>01 · Pray</h3><p class="zh">禱告 144・為建堂守望</p>
+        <ul>
+          <li>為教會同心合一與見證</li>
+          <li>為建堂籌備與遴選營造商</li>
+          <li>為工程平安、經費預備</li>
+        </ul>
+        <p style="margin-top:14px">一人一時段，齊心為主站立。每週二 20:00 也有禱告會。</p>
+        <p style="margin-top:16px"><a class="btn" href="https://chunglipc.wixsite.com/clpcprayer144" target="_blank" rel="noopener">認領禱告時段 <span class="arr">↗</span></a></p>
+      </div>
+      <div class="info reveal">
+        <h3>02 · Give</h3><p class="zh">建堂奉獻、認獻、無息借款</p>
+        <ul>
+          <li>上海商業儲蓄銀行 延平分行（代碼 011）</li>
+          <li class="copy-line">帳號 <strong>60102000016325</strong> <button class="copy-btn" data-copy="60102000016325">複製</button></li>
+          <li>戶名：財團法人台灣基督長老教會新竹中會中壢教會</li>
+        </ul>
+        <p style="margin-top:14px;font-size:13.5px;opacity:.9">轉帳或匯款後，請告知幹事姓名與帳號後 5 碼以便登帳。也可使用 LINE Pay 或信用卡線上奉獻。</p>
+        <p style="margin-top:16px"><a class="btn" href="https://chunglipc.org/giving.html" target="_blank" rel="noopener">線上奉獻 <span class="arr">↗</span></a></p>
+      </div>
+      <div class="info reveal">
+        <h3>03 · Join</h3><p class="zh">參與服事</p>
+        <p>建堂需要各樣恩賜：工程、設計、行政、影像紀錄、關懷探訪……如果你願意投入，歡迎聯絡教會辦公室。</p>
+        <p style="margin-top:14px"><a href="tel:034224354">(03) 422-4354</a>・<a href="tel:034271863">(03) 427-1863</a><br><a href="mailto:chungli.pc@msa.hinet.net">chungli.pc@msa.hinet.net</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"
+} }
+</script>
+<script src="js/main.js"></script>
+<script src="js/drone.js"></script>
+<script type="module" src="js/newchurch3d.js"></script>
+</body>
+</html>
