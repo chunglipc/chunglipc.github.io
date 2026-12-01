@@ -1,0 +1,64 @@
+# 自動部署到 GitHub Pages
+# - 推送到 main、每週日 13:00 / 20:00（台灣時間）、或手動按 Run workflow 時執行
+# - 每次部署前先從 YouTube RSS 更新影片清單（電腦不用開機）
+# - 自動把 og:image 改成完整網址，並產生 sitemap.xml
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 5 * * 0'   # 週日 13:00 台灣時間
+    - cron: '0 12 * * 0'  # 週日 20:00 台灣時間
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: 更新 YouTube 影片清單
+        shell: pwsh
+        run: ./update-videos.ps1
+        continue-on-error: true   # YouTube 暫時連不上時，沿用上一版清單
+
+      - name: og:image 改成完整網址、產生 sitemap
+        env:
+          BASE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          sed -i "s|content=\"media/og.jpg\"|content=\"$BASE/media/og.jpg\"|" *.html
+          sed -i "s|__SITE__|$BASE|g" robots.txt
+          today=$(date +%F)
+          {
+            echo '<?xml version="1.0" encoding="UTF-8"?>'
+            echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            for f in *.html; do
+              p="$f"; [ "$f" = "index.html" ] && p=""
+              echo "  <url><loc>$BASE/$p</loc><lastmod>$today</lastmod></url>"
+            done
+            echo '</urlset>'
+          } > sitemap.xml
+          rm -rf .github serve.ps1
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

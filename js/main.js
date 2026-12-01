@@ -1,0 +1,231 @@
+/* =========================================================
+   中壢長老教會 — 共用頁首／頁尾與互動
+   要修改選單或聯絡資訊，只需改這個檔案，所有頁面會一起更新。
+   ========================================================= */
+
+const CHURCH = {
+  name: '中壢長老教會',
+  en: 'CHUNGLI PRESBYTERIAN CHURCH',
+  address: '桃園市中壢區中平路155號6樓',
+  addressNote: '重建期間臨時會堂（第一銀行大樓 6、7 樓）',
+  phone: '(03) 422-4354',
+  email: 'chungli.pc@msa.hinet.net',
+};
+
+/* 外部連結：教會既有的線上服務 */
+const LINKS = {
+  youtube:  'https://www.youtube.com/@clpc_church',
+  facebook: 'https://www.facebook.com/chunglipc',
+  instagram:'https://instagram.com/clpc_church',
+  line:     'https://lin.ee/EyG9WRlk',
+  bulletin: 'https://chunglipc.wixsite.com/clpc',
+  building: 'https://chunglipc.wixsite.com/chunglipc',
+  prayer:   'https://chunglipc.wixsite.com/clpcprayer144',
+  giving:   'https://chunglipc.org/giving.html',
+};
+
+const NAV = [
+  { href: 'about.html',   label: '關於我們' },
+  { href: 'worship.html', label: '聚會資訊' },
+  { href: 'groups.html',  label: '團契小組' },
+  { href: 'rebuild.html', label: '重建計畫' },
+  { href: 'tour.html',    label: '360° 舊堂' },
+  { href: 'photos.html',  label: '相簿' },
+  { href: 'news.html',    label: '最新消息' },
+];
+
+/* 圖示（線條風格；社群為品牌標誌簡化版） */
+const svg = (d, fill = false) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'}>${d}</svg>`;
+const ICON = {
+  pin:   svg('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  phone: svg('<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>'),
+  mail:  svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+  youtube:   svg('<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/>', true),
+  facebook:  svg('<path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.6c-4 0-4.9 3-4.9 4.9v2H6.5v4h2.6V23H14V12.5h3.4l.5-4z"/>', true),
+  instagram: svg('<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/>'),
+  line:      svg('<path d="M12 2.5C6.2 2.5 1.5 6.3 1.5 11c0 4.2 3.7 7.7 8.8 8.4.3.1.8.2.9.5.1.3.1.7 0 1l-.2.9c0 .3-.2 1 .9.6 1.1-.5 6-3.5 8.2-6.1 1.5-1.6 2.3-3.4 2.3-5.3 0-4.7-4.7-8.5-10.4-8.5zM8 13.6H5.9a.6.6 0 0 1-.6-.6V8.8a.6.6 0 0 1 1.2 0v3.6H8a.6.6 0 0 1 0 1.2zm2.2-.6a.6.6 0 0 1-1.2 0V8.8a.6.6 0 0 1 1.2 0zm5 0a.6.6 0 0 1-1.1.4l-2.1-2.9V13a.6.6 0 0 1-1.2 0V8.8a.6.6 0 0 1 1.1-.4l2.1 2.9V8.8a.6.6 0 0 1 1.2 0zm3.4-2.7a.6.6 0 0 1 0 1.2H17v.9h1.6a.6.6 0 0 1 0 1.2h-2.2a.6.6 0 0 1-.6-.6V8.8a.6.6 0 0 1 .6-.6h2.2a.6.6 0 0 1 0 1.2H17v.9z"/>', true),
+};
+
+/* 像素十字（呼應晴空季的像素標誌） */
+const PIXEL_CROSS = `
+<svg class="brand-mark" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="4" y="0" width="2" height="10" fill="#111"/>
+  <rect x="1" y="3" width="8" height="2" fill="#111"/>
+  <rect x="0" y="3" width="1" height="1" fill="#ff6a13"/>
+  <rect x="9" y="4" width="1" height="1" fill="#1f2bff"/>
+  <rect x="5" y="9" width="1" height="1" fill="#ff6a13"/>
+</svg>`;
+
+function renderHeader() {
+  const here = location.pathname.split('/').pop() || 'index.html';
+  const links = NAV.map(n =>
+    `<li><a href="${n.href}"${n.href === here ? ' aria-current="page"' : ''}>${n.label}</a></li>`
+  ).join('');
+  const el = document.createElement('header');
+  el.className = 'site-header';
+  el.innerHTML = `
+    <nav class="nav-bar" aria-label="主選單">
+      <a class="brand" href="index.html">${PIXEL_CROSS}
+        <span class="brand-text"><strong>${CHURCH.name}</strong><small>SINCE 1886 · PCT</small></span>
+      </a>
+      <ul class="nav-links">${links}</ul>
+      <a class="nav-cta" href="worship.html">來教會 →</a>
+      <button class="menu-btn" aria-label="開啟選單" aria-expanded="false"><span></span><span></span><span></span></button>
+    </nav>`;
+  document.body.prepend(el);
+
+  const btn = el.querySelector('.menu-btn');
+  btn.addEventListener('click', () => {
+    const open = el.classList.toggle('menu-open');
+    btn.setAttribute('aria-expanded', open);
+  });
+}
+
+function renderFooter() {
+  const el = document.createElement('footer');
+  el.className = 'site-footer';
+  el.innerHTML = `
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>聯絡我們</h4>
+          <ul>
+            <li><strong>台灣基督長老教會 中壢教會</strong></li>
+            <li class="ico">${ICON.pin}<span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CHURCH.address)}" target="_blank" rel="noopener">${CHURCH.address}</a><br><small style="opacity:.7">${CHURCH.addressNote}</small></span></li>
+            <li class="ico">${ICON.phone}<span><a href="tel:034224354">${CHURCH.phone}</a>・<a href="tel:034271863">(03) 427-1863</a></span></li>
+            <li class="ico">${ICON.mail}<span><a href="mailto:${CHURCH.email}">${CHURCH.email}</a></span></li>
+          </ul>
+          <p class="socials">
+            <a href="${LINKS.youtube}" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">${ICON.youtube}</a>
+            <a href="${LINKS.facebook}" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">${ICON.facebook}</a>
+            <a href="${LINKS.instagram}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">${ICON.instagram}</a>
+            <a href="${LINKS.line}" target="_blank" rel="noopener" aria-label="LINE" title="LINE">${ICON.line}</a>
+          </p>
+        </div>
+        <div>
+          <h4>線上資源</h4>
+          <ul>
+            <li><a href="${LINKS.youtube}" target="_blank" rel="noopener">主日直播・講道 ↗</a></li>
+            <li><a href="${LINKS.bulletin}" target="_blank" rel="noopener">線上週報 ↗</a></li>
+            <li><a href="${LINKS.prayer}" target="_blank" rel="noopener">禱告 144 ↗</a></li>
+            <li><a href="${LINKS.building}" target="_blank" rel="noopener">建堂網站 ↗</a></li>
+            <li><a href="${LINKS.giving}" target="_blank" rel="noopener">線上奉獻 ↗</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>網站導覽</h4>
+          <ul>${NAV.map(n => `<li><a href="${n.href}">${n.label}</a></li>`).join('')}</ul>
+        </div>
+      </div>
+      <div class="foot-big" aria-hidden="true">中壢教會 1886—2026</div>
+      <div class="foot-bottom">
+        <span>© ${new Date().getFullYear()} 台灣基督長老教會中壢教會</span>
+        <span>設教 140 週年</span>
+      </div>
+    </div>`;
+  document.body.append(el);
+
+  const fab = document.createElement('a');
+  fab.className = 'float-btn';
+  fab.href = 'worship.html#visit';
+  fab.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      來教會`;
+  const stack = document.createElement('div');
+  stack.className = 'float-stack';
+  stack.innerHTML = `<a class="float-pill line" href="${LINKS.line}" target="_blank" rel="noopener" aria-label="加入教會 LINE">${ICON.line}<span>加入 LINE</span></a>`;
+  stack.append(fab);
+  document.body.append(stack);
+}
+
+/* 捲動進場 */
+function initReveal() {
+  const targets = document.querySelectorAll('.reveal, .circled, .line-draw, [data-progress]');
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach(t => { t.classList.add('is-in'); fillProgress(t); });
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      fillProgress(e.target);
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.18 });
+  targets.forEach(t => io.observe(t));
+}
+function fillProgress(el) {
+  if (!el.dataset.progress) return;
+  const bar = el.querySelector('.bar');
+  if (bar) bar.style.width = el.dataset.progress + '%';
+}
+
+/* 複製帳號 */
+function initCopy() {
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        const old = btn.textContent;
+        btn.textContent = '已複製 ✓';
+        setTimeout(() => (btn.textContent = old), 1600);
+      } catch (_) { /* 瀏覽器不允許時略過 */ }
+    });
+  });
+}
+
+/* 最新消息分類篩選 */
+function initFilter() {
+  const btns = document.querySelectorAll('[data-filter]');
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.toggle('on', x === b));
+    const cat = b.dataset.filter;
+    document.querySelectorAll('[data-cat]').forEach(card => {
+      card.hidden = cat !== 'all' && card.dataset.cat !== cat;
+    });
+  }));
+}
+
+/* 卡片跟著滑鼠傾斜（只在有滑鼠的裝置） */
+function initTilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.tilt-card, .news-card, .group').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
+      card.style.setProperty('--mx', `${(x + .5) * 100}%`);
+      card.style.setProperty('--my', `${(y + .5) * 100}%`);
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+}
+
+/* 數字從 0 跳到目標值：<span data-count="140">140</span> */
+function initCount() {
+  const els = document.querySelectorAll('[data-count]');
+  if (!els.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const el = e.target, end = +el.dataset.count, start = +(el.dataset.from || 0), t0 = performance.now(), dur = 1400;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), v = Math.round(start + (end - start) * (1 - Math.pow(1 - k, 3)));
+      el.textContent = end >= 10000 ? v.toLocaleString('en-US') : v;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }), { threshold: .5 });
+  els.forEach(el => io.observe(el));
+}
+
+renderHeader();
+renderFooter();
+initFilter();
+initTilt();
+initCount();
+initReveal();
+initCopy();

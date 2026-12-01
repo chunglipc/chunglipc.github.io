@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>最新消息｜中壢長老教會</title>
+  <meta name="description" content="中壢長老教會最新消息、活動與課程公告。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="&#20013;&#22754;&#38263;&#32769;&#25945;&#26371;">
+  <meta property="og:title" content="最新消息｜中壢長老教會">
+  <meta property="og:description" content="中壢長老教會最新消息、活動與課程公告。">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f26b1d">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">NEWS &amp; EVENTS</p>
+    <h1 class="display" style="margin-top:14px">What's Happening</h1>
+    <p class="zh-heavy">家裡的<br>大小事</p>
+    <div class="chips">
+      <button class="chip on" data-filter="all">全部</button><button class="chip" data-filter="建堂">建堂</button><button class="chip" data-filter="活動">活動</button><button class="chip" data-filter="課程">課程</button><button class="chip" data-filter="讀經">讀經</button><button class="chip" data-filter="徵才">徵才</button>
+    </div>
+  </div>
+</section>
+
+<!-- 行事曆（FullCalendar） -->
+<section class="pad-sm on-white" id="calendar-sec">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Calendar</span><span class="zh">教會行事曆</span></div>
+    <div class="cal-legend" id="cal-legend" aria-label="顯示的分類"></div>
+    <div class="cal-card">
+      <div id="calendar"></div>
+      <div class="cal-detail" id="cal-detail" hidden></div>
+    </div>
+    <p class="cal-note">※ 客語團契為雙週週四 09:00、開放式關懷小組各組時間不同，請洽教會。點活動可加到你的 Google 日曆。</p>
+  </div>
+</section>
+
+<section class="pad">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">News</span><span class="zh">最新消息</span></div>
+    <!-- 新增消息：複製一個 <article class="news-card"> 區塊，改日期、標題、內容即可 -->
+    <div class="news-grid">
+      <article class="news-card reveal" id="n1" data-cat="建堂">
+        <div class="cover c-sky"><span class="big">拆除<br>動土</span><span class="badge">建堂</span></div>
+        <div class="body">
+          <span class="date">2026.11.01（日）09:00</span>
+          <h3>舊堂拆除動土禮拜</h3>
+          <p>當天為台華語合場禮拜，9:00 開始（主日學也是 9:00 開始，請家長留意）。禮拜後請全體弟兄姊妹移往舊堂廣場，舉行拆除動土祝福禱告。請大家為建堂過程每一步迫切禱告。</p>
+        </div>
+      </article>
+      <article class="news-card reveal" id="n2" data-cat="活動">
+        <div class="cover c-red"><span class="big">140<br>週年</span><span class="badge">活動</span></div>
+        <div class="body">
+          <span class="date">2026.10.31（六）14:30</span>
+          <h3>慶 140 週年：跟著馬偕遊中壢</h3>
+          <p>透過走讀與闖關活動，一起回憶與數算上帝的恩典，還有精美小禮物。出發地點：新勢公園。報名費 200 元（全程完成後退 100 元）。</p>
+        </div>
+      </article>
+      <article class="news-card reveal" id="n3" data-cat="課程">
+        <div class="cover c-ink"><span class="big">小組<br>訓練</span><span class="badge">課程</span></div>
+        <div class="body">
+          <span class="date">2026.11.07 起 每週六 19:00</span>
+          <h3>小組型態轉變訓練課程</h3>
+          <p>成立原型聯繫小組計畫，共 16 堂課，於副堂上課，由陳克安牧師授課。教材費 200 元／人，請小組長、長執同工踴躍參加。</p>
+        </div>
+      </article>
+      <article class="news-card reveal" id="n4" data-cat="活動">
+        <div class="cover c-blue"><span class="big">同工<br>退修</span><span class="badge">活動</span></div>
+        <div class="body">
+          <span class="date">2026.11.07（六）09:00–16:00</span>
+          <h3>明年度長執同工退修／事工研討會</h3>
+          <p>地點：教會大堂。請所有長執、各團契會長、聖歌隊隊長、小組長及各團契輔導出席參加。</p>
+        </div>
+      </article>
+      <article class="news-card reveal" id="n5" data-cat="讀經">
+        <div class="cover c-terra"><span class="big">365</span><span class="badge">讀經</span></div>
+        <div class="body">
+          <span class="date">持續進行中</span>
+          <h3>「與神同行 365」讀經運動</h3>
+          <p>每日讀經後在表單中分享默想與心得，讓神的話語成為生命的泉源。歡迎加入 Line 群組一起讀經。</p>
+        </div>
+      </article>
+      <article class="news-card reveal" id="n6" data-cat="徵才">
+        <div class="cover c-ink" style="background:var(--paper-2);color:var(--ink)"><span class="big">誠徵<br>幹事</span><span class="badge">徵才</span></div>
+        <div class="body">
+          <span class="date">徵才中</span>
+          <h3>誠徵 總務行政／影音幹事</h3>
+          <p>負責總務維護管理、備品採買、影音直播與音控多媒體事工。需具總務或影音經驗、熟 Office、具汽車駕照。意者請寄履歷至辦公室信箱。</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script src="js/main.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.22/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/google-calendar@6.1.22/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.22/locales/zh-tw.global.min.js"></script>
+<script src="js/calendar.js"></script>
+</body>
+</html>
