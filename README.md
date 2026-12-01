@@ -42,8 +42,7 @@
 - 影片清單存在 `js/videos.js`，**更新方式**：在 `church-website` 資料夾執行
   `powershell -ExecutionPolicy Bypass -File update-videos.ps1`
   （讀取頻道的公開 RSS，不需要 API 金鑰）。
-- **已設定自動排程**：Windows 工作排程器裡的「ChungliChurch-UpdateYouTube」，每週日 13:00 與 20:00 自動執行（電腦當時關機的話，開機後會補跑）。要停用可在工作排程器裡停用或刪除該工作。
-- 注意：排程只更新**這台電腦上**的檔案；網站上線後，還需要把更新後的 `js/videos.js` 上傳到網站主機（或改用 GitHub Actions 自動更新）。
+- **自動更新**：網站上線後改由 GitHub Actions 每週日 13:00、20:00 自動更新（`.github/workflows/deploy.yml`）。本機的 Windows 排程「ChungliChurch-UpdateYouTube」已停用（2026-12-01），需要時可在工作排程器重新啟用。
 - 講道標題格式「【講題】講員 | 台語禮拜LIVE直播 | 中壢長老教會 | 2026.11.22」會自動拆成講題、講員、語言、日期；維持這個命名習慣即可。
 - 播放器採「點了才載入」＋ youtube-nocookie 隱私模式，不拖慢網頁。
 
