@@ -215,7 +215,7 @@
     if (e.button !== 0) return;
     drag = { x: e.clientX, y: e.clientY, lx: e.clientX, axis: null, pts: [] };
     moved = false;
-    if (mode === 'coast' || mode === 'snap') { mode = 'drag'; fv = 0; drag.axis = 'x'; drag.caught = true; }   // 滑動中按住＝停下來
+    if (mode === 'coast' || mode === 'snap') { mode = 'drag'; fv = 0; drag.caught = true; }   // 滑動中按住＝停下來
   });
   addEventListener('pointermove', e => {
     if (!drag) return;
@@ -223,7 +223,7 @@
     if (!drag.axis && Math.hypot(dx, dy) > 5) drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
     if (drag.axis !== 'x') return;
     if (!moved) {
-      if (!drag.caught && Math.abs(dx) <= 5) return;
+      if (Math.abs(dx) <= 6) return;                  // 點一下時手會微微晃動，不算拖曳
       moved = true; shelf.classList.add('dragging');
       mode = 'drag'; drag.lx = e.clientX;
     }
@@ -263,8 +263,9 @@
   /* 點書背：那本轉過來（下方顯示那期的資訊）；點已經轉開的封面：開始翻閱 */
   shelf.addEventListener('click', e => {
     if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; return; }
-    const box = e.target.closest('.box'); if (!box) return;
-    const i = +box.dataset.i, k = books.indexOf(box.closest('.book'));
+    // 書背是 3D 轉過去的面，點到的常常是外層 .book 而不是按鈕本身
+    const el = e.target.closest('.book'); if (!el) return;
+    const i = +el.dataset.i, k = books.indexOf(el);
     if (i === cur && O[k] > .8) openReader(i);
     else select(i);
   }, true);
@@ -277,12 +278,12 @@
   addEventListener('resize', () => { if (books.length) { measure(); books.forEach(el => { el._o = null; }); paint(); } });
   document.getElementById('bk-read').addEventListener('click', () => openReader(cur));
 
-  /* ---------- 翻閱 ---------- */
+  /* ---------- 翻閱：所有頁面由上往下排，上下滑動閱讀 ---------- */
   const rd = document.getElementById('reader');
+  const stage = rd.querySelector('.rd-stage');
   const spread = rd.querySelector('.rd-spread');
   const thumbs = rd.querySelector('.rd-thumbs');
-  const wide = matchMedia('(min-width: 900px) and (orientation: landscape)');
-  let book = null, pos = 0, spreads = [], lastFocus = null, term = '';
+  let book = null, lastFocus = null, term = '', curPage = -1;
 
   /* ---------- 文字層：疊在圖片上的透明文字，可以選取、複製 ---------- */
   const textCache = {};
@@ -293,7 +294,7 @@
   async function fillText(pageEl, b, name) {
     const lines = (await loadText(b))[name];
     const layer = pageEl.querySelector('.rd-text');
-    if (!lines || !layer) return;
+    if (!lines || !layer || b !== book) return;
     const q = term.toLowerCase();
     layer.innerHTML = lines.map(([x, y, w, s, t]) => {
       ctx.font = `100px ${FONT}`;
@@ -305,88 +306,72 @@
     fitRO.observe(layer);
   }
 
-  function makeSpreads() {
-    const n = book.pages.length;
-    spreads = [];
-    if (!wide.matches) { for (let k = 0; k < n; k++) spreads.push([k]); return; }
-    spreads.push([0]);                                    // 封面單頁
-    for (let k = 1; k < n; k += 2) spreads.push(k + 1 < n ? [k, k + 1] : [k]);
-  }
-  const spreadOf = page => spreads.findIndex(s => s.includes(page));
+  /* 快捲到某一頁時才載入圖片與文字層 */
+  const nearIO = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target; nearIO.unobserve(el);
+    el.querySelector('img').src = dir(book) + el.dataset.p;
+    fillText(el, book, el.dataset.p);
+  }), { root: stage, rootMargin: '150% 0px' });
+  /* 目前看到第幾頁 */
+  const seenIO = new IntersectionObserver(() => {
+    const mid = stage.getBoundingClientRect().top + stage.clientHeight / 3;
+    const pages = [...spread.children];
+    let k = pages.findIndex(el => el.getBoundingClientRect().bottom > mid);
+    if (k < 0) k = pages.length - 1;
+    markPage(k);
+  }, { root: stage, threshold: [0, .25, .5, .75, 1] });
 
-  function render(dirn = 0) {
-    const s = spreads[pos];
-    spread.className = 'rd-spread' + (s.length === 1 ? ' single' : '') + (dirn ? (dirn > 0 ? ' in-next' : ' in-prev') : '');
-    spread.innerHTML = s.map(k =>
-      `<div class="rd-page"><img src="${dir(book)}${book.pages[k]}" alt="第 ${parseInt(book.pages[k])} 頁" decoding="async"><div class="rd-text"></div></div>`).join('');
-    spread.querySelectorAll('.rd-page').forEach((el, j) => fillText(el, book, book.pages[s[j]]));
-    rd.querySelector('.rd-count').textContent =
-      s.map(k => parseInt(book.pages[k])).join('–') + ` / ${parseInt(book.pages.at(-1))}`;
-    rd.querySelector('.prev').disabled = pos === 0;
-    rd.querySelector('.next').disabled = pos === spreads.length - 1;
-    thumbs.querySelectorAll('button').forEach((t, k) => {
-      const on = s.includes(k);
+  function markPage(k) {
+    if (k === curPage || !book) return;
+    curPage = k;
+    rd.querySelector('.rd-count').textContent = `${parseInt(book.pages[k])} / ${parseInt(book.pages.at(-1))}`;
+    thumbs.querySelectorAll('button').forEach((t, j) => {
+      const on = j === k;
       t.classList.toggle('on', on); t.setAttribute('aria-selected', on);
-      if (on && k === s[0]) t.scrollIntoView({ block: 'nearest', inline: 'center' });
+      if (on) t.scrollIntoView({ block: 'nearest', inline: 'center' });
     });
-    // 預先載入前後頁
-    [pos - 1, pos + 1].forEach(p => spreads[p]?.forEach(k => { new Image().src = dir(book) + book.pages[k]; }));
   }
-
-  function go(d) {
-    const p = Math.max(0, Math.min(spreads.length - 1, pos + d));
-    if (p !== pos) { pos = p; render(d); }
+  function goPage(k, behavior = 'smooth') {
+    const el = spread.children[k]; if (!el) return;
+    stage.scrollTo({ top: el.offsetTop - 12, behavior: reduce ? 'instant' : behavior });
   }
 
   function openReader(i, startPage, q = '') {
-    book = DATA[i]; term = q; makeSpreads();
-    pos = Math.max(0, spreadOf(Math.max(0, book.pages.indexOf(startPage))));
+    book = DATA[i]; term = q; curPage = -1;
     rd.querySelector('.rd-title').textContent = `${ymd(book.date)}　第 ${book.week} 週　${book.title || ''}`;
+    spread.style.setProperty('--r', book.ratio || 1.414);
+    spread.innerHTML = book.pages.map(p =>
+      `<div class="rd-page" data-p="${p}"><img alt="第 ${parseInt(p)} 頁" decoding="async"><div class="rd-text"></div></div>`).join('');
     thumbs.innerHTML = book.pages.map((p, k) =>
       `<button type="button" role="tab" data-k="${k}" aria-label="第 ${parseInt(p)} 頁"><img src="${dir(book)}${p}" alt="" loading="lazy"><span>${parseInt(p)}</span></button>`).join('');
     lastFocus = document.activeElement;
     rd.hidden = false;
     document.documentElement.style.overflow = 'hidden';
     requestAnimationFrame(() => rd.classList.add('show'));
-    render();
+    [...spread.children].forEach(el => { nearIO.observe(el); seenIO.observe(el); });
+    stage.scrollTop = 0;
+    const k = Math.max(0, book.pages.indexOf(startPage));
+    markPage(k);
+    if (k) goPage(k, 'instant');
     rd.querySelector('.rd-close').focus({ preventScroll: true });
   }
 
   function closeReader() {
     rd.classList.remove('show');
     document.documentElement.style.overflow = '';
+    nearIO.disconnect(); seenIO.disconnect();
     setTimeout(() => { rd.hidden = true; spread.innerHTML = ''; }, 250);
     lastFocus?.focus();
   }
 
-  rd.querySelector('.prev').addEventListener('click', () => go(-1));
-  rd.querySelector('.next').addEventListener('click', () => go(1));
   rd.querySelector('.rd-close').addEventListener('click', closeReader);
   thumbs.addEventListener('click', e => {
-    const t = e.target.closest('button'); if (!t) return;
-    const p = spreadOf(+t.dataset.k); const d = p - pos; pos = p; render(Math.sign(d));
-  });
-  spread.addEventListener('click', e => {            // 點左半邊上一頁、右半邊下一頁（正在選文字時不翻頁）
-    if (String(getSelection())) return;
-    const r = spread.getBoundingClientRect();
-    go(e.clientX < r.left + r.width / 2 ? -1 : 1);
+    const t = e.target.closest('button'); if (t) goPage(+t.dataset.k);
   });
   document.addEventListener('keydown', e => {
     if (rd.hidden) return;
     if (e.key === 'Escape') closeReader();
-    else if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
-  });
-  let sx = null;
-  spread.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-  spread.addEventListener('touchend', e => {
-    if (sx === null) return;
-    const dx = e.changedTouches[0].clientX - sx; sx = null;
-    if (Math.abs(dx) > 40) { e.preventDefault(); go(dx < 0 ? 1 : -1); }
-  });
-  wide.addEventListener('change', () => {
-    if (!book) return;
-    const page = spreads[pos][0]; makeSpreads(); pos = spreadOf(page); render();
   });
   /* ---------- 搜尋：講題、經文、講員，以及每一頁的內文 ---------- */
   const sInput = document.getElementById('bk-q');
