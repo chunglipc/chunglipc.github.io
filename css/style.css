@@ -1035,9 +1035,8 @@ body { background: var(--paper); color: var(--ink); }
 .shelf.dragging { cursor: grabbing; }
 .shelf.dragging .box { pointer-events: none; }
 .shelf img { -webkit-user-drag: none; }
-.book { rotate: var(--lean, 0deg); transform-origin: 50% 100%; transition: width .75s cubic-bezier(.25,.8,.25,1), rotate .3s ease-out, translate .25s ease-out; }
-.book.peek { translate: 0 -22px; }                      /* 拖曳經過中間的那本浮起來 */
-.shelf.dragging .book { transition: width .75s cubic-bezier(.25,.8,.25,1), rotate .12s linear, translate .18s ease-out; }
+.book { transition: width .75s cubic-bezier(.25,.8,.25,1), translate .3s cubic-bezier(.25,.8,.25,1); }
+.book.peek { translate: 0 -16px; }                      /* 拖曳經過中間的那本浮起來 */
 /* 主日直播 */
 .bk-live { max-width: 680px; margin: 30px auto 0; text-align: left; }
 .bk-live:has(.two) { max-width: 1040px; }
