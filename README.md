@@ -1,4 +1,4 @@
-﻿# 中壢長老教會網站
+# 中壢長老教會網站
 
 純 HTML / CSS / JS，不需要安裝任何套件，可直接放到任何靜態網站空間（GitHub Pages、Netlify、學校或教會主機皆可）。
 
@@ -40,7 +40,9 @@
 ## 主日週報（`bulletin.html`）
 - 書架上每一期是一本 3D 小書（書背顏色取自每期封面的主要顏色）；上方切換年份，書架可用滑鼠拖曳（有慣性與傾斜），點書背抽出、點封面線上翻閱；網址加 `#2026-10-25` 可直接打開某一期。
 - 「PDF 下載・歷年週報」連到教會的 Google Drive 資料夾。
-- **每週上架**：把新的「主日週報*.pdf」放在 `church-website` 的上一層資料夾，執行
+- **自動上架**：同工把週報 PDF 上傳到 Google Drive「週報」資料夾的月份子資料夾（例如「2026年12月」，檔名維持「主日週報…pdf」）即可。GitHub Actions 每週六 20:00、週日 13:00／20:00 會自動抓新檔、轉檔、上架（	ools/fetch-drive.py；已上架的記在 media/bulletin/sources.json）。想立刻更新：到 GitHub 的 Actions →「Deploy site」→ Run workflow。
+- **文字可選取、可搜尋**：翻閱時圖片上疊了一層透明文字（	ext.json），可以反白複製；書架上方的搜尋框會搜講題、經文、講員和每頁內文（media/bulletin/search.json）。
+- **手動上架**（不想等自動時）：把新的「主日週報*.pdf」放在 `church-website` 的上一層資料夾，執行
   `python tools/build-bulletins.py`（第一次先 `pip install pymupdf pillow`），再 `git add -A`、`git commit`、`git push`。
   會自動讀出日期、週數、講題、經文、講員、金句，並把每頁轉成圖片放到 `media/bulletin/日期/`。
 - **隱私**：「主日禮拜奉獻報告」（姓名與金額）和「關懷小組聚會時間地點」（電話、住家）會自動略過、不上網站——判斷方式是頁面含「奉獻報告」字樣，或除了封面外幾乎沒有文字（掃描圖片頁）。執行時畫面會列出略過了哪幾頁，請確認。

@@ -4,10 +4,12 @@
 用法（在 church-website 資料夾）：
     python tools/build-bulletins.py                 # 預設讀上一層資料夾的「主日週報*.pdf」
     python tools/build-bulletins.py D:/某資料夾      # 或指定放 PDF 的資料夾
+    python tools/build-bulletins.py D:/某資料夾 --text   # 只更新文字層與搜尋索引（不重轉圖片）
 
 - 自動讀出日期、週數、講題、經文、講員、本週金句
 - 「奉獻報告」（姓名與金額）、「關懷小組聚會時間地點」（電話、住家）自動略過，不放上網站
 - 已上架的週次會重新產生（覆蓋）
+- 每頁另存文字位置（text.json），網頁上可以選取、複製、搜尋
 需要：pip install pymupdf pillow
 """
 import colorsys, glob, json, os, re, sys
@@ -15,7 +17,9 @@ import pymupdf
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(ROOT)
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+TEXT_ONLY = '--text' in sys.argv
+SRC = ARGS[0] if ARGS else os.path.dirname(ROOT)
 OUT_IMG = os.path.join(ROOT, 'media', 'bulletin')
 OUT_JS = os.path.join(ROOT, 'js', 'bulletins.js')
 SKIP = ('奉獻報告', '關懷小組聚會時間地點')   # 含這些字的頁面不上網（奉獻名單、小組聯絡電話）
@@ -94,6 +98,29 @@ def cover_palette(img, n=6):
     return out
 
 
+def text_layer(page):
+    """每一行字的位置（以頁寬／頁高的比例表示）：[x, y, 寬, 字高, 文字]"""
+    W, H = page.rect.width, page.rect.height
+    lines, seen = [], set()
+    for blk in page.get_text('dict')['blocks']:
+        for ln in blk.get('lines', []):
+            if abs(ln['dir'][1]) > 0.1:              # 直排字略過
+                continue
+            spans = [s for s in ln['spans'] if s['text'].strip()]
+            if not spans:
+                continue
+            text = ''.join(s['text'] for s in spans).strip()
+            x0, y0, x1, y1 = ln['bbox']
+            size = max(s['size'] for s in spans)
+            key = (text, round(x0 / 4), round(y0 / 4))  # 陰影字會重複，去掉
+            if key in seen:
+                continue
+            seen.add(key)
+            top = (y0 + y1) / 2 - size * 0.55              # 讓文字垂直置中在原本那一行
+            lines.append([round(x0 / W, 4), round(top / H, 4), round((x1 - x0) / W, 4), round(size / H, 4), text])
+    return lines
+
+
 def build(path, issues):
     doc = pymupdf.open(path)
     info = meta_from(doc)
@@ -102,13 +129,24 @@ def build(path, issues):
         return
     folder = os.path.join(OUT_IMG, info['date'])
     os.makedirs(folder, exist_ok=True)
+    texts, pages, skipped = {}, [], []
+    if TEXT_ONLY:
+        if info['date'] not in issues:
+            print('  尚未上架，略過：', os.path.basename(path)); return
+        for i, p in enumerate(doc):
+            name = f'{i + 1:02d}.webp'
+            if not is_private(i, p) and name in issues[info['date']]['pages']:
+                texts[name] = text_layer(p)
+        json.dump(texts, open(os.path.join(folder, 'text.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        print(f"  {info['date']} 文字層：{len(texts)} 頁")
+        return
     for f in glob.glob(os.path.join(folder, '*.webp')):
         os.remove(f)
-    pages, skipped = [], []
     for i, p in enumerate(doc):
         if is_private(i, p):
             skipped.append(i + 1)
             continue
+        texts[f'{i + 1:02d}.webp'] = text_layer(p)
         pix = p.get_pixmap(matrix=pymupdf.Matrix(PAGE_W / p.rect.width, PAGE_W / p.rect.width), alpha=False)
         img = Image.frombytes('RGB', (pix.width, pix.height), pix.samples)
         name = f'{i + 1:02d}.webp'
@@ -122,6 +160,7 @@ def build(path, issues):
                .save(os.path.join(folder, 'cover.webp'), 'WEBP', quality=82, method=6)
     info['pages'] = pages
     issues[info['date']] = info
+    json.dump(texts, open(os.path.join(folder, 'text.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f"  {info['date']} 第{info['week']}週 {info.get('title', '')}：{len(pages)} 頁" +
           (f"（略過第 {', '.join(map(str, skipped))} 頁：奉獻報告／小組聯絡資料）" if skipped else ''))
 
@@ -143,7 +182,16 @@ def main():
     with open(OUT_JS, 'w', encoding='utf-8') as f:
         f.write('/* 由 tools/build-bulletins.py 自動產生，請勿手動修改 */\n')
         f.write('window.BULLETINS = ' + json.dumps(data, ensure_ascii=False, indent=1) + ';\n')
-    print(f'完成：共 {len(data)} 期 → js/bulletins.js')
+    # 搜尋索引：每期每頁的純文字（網頁按下搜尋時才下載）
+    index = []
+    for b in data:
+        tf = os.path.join(OUT_IMG, b['date'], 'text.json')
+        if os.path.exists(tf):
+            t = json.load(open(tf, encoding='utf-8'))
+            index.append({'d': b['date'], 'p': {k[:2]: re.sub(r'(?:[…\.．·]{2,}|\s+)', ' ', ' '.join(l[4] for l in v)).strip()
+                                                for k, v in t.items()}})
+    json.dump(index, open(os.path.join(OUT_IMG, 'search.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(f'完成：共 {len(data)} 期 → js/bulletins.js、media/bulletin/search.json')
 
 
 if __name__ == '__main__':
