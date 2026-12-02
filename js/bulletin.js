@@ -112,7 +112,7 @@
   }
 
   /* ---------- 拖曳換書：手指／滑鼠往左拉＝下一本（較新），往右拉＝上一本 ---------- */
-  const STEP = () => px('--D') + 10;               // 拉過一本書背的寬度就換一本
+  const STEP = () => Math.max(90, px('--D') * 2);  // 拉過約兩本書背的距離換一本：拉得慢就慢慢換，拉得快就換得快
   let drag = null, moved = false, fling = 0;
   shelf.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
@@ -139,9 +139,9 @@
     const v = drag.v; drag = null;
     shelf.classList.remove('dragging');
     setLean(0);
-    // 用力甩：依速度再多滑幾本
-    let n = moved ? Math.round(Math.max(-10, Math.min(10, -v * 3))) : 0;
-    const roll = () => { if (!n) return; const d = Math.sign(n); n -= d; if (step(d)) fling = setTimeout(roll, 90); };
+    // 放手時若是用力一甩，才依速度多滑幾本（最多 4 本）
+    let n = moved && Math.abs(v) > 0.9 ? Math.round(Math.max(-4, Math.min(4, -v * 1.2))) : 0;
+    const roll = () => { if (!n) return; const d = Math.sign(n); n -= d; if (step(d)) fling = setTimeout(roll, 180); };
     roll();
   };
   addEventListener('pointerup', endDrag);
