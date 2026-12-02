@@ -60,63 +60,95 @@
       </div>`;
     }).join('');
     books = [...shelf.querySelectorAll('.book')];
-    books.forEach(el => el.addEventListener('animationend', e => {
-      if (e.target === el) el.classList.remove('enter'); else el.classList.remove('closing');
-    }));
-    cur = -1;
+    books.forEach(el => el.addEventListener('animationend', e => { if (e.target === el) el.classList.remove('enter'); }));
+    O = books.map(() => 0);
+    cur = -1; sel = -1; mode = null;
+    measure();
     select(pick ?? list.at(-1)[1], 'instant');
   }
 
-  /* ---------- 書架捲動：用同一個動畫迴圈處理拖曳、放手後的慣性滑動、把選到的書轉到中間 ---------- */
-  let sx0 = 0, vel = 0, mode = null, target = null, followT = 0, loop = 0, lastT = 0, anchor = null;
-  const maxScroll = () => shelf.scrollWidth - shelf.clientWidth;
-  const clampPos = v => Math.max(0, Math.min(maxScroll(), v));
+  /* ---------- 書架動畫 ----------
+     f = 目前對準第幾本（可以是小數，例如 3.4 表示在第 3、4 本之間）
+     每本書的打開程度 O[k]（0 書背 ～ 1 封面）跟著 f 連續變化：拖到哪裡，那裡的書就慢慢轉開 */
+  let f = 0, fv = 0, ft = 0, mode = null, loop = 0, lastT = 0, sel = -1, O = [], geo = null;
+  function measure() {
+    const cs = getComputedStyle(shelf), D = px('--D'), H = px('--H');
+    geo = { D, gap: parseFloat(cs.columnGap) || 0, pad: parseFloat(cs.paddingLeft) || 0,
+      OW: books.map(el => D * .42 + H / (parseFloat(el.style.getPropertyValue('--r')) || 1.414) * .906 + 14) };
+  }
+  const ease = a => a * a * (3 - 2 * a);
+  const bump = t => ease(Math.max(0, 1 - Math.abs(t)));
+  function centers() {
+    let x = geo.pad;
+    return O.map((o, k) => { const w = geo.D + (geo.OW[k] - geo.D) * o, c = x + w / 2; x += w + geo.gap; return c; });
+  }
+  /* 手指移動 1px，f 要變多少（讓書架大約跟著手指走） */
+  function segLen() {
+    const c = centers(), n = c.length;
+    if (n < 2) return 1;
+    const k = Math.max(0, Math.min(n - 2, Math.floor(f)));
+    return Math.max(20, c[k + 1] - c[k]);
+  }
+  function paint() {
+    books.forEach((el, k) => {
+      const o = Math.round(O[k] * 1000) / 1000;
+      if (el._o === o) return;
+      el._o = o;
+      el.style.setProperty('--o', o);
+      el.style.setProperty('--lift', (o * (1 - o) * 80).toFixed(1) + 'px');   // 轉開途中稍微抽高
+      el.classList.toggle('open', o > .5);
+      if (o > 0 && !el._eager) { el._eager = 1; el.querySelector('.cover img').loading = 'eager'; }
+    });
+    const c = centers(), n = c.length;
+    const k0 = Math.max(0, Math.min(n - 1, Math.floor(f))), k1 = Math.min(n - 1, k0 + 1);
+    shelf.scrollLeft = c[k0] + (c[k1] - c[k0]) * (f - k0) - shelf.clientWidth / 2;
+  }
   function run() { if (!loop) { lastT = performance.now(); loop = requestAnimationFrame(tick); } }
   function tick(now) {
     loop = 0;
     const dt = Math.min(40, Math.max(1, now - lastT)); lastT = now;
-    if (mode === 'coast') {                       // 放手後照速度繼續滑，慢慢停下
-      vel *= Math.pow(0.94, dt / 16);
-      const np = clampPos(sx0 + vel * dt);
-      if (np === sx0 && vel) vel = 0;
-      sx0 = np;
-      setPeek(nearest());
-      if (Math.abs(vel) < 0.03) { mode = null; release(nearest()); }
-    } else if (mode === 'follow') {               // 打開的書一邊變寬，一邊平順地移到中間
-      const r = shelf.getBoundingClientRect(), b = target.getBoundingClientRect();
-      const want = clampPos(sx0 + (b.left + b.width / 2) - (r.left + r.width / 2));
-      sx0 += (want - sx0) * (1 - Math.exp(-dt / 110));
-      if (Math.abs(want - sx0) < 0.4 && now - followT > 850) { sx0 = want; mode = null; }
+    const n = books.length;
+    if (mode === 'coast') {                          // 放手後照速度繼續滑，慢慢停下
+      fv *= Math.pow(0.95, dt / 16);
+      f += fv * dt;
+      if (f <= 0 || f >= n - 1) { f = Math.max(0, Math.min(n - 1, f)); fv = 0; }
+      if (Math.abs(fv) < 0.0012) { mode = 'snap'; ft = Math.round(f); }
     }
-    shelf.scrollLeft = sx0;
-    if (mode && mode !== 'drag') run();
+    if (mode === 'snap' || mode === 'jump') {        // 停到最近的一本／點選的那本
+      f += (ft - f) * (1 - Math.exp(-dt / (mode === 'jump' ? 140 : 120)));
+      if (Math.abs(ft - f) < 0.002) f = ft;
+    }
+    let busy = mode === 'drag' || mode === 'coast' || mode === 'wheel' || f !== ft;
+    const tau = mode === 'drag' || mode === 'coast' || mode === 'wheel' ? 60 : 130;
+    for (let k = 0; k < n; k++) {
+      // 拖曳時：越靠近對準點的書打開越多；點選時：只有點的那本打開，其他闔上
+      const g = mode === 'jump' ? +(k === ft) : bump(k - f);
+      O[k] += (g - O[k]) * (1 - Math.exp(-dt / tau));
+      if (Math.abs(g - O[k]) < 0.002) O[k] = g; else busy = true;
+    }
+    if (mode !== 'jump') fillInfo(+books[Math.max(0, Math.min(n - 1, Math.round(f)))].dataset.i, false);
+    paint();
+    if (!busy && (mode === 'snap' || mode === 'jump')) { mode = null; settle(ft); }
+    if (busy) run();
   }
-  function centerOn(el, behavior) {
-    target = el; followT = performance.now();
-    if (behavior === 'instant' || reduce) {
-      mode = null;
-      const r = shelf.getBoundingClientRect(), b = el.getBoundingClientRect();
-      // 書還在變寬：用打開後的寬度計算
-      const D = px('--D'), W = px('--H') / (parseFloat(el.style.getPropertyValue('--r')) || 1.414);
-      const openW = D * 0.42 + W * 0.906 + 14;
-      sx0 = clampPos(shelf.scrollLeft + b.left + openW / 2 - (r.left + r.width / 2));
-      shelf.scrollLeft = sx0;
-      return;
-    }
-    sx0 = shelf.scrollLeft; mode = 'follow'; run();
+  function settle(k) {
+    sel = k; cur = +books[k].dataset.i;
+    books.forEach((el, j) => el.querySelector('.box').setAttribute('aria-pressed', j === k));
+    fillInfo(cur, false);
   }
 
   function select(i, behavior = 'smooth') {
-    if (i === cur) return;
-    const prev = books.find(el => +el.dataset.i === cur);
-    if (prev) { prev.classList.remove('open'); prev.classList.add('closing'); }
-    cur = i;
-    const el = books.find(el => +el.dataset.i === i);
-    books.forEach(b => b.querySelector('.box').setAttribute('aria-pressed', b === el));
-    el.classList.remove('closing'); el.classList.add('open');
-    el.querySelector('.cover img').loading = 'eager';   // 轉向的封面原本看不到，lazy 不會載入
-    centerOn(el, behavior);
+    const k = books.findIndex(el => +el.dataset.i === i);
+    if (k < 0) return;
+    if (behavior === 'instant' || reduce) {
+      f = ft = k; mode = null;
+      O = O.map((_, j) => +(j === k));
+      paint(); settle(k); fillInfo(i, true);
+      return;
+    }
+    cur = i; sel = k;
     fillInfo(i, true);
+    mode = 'jump'; ft = k; run();
   }
 
   /* 下方的資訊：日期、講題、經文、講員、金句、主日直播 */
@@ -171,112 +203,78 @@
 
   /* 往左／右移幾本 */
   function step(n) {
-    const k = books.findIndex(el => +el.dataset.i === cur);
-    const t = Math.max(0, Math.min(books.length - 1, k + n));
-    if (t !== k) { select(+books[t].dataset.i); return true; }
+    const t = Math.max(0, Math.min(books.length - 1, sel + n));
+    if (t !== sel) { select(+books[t].dataset.i); return true; }
     return false;
   }
 
-  /* ---------- 拖曳：書架跟著手指走（慢慢拉就慢慢動、用力甩就滑得遠），停下來時打開最靠近中間的那本 ---------- */
-  let drag = null, moved = false, peek = null;
-  /* 對準點：開始拖曳時，目前打開那本書的中心（最新、最舊那幾本在書架邊上，不一定在正中間） */
-  function setAnchor() {
-    const el = books.find(el => +el.dataset.i === cur), r = shelf.getBoundingClientRect();
-    const b = el?.getBoundingClientRect();
-    anchor = (b ? b.left + b.width / 2 : r.left + r.width / 2) - r.left;
-  }
-  function nearest() {
-    const r = shelf.getBoundingClientRect(), mid = r.left + (anchor ?? r.width / 2);
-    let best = null, bd = Infinity;
-    for (const el of books) {
-      const b = el.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid);
-      if (d < bd) { bd = d; best = el; }
-    }
-    return best;
-  }
-  function setPeek(el) {
-    if (el === peek) return;
-    peek?.classList.remove('peek');
-    peek = el;
-    if (!el) return;
-    if (+el.dataset.i !== cur) el.classList.add('peek');
-    fillInfo(+el.dataset.i, false);
-  }
-  function release(el) {
-    setPeek(null);
-    if (!el) return;
-    if (+el.dataset.i !== cur) select(+el.dataset.i);
-    else { fillInfo(cur, false); centerOn(el, 'smooth'); }
-  }
-
+  /* ---------- 拖曳：慢慢拉就慢慢轉、用力甩就滑得遠，停下來時對準最近的一本 ---------- */
+  let drag = null, moved = false;
+  const clampF = v => Math.max(0, Math.min(books.length - 1, v));
   shelf.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
-    drag = { x: e.clientX, y: e.clientY, axis: null, pts: [] };
+    drag = { x: e.clientX, y: e.clientY, lx: e.clientX, axis: null, pts: [] };
     moved = false;
-    if (mode === 'coast') { mode = 'drag'; vel = 0; drag.axis = 'x'; drag.caught = true; }   // 滑動中按住＝停下來
+    if (mode === 'coast' || mode === 'snap') { mode = 'drag'; fv = 0; drag.axis = 'x'; drag.caught = true; }   // 滑動中按住＝停下來
   });
   addEventListener('pointermove', e => {
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.axis && Math.hypot(dx, dy) > 5) drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
     if (drag.axis !== 'x') return;
-    if (!moved && (drag.caught || Math.abs(dx) > 5)) {
+    if (!moved) {
+      if (!drag.caught && Math.abs(dx) <= 5) return;
       moved = true; shelf.classList.add('dragging');
-      mode = 'drag'; sx0 = shelf.scrollLeft;
-      drag.s = sx0; drag.x = e.clientX;
-      if (anchor === null || !drag.caught) setAnchor();
+      mode = 'drag'; drag.lx = e.clientX;
     }
-    if (!moved) return;
+    f = clampF(f - (e.clientX - drag.lx) / segLen());
+    drag.lx = e.clientX;
     const now = performance.now();
-    drag.pts.push([now, e.clientX]);
+    drag.pts.push([now, f]);
     while (drag.pts.length > 2 && now - drag.pts[0][0] > 100) drag.pts.shift();
-    sx0 = clampPos(drag.s - (e.clientX - drag.x));
-    shelf.scrollLeft = sx0;
-    setPeek(nearest());
+    run();
   });
   const endDrag = () => {
     if (!drag) return;
     const d = drag; drag = null;
-    if (!moved) { if (mode === 'drag') { mode = null; release(nearest()); } return; }
     shelf.classList.remove('dragging');
-    // 放手時的速度（最後 0.1 秒），甩得越快滑得越遠
+    if (!moved) { if (mode === 'drag') { mode = 'snap'; ft = Math.round(f); run(); } return; }
+    // 放手時的速度（最後 0.1 秒）：甩得越快滑得越遠
     const p = d.pts, now = performance.now();
-    let v = 0;
-    if (p.length > 1 && now - p.at(-1)[0] < 60) v = -(p.at(-1)[1] - p[0][1]) / Math.max(16, p.at(-1)[0] - p[0][0]);
-    vel = Math.max(-4, Math.min(4, v));
+    fv = 0;
+    if (p.length > 1 && now - p.at(-1)[0] < 60) fv = (p.at(-1)[1] - p[0][1]) / Math.max(16, p.at(-1)[0] - p[0][0]);
+    fv = Math.max(-0.03, Math.min(0.03, fv));
     mode = 'coast'; run();
   };
   addEventListener('pointerup', endDrag);
   addEventListener('pointercancel', endDrag);
 
-  /* 觸控板左右滑：一樣跟著手指，停下來就打開中間那本 */
+  /* 觸控板左右滑：一樣慢慢轉，停下來就對準最近的一本 */
   shelf.addEventListener('wheel', e => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
-    if (mode !== 'wheel') { setAnchor(); sx0 = shelf.scrollLeft; }
     mode = 'wheel';
-    sx0 = clampPos(sx0 + e.deltaX);
-    shelf.scrollLeft = sx0;
-    setPeek(nearest());
+    f = clampF(f + e.deltaX / segLen());
+    run();
     clearTimeout(shelf._ws);
-    shelf._ws = setTimeout(() => { mode = null; release(nearest()); }, 140);
+    shelf._ws = setTimeout(() => { mode = 'snap'; ft = Math.round(f); run(); }, 140);
   }, { passive: false });
 
-  /* 點書背：把那本抽出來（下方顯示那期的資訊）；點已經打開的封面：開始翻閱 */
+  /* 點書背：那本轉過來（下方顯示那期的資訊）；點已經轉開的封面：開始翻閱 */
   shelf.addEventListener('click', e => {
     if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; return; }
     const box = e.target.closest('.box'); if (!box) return;
-    const i = +box.dataset.i;
-    if (i === cur) openReader(i);
-    else { anchor = null; select(i); }
+    const i = +box.dataset.i, k = books.indexOf(box.closest('.book'));
+    if (i === cur && O[k] > .8) openReader(i);
+    else select(i);
   }, true);
   shelf.addEventListener('dragstart', e => e.preventDefault());
   shelf.addEventListener('keydown', e => {                // 鍵盤左右鍵換書
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    if (step(e.key === 'ArrowRight' ? 1 : -1)) books.find(el => +el.dataset.i === cur).querySelector('.box').focus({ preventScroll: true });
+    if (step(e.key === 'ArrowRight' ? 1 : -1)) books[sel].querySelector('.box').focus({ preventScroll: true });
   });
-  addEventListener('resize', () => { const el = books.find(el => +el.dataset.i === cur); if (el) centerOn(el, 'instant'); });
+  addEventListener('resize', () => { if (books.length) { measure(); books.forEach(el => { el._o = null; }); paint(); } });
   document.getElementById('bk-read').addEventListener('click', () => openReader(cur));
 
   /* ---------- 翻閱 ---------- */
