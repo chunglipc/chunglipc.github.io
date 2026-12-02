@@ -930,19 +930,16 @@ body { background: var(--paper); color: var(--ink); }
 .shelf > .book:last-child { margin-right: auto; }
 .book {
   --W: calc(var(--H) / var(--r)); position: relative; flex: none;
-  width: var(--D); height: var(--H); perspective: 1600px;
-  transition: width .75s cubic-bezier(.25,.8,.25,1);
+  --OW: calc(var(--D) * .42 + var(--W) * .906 + 14px);    /* 打開後的寬度 */
+  width: calc(var(--D) + (var(--OW) - var(--D)) * var(--o, 0)); height: var(--H); perspective: 1600px;
 }
-.book.open { width: calc(var(--D) * .42 + var(--W) * .906 + 14px); }
 .book .box {
   position: absolute; left: 0; top: 0; width: var(--W); height: var(--H);
   padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit;
   transform-style: preserve-3d; transform-origin: 0 50%;
-  transform: translateX(var(--D)) rotateY(90deg);
-  transition: transform .75s cubic-bezier(.25,.8,.25,1);
+  /* --o：0 = 只看到書背，1 = 轉到封面；拖曳時由 js 連續改變 */
+  transform: translateX(calc(var(--D) * (1 - .58 * var(--o, 0)))) translateY(calc(-1 * var(--lift, 0px))) rotateY(calc(90deg - 65deg * var(--o, 0)));
 }
-.book:not(.open):hover .box { transform: translateX(var(--D)) translateY(-10px) rotateY(90deg); }
-.book.open .box { transform: translateX(calc(var(--D) * .42)) rotateY(25deg); }
 .book .box:focus-visible { outline: none; }
 .book .box:focus-visible .spine, .book .box:focus-visible .cover { box-shadow: 0 0 0 3px var(--blue); }
 .book .spine, .book .cover { position: absolute; top: 0; height: 100%; backface-visibility: hidden; }
@@ -1035,8 +1032,8 @@ body { background: var(--paper); color: var(--ink); }
 .shelf.dragging { cursor: grabbing; }
 .shelf.dragging .box { pointer-events: none; }
 .shelf img { -webkit-user-drag: none; }
-.book { transition: width .75s cubic-bezier(.25,.8,.25,1), translate .3s cubic-bezier(.25,.8,.25,1); }
-.book.peek { translate: 0 -16px; }                      /* 拖曳經過中間的那本浮起來 */
+.book { transition: translate .3s cubic-bezier(.25,.8,.25,1); }
+.shelf:not(.dragging) .book:not(.open):hover { translate: 0 -10px; }
 /* 主日直播 */
 .bk-live { max-width: 680px; margin: 30px auto 0; text-align: left; }
 .bk-live:has(.two) { max-width: 1040px; }
@@ -1056,8 +1053,6 @@ body { background: var(--paper); color: var(--ink); }
 .bk-live-yt { display: inline-block; margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
 .bk-live-none { text-align: center; color: var(--ink-soft); font-size: 14px; }
 .bk-live-none a { text-decoration: underline; }
-.book.open .box { animation: bk-lift .75s cubic-bezier(.25,.8,.25,1); }
-.book.closing .box { animation: bk-drop .6s cubic-bezier(.25,.8,.25,1); }
 @keyframes bk-lift { 30% { top: -34px; } 70% { top: -6px; } }
 @keyframes bk-drop { 35% { top: -14px; } }
 .book.enter { animation: bk-enter .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 60ms); }
