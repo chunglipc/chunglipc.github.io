@@ -607,7 +607,7 @@ button.chip:hover:not(.on) { background: var(--paper-2); }
 .foot-big {
   font-family: var(--font-display); font-size: clamp(36px, 9.2vw, 128px); line-height: .85;
   margin-top: 70px; letter-spacing: -.01em; white-space: nowrap;
-  color: transparent; -webkit-text-stroke: 1.5px #fff;
+  color: #fff;
 }
 .site-footer li.ico { display: flex; gap: 10px; align-items: flex-start; }
 .site-footer li.ico svg { flex: none; margin-top: 3px; color: var(--red); }
