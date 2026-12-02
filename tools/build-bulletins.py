@@ -19,7 +19,7 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(ROOT)
 OUT_IMG = os.path.join(ROOT, 'media', 'bulletin')
 OUT_JS = os.path.join(ROOT, 'js', 'bulletins.js')
 SKIP = ('奉獻報告',)          # 含這些字的頁面不上網
-PAGE_W = 1240                 # 內頁寬度（px）
+PAGE_W = 1100                 # 內頁寬度（px）
 COVER_W = 520                 # 書架封面寬度（px）
 
 
@@ -47,7 +47,7 @@ def meta_from(doc):
     D = '[…\\.]+'
     for p in list(doc)[1:6]:
         t = flat(p.get_text())
-        sm = re.search(f'證道{D}(.+?){D}(.+?(?:牧師|傳道|長老|執事|幹事|弟兄|姊妹))', t)
+        sm = re.search(f'證道{D}(.+?){D}([^…\\.]{{2,12}}?(?:牧師|師母|傳道|宣教師|長老|執事|幹事|老師|教授|弟兄|姊妹))', t)
         cm = re.search(f'恭受聖經{D}(.+?){D}', t)
         if sm and 'title' not in info:
             info['title'], info['speaker'] = sm.group(1), sm.group(2)
@@ -59,7 +59,8 @@ def meta_from(doc):
 def is_private(i, page):
     """奉獻報告（個人姓名＋金額）：關鍵字，或封面以外幾乎沒有文字的掃描頁"""
     t = flat(page.get_text())
-    return any(k in t for k in SKIP) or (i > 0 and len(t) < 20)
+    return (any(k in t for k in SKIP) or (i > 0 and len(t) < 20)
+            or len(re.findall(r'\$\d', t)) >= 5)          # 一頁出現很多「$金額」也視為奉獻名單
 
 
 def cover_palette(img, n=6):
@@ -111,7 +112,7 @@ def build(path, issues):
         pix = p.get_pixmap(matrix=pymupdf.Matrix(PAGE_W / p.rect.width, PAGE_W / p.rect.width), alpha=False)
         img = Image.frombytes('RGB', (pix.width, pix.height), pix.samples)
         name = f'{i + 1:02d}.webp'
-        img.save(os.path.join(folder, name), 'WEBP', quality=78, method=6)
+        img.save(os.path.join(folder, name), 'WEBP', quality=74, method=4)
         pages.append(name)
         if i == 0:
             info['ratio'] = round(pix.height / pix.width, 4)
