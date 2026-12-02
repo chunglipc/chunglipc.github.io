@@ -89,6 +89,14 @@
     el.classList.remove('closing'); el.classList.add('open');
     el.querySelector('.cover img').loading = 'eager';   // 轉向的封面原本看不到，lazy 不會載入
     centerOn(el, behavior);
+    fillInfo(i, true);
+  }
+
+  /* 下方的資訊：日期、講題、經文、講員、金句、主日直播 */
+  let shown = -1;
+  function fillInfo(i, animate) {
+    if (i === shown) return;
+    shown = i;
     const b = DATA[i];
     info.querySelector('.bk-date').textContent = `${ymd(b.date)}　第 ${b.week} 週`;
     info.querySelector('.bk-title').textContent = b.title || '主日週報';
@@ -100,8 +108,47 @@
     v.hidden = !b.verse;
     v.querySelector('p').textContent = b.verse || '';
     v.querySelector('cite').textContent = b.verseRef ? `— ${b.verseRef}` : '';
-    info.classList.remove('swap'); void info.offsetWidth; info.classList.add('swap');
+    showLive(b);
+    if (animate) { info.classList.remove('swap'); void info.offsetWidth; info.classList.add('swap'); }
   }
+
+  /* ---------- 主日直播（js/livestreams.js，由 tools/fetch-livestreams.py 從 YouTube 播放清單產生） ---------- */
+  const LIVE = window.LIVESTREAMS || {};
+  const live = document.getElementById('bk-live');
+  const LANGS = { 華語: '華語禮拜', 台語: '台語禮拜', 聯合: '聯合禮拜' };
+  let lang = (() => { try { return localStorage.getItem('bk-lang') || '華語'; } catch { return '華語'; } })();
+  function showLive(b) {
+    const v = LIVE[b.date] || {};
+    const ks = Object.keys(LANGS).filter(k => v[k]);
+    if (!ks.length) {
+      live.innerHTML = `<p class="bk-live-none">這週的直播影片可以到 <a href="https://www.youtube.com/channel/${window.YT_CHANNEL || 'UCh0NKtcg5sdtNdFpf2KW4Fw'}/streams" target="_blank" rel="noopener">教會 YouTube 頻道</a> 找找看</p>`;
+      return;
+    }
+    const k = ks.includes(lang) ? lang : ks[0];
+    const id = v[k].id;
+    const later = b.date > new Date().toISOString().slice(0, 10);
+    live.innerHTML = `
+      <div class="bk-live-head">
+        <h3>主日禮拜直播</h3>
+        ${ks.length > 1 ? `<div class="bk-live-tabs" role="tablist">${ks.map(x =>
+          `<button type="button" role="tab" data-k="${x}" aria-selected="${x === k}"${x === k ? ' class="on"' : ''}>${LANGS[x]}</button>`).join('')}</div>` : `<span class="bk-live-one">${LANGS[k]}</span>`}
+      </div>
+      <button class="bk-player" type="button" data-id="${id}" aria-label="播放 ${ymd(b.date)} ${LANGS[k]}直播">
+        <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy">
+        <span class="bk-play" aria-hidden="true"></span>
+        ${later ? '<span class="bk-soon">預定直播・尚未開始</span>' : ''}
+      </button>
+      <a class="bk-live-yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a>`;
+  }
+  live.addEventListener('click', e => {
+    const t = e.target.closest('[data-k]');
+    if (t) {
+      lang = t.dataset.k; try { localStorage.setItem('bk-lang', lang); } catch {}
+      showLive(DATA[shown]); return;
+    }
+    const p = e.target.closest('.bk-player');
+    if (p) p.outerHTML = `<div class="bk-player"><iframe src="https://www.youtube-nocookie.com/embed/${p.dataset.id}?autoplay=1&rel=0" title="主日禮拜直播" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+  });
 
   /* 往左／右移幾本 */
   function step(n) {
@@ -111,58 +158,89 @@
     return false;
   }
 
-  /* ---------- 拖曳換書：手指／滑鼠往左拉＝下一本（較新），往右拉＝上一本 ---------- */
-  const STEP = () => Math.max(90, px('--D') * 2);  // 拉過約兩本書背的距離換一本：拉得慢就慢慢換，拉得快就換得快
-  let drag = null, moved = false, fling = 0;
+  /* ---------- 拖曳：書架跟著手指走，經過中間的那本會浮起來，放手時打開正中間那本 ---------- */
+  let drag = null, moved = false, peek = null, raf = 0, anchor = 0;
+  /* 對準點：開始拖曳時，目前打開那本書的中心（最新、最舊那幾本在書架邊上，不一定在正中間） */
+  function setAnchor() {
+    const el = books.find(el => +el.dataset.i === cur), r = shelf.getBoundingClientRect();
+    const b = el?.getBoundingClientRect();
+    anchor = (b ? b.left + b.width / 2 : r.left + r.width / 2) - r.left;
+  }
+  /* 哪一本書最靠近對準點（可以先假設書架捲到 at 的位置） */
+  function nearest(at = shelf.scrollLeft) {
+    const r = shelf.getBoundingClientRect(), mid = r.left + anchor + (at - shelf.scrollLeft);
+    let best = null, bd = Infinity;
+    for (const el of books) {
+      const b = el.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid);
+      if (d < bd) { bd = d; best = el; }
+    }
+    return best;
+  }
+  function setPeek(el) {
+    if (el === peek) return;
+    peek?.classList.remove('peek');
+    peek = el;
+    if (!el) return;
+    if (+el.dataset.i !== cur) el.classList.add('peek');
+    fillInfo(+el.dataset.i, false);
+  }
+  const release = el => { setPeek(null); if (el && +el.dataset.i !== cur) select(+el.dataset.i); else if (el) { fillInfo(cur, false); centerOn(el, 'smooth'); } };
+
   shelf.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
-    clearTimeout(fling);
-    drag = { x: e.clientX, y: e.clientY, base: e.clientX, lx: e.clientX, t: performance.now(), v: 0, axis: null };
+    drag = { x: e.clientX, y: e.clientY, s: shelf.scrollLeft, lx: e.clientX, t: performance.now(), v: 0, axis: null };
     moved = false;
+    cancelAnimationFrame(raf); raf = 0;
   });
   addEventListener('pointermove', e => {
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.axis && Math.hypot(dx, dy) > 6) drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
     if (drag.axis !== 'x') return;
-    if (!moved) { moved = true; shelf.classList.add('dragging'); }
+    if (!moved) {
+      moved = true; shelf.classList.add('dragging');
+      shelf.scrollTo({ left: shelf.scrollLeft, behavior: 'instant' });   // 停下還在進行的捲動
+      drag.s = shelf.scrollLeft; drag.x = e.clientX;
+      setAnchor();
+    }
     const now = performance.now();
-    drag.v = drag.v * 0.5 + ((e.clientX - drag.lx) / Math.max(8, now - drag.t)) * 0.5;
-    drag.lx = e.clientX; drag.t = now;
-    setLean(drag.v);
-    const s = STEP();
-    while (e.clientX - drag.base <= -s) { drag.base -= s; step(1); }
-    while (e.clientX - drag.base >= s) { drag.base += s; step(-1); }
+    drag.v = drag.v * 0.6 + ((e.clientX - drag.lx) / Math.max(8, now - drag.t)) * 0.4;
+    drag.lx = e.clientX; drag.t = now; drag.cx = e.clientX;
+    if (!raf) raf = requestAnimationFrame(() => {     // 每一格畫面只更新一次
+      raf = 0; if (!drag) return;
+      shelf.scrollLeft = drag.s - (drag.cx - drag.x);
+      setLean(drag.v);
+      setPeek(nearest());
+    });
   });
   const endDrag = () => {
     if (!drag) return;
-    const v = drag.v; drag = null;
+    const d = drag; drag = null;
+    if (!moved) return;
     shelf.classList.remove('dragging');
     setLean(0);
-    // 放手時若是用力一甩，才依速度多滑幾本（最多 4 本）
-    let n = moved && Math.abs(v) > 0.9 ? Math.round(Math.max(-4, Math.min(4, -v * 1.2))) : 0;
-    const roll = () => { if (!n) return; const d = Math.sign(n); n -= d; if (step(d)) fling = setTimeout(roll, 180); };
-    roll();
+    // 放手時照當下的速度再往前滑一段（甩得越快滑越遠），停在最靠近中間的那本
+    const fresh = performance.now() - d.t < 80 ? d.v : 0;
+    release(nearest(shelf.scrollLeft - fresh * 260));
   };
   addEventListener('pointerup', endDrag);
   addEventListener('pointercancel', endDrag);
 
-  /* 觸控板左右滑 */
-  let wheelAcc = 0, wheelT = 0;
+  /* 觸控板左右滑：一樣跟著手指，停下來就打開中間那本 */
   shelf.addEventListener('wheel', e => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
-    const now = performance.now(); if (now - wheelT > 300) wheelAcc = 0; wheelT = now;
-    wheelAcc += e.deltaX;
-    const s = STEP();
-    while (wheelAcc >= s) { wheelAcc -= s; step(1); }
-    while (wheelAcc <= -s) { wheelAcc += s; step(-1); }
-    setLean(-e.deltaX / 30); clearTimeout(shelf._lt); shelf._lt = setTimeout(() => setLean(0), 120);
+    if (!shelf._ws) setAnchor();
+    clearTimeout(shelf._ws);
+    shelf.scrollTo({ left: shelf.scrollLeft + e.deltaX, behavior: 'instant' });
+    setLean(-e.deltaX / 25);
+    setPeek(nearest());
+    shelf._ws = setTimeout(() => { shelf._ws = 0; setLean(0); release(nearest()); }, 160);
   }, { passive: false });
 
   /* 拖曳時書本順著方向傾斜 */
   function setLean(v) {
-    shelf.style.setProperty('--lean', (reduce ? 0 : Math.max(-10, Math.min(10, v * 6))).toFixed(2) + 'deg');
+    shelf.style.setProperty('--lean', (reduce ? 0 : Math.max(-8, Math.min(8, v * 5))).toFixed(2) + 'deg');
   }
 
   shelf.addEventListener('click', e => {
