@@ -21,19 +21,19 @@
     return p[b.week % p.length];
   };
 
-  /* ---------- 年份 ---------- */
-  const years = [...new Set(DATA.map(b => b.date.slice(0, 4)))];
+  /* ---------- 年份（左舊右新） ---------- */
+  const years = [...new Set(DATA.map(b => b.date.slice(0, 4)))].sort();
   const yearBar = document.getElementById('bk-years');
   yearBar.innerHTML = years.map(y =>
     `<button type="button" role="tab" data-y="${y}"><b>${y}</b><small>${DATA.filter(b => b.date.startsWith(y)).length} 期</small></button>`).join('');
-  yearBar.hidden = false;
   yearBar.addEventListener('click', e => {
     const t = e.target.closest('[data-y]'); if (t) showYear(t.dataset.y);
   });
 
-  /* ---------- 書架 ---------- */
+  /* ---------- 書架：左邊舊、右邊新 ---------- */
   const info = document.getElementById('bk-info');
   let books = [], cur = -1, year = null;
+  const px = v => parseFloat(getComputedStyle(shelf).getPropertyValue(v)) || 0;
 
   function showYear(y, pick) {
     if (y === year && pick === undefined) return;
@@ -41,31 +41,45 @@
     yearBar.querySelectorAll('[data-y]').forEach(t => {
       const on = t.dataset.y === y; t.classList.toggle('on', on); t.setAttribute('aria-selected', on);
     });
-    const list = DATA.map((b, i) => [b, i]).filter(([b]) => b.date.startsWith(y));
+    const list = DATA.map((b, i) => [b, i]).filter(([b]) => b.date.startsWith(y)).reverse();
     shelf.innerHTML = list.map(([b, i], k) => {
       const [bg, fg] = spineOf(b);
+      const delay = Math.max(0, k - list.length + 14);   // 只讓最右邊（較新）的幾本有進場動畫
       return `
-      <div class="book${reduce ? '' : ' enter'}" role="listitem" data-i="${i}" style="--bg:${bg};--fg:${fg};--r:${b.ratio || 1.414};--k:${k}">
-        <button class="box" type="button" data-i="${i}" aria-label="${esc(ymd(b.date))} 第${b.week}週 ${esc(b.title)}">
+      <div class="book${reduce ? '' : ' enter'}" role="listitem" data-i="${i}" style="--bg:${bg};--fg:${fg};--r:${b.ratio || 1.414};--k:${delay}">
+        <button class="box" type="button" data-i="${i}" aria-label="${esc(ymd(b.date))} 第${b.week}週 ${esc(b.title)} ${esc(b.speaker)}">
           <span class="spine">
             <span class="sp-no">${b.week}</span>
-            <span class="sp-title">${esc(b.title || '主日週報')}</span>
             <span class="sp-date">${md(b.date)}</span>
-            <span class="sp-mark">中壢教會</span>
+            <span class="sp-title">${esc(b.title || '主日週報')}</span>
+            ${b.speaker ? `<span class="sp-who">${esc(b.speaker)}</span>` : ''}
           </span>
-          <span class="cover"><img src="${dir(b)}cover.webp" alt="" ${k < 8 ? '' : 'loading="lazy" '}decoding="async" width="520" height="${Math.round(520 * (b.ratio || 1.414))}"></span>
+          <span class="cover"><img src="${dir(b)}cover.webp" alt="" loading="lazy" decoding="async" width="520" height="${Math.round(520 * (b.ratio || 1.414))}"></span>
         </button>
         ${i === 0 ? '<span class="book-new">NEW</span>' : ''}
       </div>`;
     }).join('');
     books = [...shelf.querySelectorAll('.book')];
-    books.forEach(el => el.addEventListener('animationend', () => el.classList.remove('enter', 'closing'), { once: false }));
-    shelf.scrollLeft = 0;
+    books.forEach(el => el.addEventListener('animationend', e => {
+      if (e.target === el) el.classList.remove('enter'); else el.classList.remove('closing');
+    }));
     cur = -1;
-    select(pick ?? list[0][1], false);
+    select(pick ?? list.at(-1)[1], 'instant');
   }
 
-  function select(i, scroll = true) {
+  /* 選到的書打開後，書架要捲到哪裡才會在正中間（用最終尺寸計算，不受動畫影響） */
+  function centerOn(el, behavior) {
+    const k = books.indexOf(el);
+    const D = px('--D'), H = px('--H'), gap = parseFloat(getComputedStyle(shelf).columnGap) || 0;
+    const W = H / (parseFloat(el.style.getPropertyValue('--r')) || 1.414);
+    const openW = D * 0.42 + W * 0.906 + 14;
+    const total = books.length * D + (books.length - 1) * gap - D + openW;
+    if (total <= shelf.clientWidth - px('padding-left') * 2) { shelf.scrollLeft = 0; return; }
+    const left = parseFloat(getComputedStyle(shelf).paddingLeft) + k * (D + gap) + openW / 2 - shelf.clientWidth / 2;
+    shelf.scrollTo({ left: Math.max(0, left), behavior: reduce ? 'instant' : behavior });
+  }
+
+  function select(i, behavior = 'smooth') {
     if (i === cur) return;
     const prev = books.find(el => +el.dataset.i === cur);
     if (prev) { prev.classList.remove('open'); prev.classList.add('closing'); }
@@ -74,6 +88,7 @@
     books.forEach(b => b.querySelector('.box').setAttribute('aria-pressed', b === el));
     el.classList.remove('closing'); el.classList.add('open');
     el.querySelector('.cover img').loading = 'eager';   // 轉向的封面原本看不到，lazy 不會載入
+    centerOn(el, behavior);
     const b = DATA[i];
     info.querySelector('.bk-date').textContent = `${ymd(b.date)}　第 ${b.week} 週`;
     info.querySelector('.bk-title').textContent = b.title || '主日週報';
@@ -86,60 +101,70 @@
     v.querySelector('p').textContent = b.verse || '';
     v.querySelector('cite').textContent = b.verseRef ? `— ${b.verseRef}` : '';
     info.classList.remove('swap'); void info.offsetWidth; info.classList.add('swap');
-    if (scroll) {
-      // 等書本展開後再把它捲到書架中間
-      setTimeout(() => {
-        shelf.scrollTo({ left: el.offsetLeft - (shelf.clientWidth - el.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
-      }, 420);
-    }
   }
 
-  /* ---------- 拖曳書架：慣性滑動，書本隨速度傾斜 ---------- */
-  let drag = null, moved = false, pull = 0, lean = 0, vel = 0, lastX = 0, raf = 0;
-  const maxScroll = () => shelf.scrollWidth - shelf.clientWidth;
-  function tick() {
-    const x = shelf.scrollLeft + pull;
-    const v = x - lastX; lastX = x;
-    if (!drag) {
-      if (Math.abs(vel) > 0.3) {                       // 慣性
-        const before = shelf.scrollLeft;
-        shelf.scrollLeft += vel; vel *= 0.94;
-        if (shelf.scrollLeft === before) { pull -= vel * 0.6; vel = 0; }   // 撞到邊緣，轉成回彈
-      } else vel = 0;
-      pull *= 0.82; if (Math.abs(pull) < 0.3) pull = 0; // 回彈
-    }
-    lean += (Math.max(-12, Math.min(12, -v * 0.5)) - lean) * 0.2;
-    shelf.style.setProperty('--pull', pull.toFixed(1) + 'px');
-    shelf.style.setProperty('--lean', lean.toFixed(2) + 'deg');
-    if (drag || vel || pull || Math.abs(lean) > 0.05) raf = requestAnimationFrame(tick);
-    else { raf = 0; shelf.style.setProperty('--lean', '0deg'); }
+  /* 往左／右移幾本 */
+  function step(n) {
+    const k = books.findIndex(el => +el.dataset.i === cur);
+    const t = Math.max(0, Math.min(books.length - 1, k + n));
+    if (t !== k) { select(+books[t].dataset.i); return true; }
+    return false;
   }
-  const kick = () => { if (!raf && !reduce) { lastX = shelf.scrollLeft + pull; raf = requestAnimationFrame(tick); } };
-  shelf.addEventListener('scroll', kick, { passive: true });       // 手機用手指滑也會傾斜
+
+  /* ---------- 拖曳換書：手指／滑鼠往左拉＝下一本（較新），往右拉＝上一本 ---------- */
+  const STEP = () => px('--D') + 10;               // 拉過一本書背的寬度就換一本
+  let drag = null, moved = false, fling = 0;
   shelf.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    drag = { x: e.clientX, s: shelf.scrollLeft, p: pull, t: performance.now(), lx: e.clientX };
-    moved = false; vel = 0; kick();
+    if (e.button !== 0) return;
+    clearTimeout(fling);
+    drag = { x: e.clientX, y: e.clientY, base: e.clientX, lx: e.clientX, t: performance.now(), v: 0, axis: null };
+    moved = false;
   });
   addEventListener('pointermove', e => {
     if (!drag) return;
-    const dx = e.clientX - drag.x;
-    if (Math.abs(dx) > 5 && !moved) { moved = true; shelf.classList.add('dragging'); }
-    if (!moved) return;
-    const want = drag.s - dx, max = maxScroll();
-    shelf.scrollLeft = Math.max(0, Math.min(max, want));
-    const over = want < 0 ? want : want > max ? want - max : 0;
-    pull = over * 0.35;                                  // 超出邊界：像橡皮筋
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.axis && Math.hypot(dx, dy) > 6) drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (drag.axis !== 'x') return;
+    if (!moved) { moved = true; shelf.classList.add('dragging'); }
     const now = performance.now();
-    vel = vel * 0.6 + (-(e.clientX - drag.lx) / Math.max(8, now - drag.t) * 16) * 0.4;
+    drag.v = drag.v * 0.5 + ((e.clientX - drag.lx) / Math.max(8, now - drag.t)) * 0.5;
     drag.lx = e.clientX; drag.t = now;
+    setLean(drag.v);
+    const s = STEP();
+    while (e.clientX - drag.base <= -s) { drag.base -= s; step(1); }
+    while (e.clientX - drag.base >= s) { drag.base += s; step(-1); }
   });
-  addEventListener('pointerup', () => {
+  const endDrag = () => {
     if (!drag) return;
-    drag = null; shelf.classList.remove('dragging');
-    if (!moved) vel = 0;
-    kick();
-  });
+    const v = drag.v; drag = null;
+    shelf.classList.remove('dragging');
+    setLean(0);
+    // 用力甩：依速度再多滑幾本
+    let n = moved ? Math.round(Math.max(-10, Math.min(10, -v * 3))) : 0;
+    const roll = () => { if (!n) return; const d = Math.sign(n); n -= d; if (step(d)) fling = setTimeout(roll, 90); };
+    roll();
+  };
+  addEventListener('pointerup', endDrag);
+  addEventListener('pointercancel', endDrag);
+
+  /* 觸控板左右滑 */
+  let wheelAcc = 0, wheelT = 0;
+  shelf.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const now = performance.now(); if (now - wheelT > 300) wheelAcc = 0; wheelT = now;
+    wheelAcc += e.deltaX;
+    const s = STEP();
+    while (wheelAcc >= s) { wheelAcc -= s; step(1); }
+    while (wheelAcc <= -s) { wheelAcc += s; step(-1); }
+    setLean(-e.deltaX / 30); clearTimeout(shelf._lt); shelf._lt = setTimeout(() => setLean(0), 120);
+  }, { passive: false });
+
+  /* 拖曳時書本順著方向傾斜 */
+  function setLean(v) {
+    shelf.style.setProperty('--lean', (reduce ? 0 : Math.max(-10, Math.min(10, v * 6))).toFixed(2) + 'deg');
+  }
+
   shelf.addEventListener('click', e => {
     if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; return; }
     const box = e.target.closest('.box'); if (!box) return;
@@ -149,10 +174,12 @@
   shelf.addEventListener('dragstart', e => e.preventDefault());
   shelf.addEventListener('keydown', e => {                // 鍵盤左右鍵換書
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const k = books.findIndex(el => +el.dataset.i === cur) + (e.key === 'ArrowRight' ? 1 : -1);
-    if (books[k]) { e.preventDefault(); select(+books[k].dataset.i); books[k].querySelector('.box').focus({ preventScroll: true }); }
+    e.preventDefault();
+    if (step(e.key === 'ArrowRight' ? 1 : -1)) books.find(el => +el.dataset.i === cur).querySelector('.box').focus({ preventScroll: true });
   });
+  addEventListener('resize', () => { const el = books.find(el => +el.dataset.i === cur); if (el) centerOn(el, 'instant'); });
   document.getElementById('bk-read').addEventListener('click', () => openReader(cur));
+
   /* ---------- 翻閱 ---------- */
   const rd = document.getElementById('reader');
   const spread = rd.querySelector('.rd-spread');
@@ -244,5 +271,5 @@
   const hash = decodeURIComponent(location.hash.slice(1));
   const hit = DATA.findIndex(b => b.date === hash);
   if (hit >= 0) { showYear(DATA[hit].date.slice(0, 4), hit); openReader(hit); }
-  else showYear(years[0]);
+  else showYear(years.at(-1));
 })();
