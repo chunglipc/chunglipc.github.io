@@ -6,7 +6,7 @@
     python tools/build-bulletins.py D:/某資料夾      # 或指定放 PDF 的資料夾
 
 - 自動讀出日期、週數、講題、經文、講員、本週金句
-- 「奉獻報告」頁（有個人姓名與金額）自動略過，不放上網站
+- 「奉獻報告」（姓名與金額）、「關懷小組聚會時間地點」（電話、住家）自動略過，不放上網站
 - 已上架的週次會重新產生（覆蓋）
 需要：pip install pymupdf pillow
 """
@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(ROOT)
 OUT_IMG = os.path.join(ROOT, 'media', 'bulletin')
 OUT_JS = os.path.join(ROOT, 'js', 'bulletins.js')
-SKIP = ('奉獻報告',)          # 含這些字的頁面不上網
+SKIP = ('奉獻報告', '關懷小組聚會時間地點')   # 含這些字的頁面不上網（奉獻名單、小組聯絡電話）
 PAGE_W = 1100                 # 內頁寬度（px）
 COVER_W = 520                 # 書架封面寬度（px）
 
@@ -57,7 +57,7 @@ def meta_from(doc):
 
 
 def is_private(i, page):
-    """奉獻報告（個人姓名＋金額）：關鍵字，或封面以外幾乎沒有文字的掃描頁"""
+    """奉獻報告（姓名＋金額）、關懷小組表（電話、住家）：關鍵字，或封面以外幾乎沒有文字的掃描頁"""
     t = flat(page.get_text())
     return (any(k in t for k in SKIP) or (i > 0 and len(t) < 20)
             or len(re.findall(r'\$\d', t)) >= 5)          # 一頁出現很多「$金額」也視為奉獻名單
@@ -123,7 +123,7 @@ def build(path, issues):
     info['pages'] = pages
     issues[info['date']] = info
     print(f"  {info['date']} 第{info['week']}週 {info.get('title', '')}：{len(pages)} 頁" +
-          (f"（略過第 {', '.join(map(str, skipped))} 頁：奉獻報告）" if skipped else ''))
+          (f"（略過第 {', '.join(map(str, skipped))} 頁：奉獻報告／小組聯絡資料）" if skipped else ''))
 
 
 def main():
