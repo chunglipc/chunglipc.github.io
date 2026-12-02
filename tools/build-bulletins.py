@@ -1,0 +1,124 @@
+"""
+週報上架：把主日週報 PDF 轉成網頁用的圖片，並更新 js/bulletins.js
+
+用法（在 church-website 資料夾）：
+    python tools/build-bulletins.py                 # 預設讀上一層資料夾的「主日週報*.pdf」
+    python tools/build-bulletins.py D:/某資料夾      # 或指定放 PDF 的資料夾
+
+- 自動讀出日期、週數、講題、經文、講員、本週金句
+- 「奉獻報告」頁（有個人姓名與金額）自動略過，不放上網站
+- 已上架的週次會重新產生（覆蓋）
+需要：pip install pymupdf pillow
+"""
+import colorsys, glob, json, os, re, sys
+import pymupdf
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(ROOT)
+OUT_IMG = os.path.join(ROOT, 'media', 'bulletin')
+OUT_JS = os.path.join(ROOT, 'js', 'bulletins.js')
+SKIP = ('奉獻報告',)          # 含這些字的頁面不上網
+PAGE_W = 1240                 # 內頁寬度（px）
+COVER_W = 520                 # 書架封面寬度（px）
+
+
+def flat(s):
+    return re.sub(r'\s+', '', s)
+
+
+def meta_from(doc):
+    t1 = doc[0].get_text()
+    m = re.search(r'(\d{4})年(\d{1,2})月(\d{1,2})日\s*第\s*(\d+)\s*週', t1)
+    if not m:
+        return None
+    y, mo, d, wk = map(int, m.groups())
+    info = {'date': f'{y:04d}-{mo:02d}-{d:02d}', 'week': wk}
+    lines = []                                   # 封面字有陰影，同一行會重複出現
+    for l in t1[:m.start()].splitlines():
+        l = flat(l)
+        if l and l not in lines:
+            lines.append(l)
+    head = ''.join(lines)
+    vm = re.search(r'^(.*?)[（(]([^）)]+)[）)]', head)
+    if vm:
+        info['verse'] = vm.group(1)
+        info['verseRef'] = vm.group(2).replace('：', ':')
+    D = '[…\\.]+'
+    for p in list(doc)[1:6]:
+        t = flat(p.get_text())
+        sm = re.search(f'證道{D}(.+?){D}(.+?(?:牧師|傳道|長老|執事|幹事|弟兄|姊妹))', t)
+        cm = re.search(f'恭受聖經{D}(.+?){D}', t)
+        if sm and 'title' not in info:
+            info['title'], info['speaker'] = sm.group(1), sm.group(2)
+        if cm and 'scripture' not in info:
+            info['scripture'] = cm.group(1)
+    return info
+
+
+def is_private(i, page):
+    """奉獻報告（個人姓名＋金額）：關鍵字，或封面以外幾乎沒有文字的掃描頁"""
+    t = flat(page.get_text())
+    return any(k in t for k in SKIP) or (i > 0 and len(t) < 20)
+
+
+def spine_color(img):
+    r, g, b = img.convert('RGB').resize((1, 1), Image.LANCZOS).getpixel((0, 0))
+    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    r, g, b = colorsys.hls_to_rgb(h, 0.34, min(0.55, s + 0.18))
+    return '#%02x%02x%02x' % (round(r * 255), round(g * 255), round(b * 255))
+
+
+def build(path, issues):
+    doc = pymupdf.open(path)
+    info = meta_from(doc)
+    if not info:
+        print('  讀不到日期，略過：', os.path.basename(path))
+        return
+    folder = os.path.join(OUT_IMG, info['date'])
+    os.makedirs(folder, exist_ok=True)
+    for f in glob.glob(os.path.join(folder, '*.webp')):
+        os.remove(f)
+    pages, skipped = [], []
+    for i, p in enumerate(doc):
+        if is_private(i, p):
+            skipped.append(i + 1)
+            continue
+        pix = p.get_pixmap(matrix=pymupdf.Matrix(PAGE_W / p.rect.width, PAGE_W / p.rect.width), alpha=False)
+        img = Image.frombytes('RGB', (pix.width, pix.height), pix.samples)
+        name = f'{i + 1:02d}.webp'
+        img.save(os.path.join(folder, name), 'WEBP', quality=78, method=6)
+        pages.append(name)
+        if i == 0:
+            info['ratio'] = round(pix.height / pix.width, 4)
+            info['color'] = spine_color(img)
+            img.resize((COVER_W, round(COVER_W * pix.height / pix.width)), Image.LANCZOS) \
+               .save(os.path.join(folder, 'cover.webp'), 'WEBP', quality=82, method=6)
+    info['pages'] = pages
+    issues[info['date']] = info
+    print(f"  {info['date']} 第{info['week']}週 {info.get('title', '')}：{len(pages)} 頁" +
+          (f"（略過第 {', '.join(map(str, skipped))} 頁：奉獻報告）" if skipped else ''))
+
+
+def main():
+    issues = {}
+    if os.path.exists(OUT_JS):
+        m = re.search(r'=\s*(\[.*\]);', open(OUT_JS, encoding='utf-8').read(), re.S)
+        if m:
+            issues = {b['date']: b for b in json.loads(m.group(1))}
+    pdfs = sorted(glob.glob(os.path.join(SRC, '主日週報*.pdf')))
+    if not pdfs:
+        print('找不到 PDF：', SRC)
+        return
+    print(f'讀取 {len(pdfs)} 份週報…')
+    for p in pdfs:
+        build(p, issues)
+    data = sorted(issues.values(), key=lambda b: b['date'], reverse=True)
+    with open(OUT_JS, 'w', encoding='utf-8') as f:
+        f.write('/* 由 tools/build-bulletins.py 自動產生，請勿手動修改 */\n')
+        f.write('window.BULLETINS = ' + json.dumps(data, ensure_ascii=False, indent=1) + ';\n')
+    print(f'完成：共 {len(data)} 期 → js/bulletins.js')
+
+
+if __name__ == '__main__':
+    main()

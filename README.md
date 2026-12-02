@@ -37,6 +37,14 @@
 - **行事曆**（`news.html` 上方）：使用 [FullCalendar](https://github.com/fullcalendar/fullcalendar)（MIT）。每週聚會與特別活動在 `js/calendar.js` 的 `WEEKLY`、`EVENTS`。
   - 想改成同工直接在 Google 日曆維護：把日曆設為公開，到 Google Cloud 建立 Calendar API 金鑰，填進 `calendar.js` 最上方的 `GOOGLE.apiKey` 與 `GOOGLE.calendarId`。
 
+## 主日週報（`bulletin.html`）
+- 書架上每一期是一本 3D 小書（書背顏色依週數輪替），點書背抽出、點封面線上翻閱；網址加 `#2026-10-25` 可直接打開某一期。
+- 「PDF 下載・歷年週報」連到教會的 Google Drive 資料夾。
+- **每週上架**：把新的「主日週報*.pdf」放在 `church-website` 的上一層資料夾，執行
+  `python tools/build-bulletins.py`（第一次先 `pip install pymupdf pillow`），再 `git add -A`、`git commit`、`git push`。
+  會自動讀出日期、週數、講題、經文、講員、金句，並把每頁轉成圖片放到 `media/bulletin/日期/`。
+- **隱私**：「主日禮拜奉獻報告」頁（有個人姓名與金額）會自動略過、不上網站——判斷方式是頁面含「奉獻報告」字樣，或除了封面外幾乎沒有文字（掃描圖片頁）。執行時畫面會列出略過了哪幾頁，請確認。
+
 ## YouTube 頻道聯動
 - 首頁「在家也能一起敬拜」與團契頁「主日的話語」會自動顯示頻道最新的主日講道與短片（`js/youtube.js`）。
 - 影片清單存在 `js/videos.js`，**更新方式**：在 `church-website` 資料夾執行

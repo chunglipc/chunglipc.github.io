@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>主日週報｜中壢長老教會</title>
+  <meta name="description" content="中壢教會每週的主日週報：禮拜程序、講道大綱、消息報告、代禱事項與小組分享，線上直接翻閱。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="主日週報｜中壢長老教會">
+  <meta property="og:description" content="中壢教會每週的主日週報：禮拜程序、講道大綱、消息報告、代禱事項與小組分享，線上直接翻閱。">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f26b1d">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="page-hero sky">
+  <div class="wrap">
+    <p class="eyebrow">WEEKLY BULLETIN</p>
+    <h1 class="display" style="margin-top:14px">Every Sunday, a New Page</h1>
+    <p class="zh-heavy">主日<br>週報</p>
+    <p class="lead">每一期都是一本小書。點書背把它抽出來，再點封面就能線上翻閱；舊的週報也都排在書架上。</p>
+  </div>
+</section>
+
+<section class="pad-sm bk-sec">
+  <div class="wrap">
+    <div class="shelf" id="shelf" role="list" aria-label="週報書架"></div>
+    <p class="shelf-hint">← 左右滑動看更多期 →</p>
+
+    <article class="bk-info" id="bk-info" aria-live="polite">
+      <p class="bk-date"></p>
+      <h2 class="bk-title"></h2>
+      <dl class="bk-meta"></dl>
+      <blockquote class="bk-verse"><p></p><cite></cite></blockquote>
+      <p class="bk-actions">
+        <button class="btn primary" type="button" id="bk-read">翻閱這期週報 <span class="arr">→</span></button>
+        <a class="btn" href="https://drive.google.com/drive/folders/1OSJsgO5AKr8HDMRHtzCEL_OwC4og3E-s?usp=sharing" target="_blank" rel="noopener">PDF 下載・歷年週報 <span class="arr">↗</span></a>
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- 翻閱 -->
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="翻閱週報" hidden>
+  <div class="rd-top">
+    <p class="rd-title"></p>
+    <p class="rd-count" aria-live="polite"></p>
+    <button class="rd-close" type="button" aria-label="關閉">×</button>
+  </div>
+  <div class="rd-stage">
+    <button class="rd-nav prev" type="button" aria-label="上一頁">‹</button>
+    <div class="rd-spread"></div>
+    <button class="rd-nav next" type="button" aria-label="下一頁">›</button>
+  </div>
+  <div class="rd-thumbs" role="tablist" aria-label="頁面"></div>
+</div>
+
+<script src="js/main.js"></script>
+<script src="js/bulletins.js"></script>
+<script src="js/bulletin.js"></script>
+</body>
+</html>

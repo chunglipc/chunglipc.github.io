@@ -27,6 +27,7 @@ const LINKS = {
 const NAV = [
   { href: 'about.html',   label: '關於我們' },
   { href: 'worship.html', label: '聚會資訊' },
+  { href: 'bulletin.html', label: '週報' },
   { href: 'groups.html',  label: '團契小組' },
   { href: 'rebuild.html', label: '重建計畫' },
   { href: 'tour.html',    label: '360° 舊堂' },
@@ -106,7 +107,7 @@ function renderFooter() {
           <h4>線上資源</h4>
           <ul>
             <li><a href="${LINKS.youtube}" target="_blank" rel="noopener">主日直播・講道 ↗</a></li>
-            <li><a href="${LINKS.bulletin}" target="_blank" rel="noopener">線上週報 ↗</a></li>
+            <li><a href="bulletin.html">主日週報</a></li>
             <li><a href="${LINKS.prayer}" target="_blank" rel="noopener">禱告 144 ↗</a></li>
             <li><a href="${LINKS.building}" target="_blank" rel="noopener">建堂網站 ↗</a></li>
             <li><a href="${LINKS.giving}" target="_blank" rel="noopener">線上奉獻 ↗</a></li>
