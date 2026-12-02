@@ -8,47 +8,72 @@
   const shelf = document.getElementById('shelf');
   if (!shelf || !DATA.length) return;
 
-  /* 書背顏色：依週數輪替，像一排不同顏色的書 */
-  const SPINES = [
-    ['#c8684a', '#fff'], ['#1d3b6e', '#fff'], ['#e9b949', '#111'], ['#2f5d50', '#fff'],
-    ['#8a2f3c', '#fff'], ['#f4f2ee', '#111'], ['#1f2bff', '#fff'], ['#3d3a6b', '#fff'],
-    ['#ff6a13', '#111'], ['#111111', '#fff'],
-  ];
   const dir = b => `media/bulletin/${b.date}/`;
   const ymd = d => d.replace(/-/g, '.');
   const md = d => d.slice(5).replace('-', '.');
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 書背顏色：取自每期封面的主要顏色（build-bulletins.py 算好），依週數輪替讓相鄰的書不同色 */
+  const FALLBACK = [['#c8684a', '#fff'], ['#88634d', '#fff'], ['#e1b193', '#2a1d16']];
+  const spineOf = b => {
+    const p = (b.palette && b.palette.length ? b.palette.slice(0, 3) : FALLBACK);
+    return p[b.week % p.length];
+  };
+
+  /* ---------- 年份 ---------- */
+  const years = [...new Set(DATA.map(b => b.date.slice(0, 4)))];
+  const yearBar = document.getElementById('bk-years');
+  yearBar.innerHTML = years.map(y =>
+    `<button type="button" role="tab" data-y="${y}"><b>${y}</b><small>${DATA.filter(b => b.date.startsWith(y)).length} 期</small></button>`).join('');
+  yearBar.hidden = false;
+  yearBar.addEventListener('click', e => {
+    const t = e.target.closest('[data-y]'); if (t) showYear(t.dataset.y);
+  });
 
   /* ---------- 書架 ---------- */
-  shelf.innerHTML = DATA.map((b, i) => {
-    const [bg, fg] = SPINES[b.week % SPINES.length];
-    return `
-    <div class="book" role="listitem" style="--bg:${bg};--fg:${fg};--r:${b.ratio || 1.414}">
-      <button class="box" type="button" data-i="${i}" aria-label="${esc(ymd(b.date))} 第${b.week}週 ${esc(b.title)}">
-        <span class="spine">
-          <span class="sp-no">${b.week}</span>
-          <span class="sp-title">${esc(b.title || '主日週報')}</span>
-          <span class="sp-date">${md(b.date)}</span>
-          <span class="sp-mark">中壢教會</span>
-        </span>
-        <span class="cover"><img src="${dir(b)}cover.webp" alt="" ${i < 8 ? '' : 'loading="lazy" '}decoding="async" width="520" height="${Math.round(520 * (b.ratio || 1.414))}"></span>
-      </button>
-      ${i === 0 ? '<span class="book-new">NEW</span>' : ''}
-    </div>`;
-  }).join('');
-
-  const books = [...shelf.querySelectorAll('.book')];
   const info = document.getElementById('bk-info');
-  let cur = -1;
+  let books = [], cur = -1, year = null;
+
+  function showYear(y, pick) {
+    if (y === year && pick === undefined) return;
+    year = y;
+    yearBar.querySelectorAll('[data-y]').forEach(t => {
+      const on = t.dataset.y === y; t.classList.toggle('on', on); t.setAttribute('aria-selected', on);
+    });
+    const list = DATA.map((b, i) => [b, i]).filter(([b]) => b.date.startsWith(y));
+    shelf.innerHTML = list.map(([b, i], k) => {
+      const [bg, fg] = spineOf(b);
+      return `
+      <div class="book${reduce ? '' : ' enter'}" role="listitem" data-i="${i}" style="--bg:${bg};--fg:${fg};--r:${b.ratio || 1.414};--k:${k}">
+        <button class="box" type="button" data-i="${i}" aria-label="${esc(ymd(b.date))} 第${b.week}週 ${esc(b.title)}">
+          <span class="spine">
+            <span class="sp-no">${b.week}</span>
+            <span class="sp-title">${esc(b.title || '主日週報')}</span>
+            <span class="sp-date">${md(b.date)}</span>
+            <span class="sp-mark">中壢教會</span>
+          </span>
+          <span class="cover"><img src="${dir(b)}cover.webp" alt="" ${k < 8 ? '' : 'loading="lazy" '}decoding="async" width="520" height="${Math.round(520 * (b.ratio || 1.414))}"></span>
+        </button>
+        ${i === 0 ? '<span class="book-new">NEW</span>' : ''}
+      </div>`;
+    }).join('');
+    books = [...shelf.querySelectorAll('.book')];
+    books.forEach(el => el.addEventListener('animationend', () => el.classList.remove('enter', 'closing'), { once: false }));
+    shelf.scrollLeft = 0;
+    cur = -1;
+    select(pick ?? list[0][1], false);
+  }
 
   function select(i, scroll = true) {
     if (i === cur) return;
+    const prev = books.find(el => +el.dataset.i === cur);
+    if (prev) { prev.classList.remove('open'); prev.classList.add('closing'); }
     cur = i;
-    books.forEach((el, k) => {
-      el.classList.toggle('open', k === i);
-      el.querySelector('.box').setAttribute('aria-pressed', k === i);
-    });
-    books[i].querySelector('.cover img').loading = 'eager';   // 轉向的封面原本看不到，lazy 不會載入
+    const el = books.find(el => +el.dataset.i === i);
+    books.forEach(b => b.querySelector('.box').setAttribute('aria-pressed', b === el));
+    el.classList.remove('closing'); el.classList.add('open');
+    el.querySelector('.cover img').loading = 'eager';   // 轉向的封面原本看不到，lazy 不會載入
     const b = DATA[i];
     info.querySelector('.bk-date').textContent = `${ymd(b.date)}　第 ${b.week} 週`;
     info.querySelector('.bk-title').textContent = b.title || '主日週報';
@@ -64,19 +89,70 @@
     if (scroll) {
       // 等書本展開後再把它捲到書架中間
       setTimeout(() => {
-        const el = books[i], s = shelf;
-        s.scrollTo({ left: el.offsetLeft - (s.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
-      }, 380);
+        shelf.scrollTo({ left: el.offsetLeft - (shelf.clientWidth - el.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+      }, 420);
     }
   }
 
+  /* ---------- 拖曳書架：慣性滑動，書本隨速度傾斜 ---------- */
+  let drag = null, moved = false, pull = 0, lean = 0, vel = 0, lastX = 0, raf = 0;
+  const maxScroll = () => shelf.scrollWidth - shelf.clientWidth;
+  function tick() {
+    const x = shelf.scrollLeft + pull;
+    const v = x - lastX; lastX = x;
+    if (!drag) {
+      if (Math.abs(vel) > 0.3) {                       // 慣性
+        const before = shelf.scrollLeft;
+        shelf.scrollLeft += vel; vel *= 0.94;
+        if (shelf.scrollLeft === before) { pull -= vel * 0.6; vel = 0; }   // 撞到邊緣，轉成回彈
+      } else vel = 0;
+      pull *= 0.82; if (Math.abs(pull) < 0.3) pull = 0; // 回彈
+    }
+    lean += (Math.max(-12, Math.min(12, -v * 0.5)) - lean) * 0.2;
+    shelf.style.setProperty('--pull', pull.toFixed(1) + 'px');
+    shelf.style.setProperty('--lean', lean.toFixed(2) + 'deg');
+    if (drag || vel || pull || Math.abs(lean) > 0.05) raf = requestAnimationFrame(tick);
+    else { raf = 0; shelf.style.setProperty('--lean', '0deg'); }
+  }
+  const kick = () => { if (!raf && !reduce) { lastX = shelf.scrollLeft + pull; raf = requestAnimationFrame(tick); } };
+  shelf.addEventListener('scroll', kick, { passive: true });       // 手機用手指滑也會傾斜
+  shelf.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, s: shelf.scrollLeft, p: pull, t: performance.now(), lx: e.clientX };
+    moved = false; vel = 0; kick();
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5 && !moved) { moved = true; shelf.classList.add('dragging'); }
+    if (!moved) return;
+    const want = drag.s - dx, max = maxScroll();
+    shelf.scrollLeft = Math.max(0, Math.min(max, want));
+    const over = want < 0 ? want : want > max ? want - max : 0;
+    pull = over * 0.35;                                  // 超出邊界：像橡皮筋
+    const now = performance.now();
+    vel = vel * 0.6 + (-(e.clientX - drag.lx) / Math.max(8, now - drag.t) * 16) * 0.4;
+    drag.lx = e.clientX; drag.t = now;
+  });
+  addEventListener('pointerup', () => {
+    if (!drag) return;
+    drag = null; shelf.classList.remove('dragging');
+    if (!moved) vel = 0;
+    kick();
+  });
   shelf.addEventListener('click', e => {
+    if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; return; }
     const box = e.target.closest('.box'); if (!box) return;
     const i = +box.dataset.i;
     if (i === cur) openReader(i); else select(i);
+  }, true);
+  shelf.addEventListener('dragstart', e => e.preventDefault());
+  shelf.addEventListener('keydown', e => {                // 鍵盤左右鍵換書
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const k = books.findIndex(el => +el.dataset.i === cur) + (e.key === 'ArrowRight' ? 1 : -1);
+    if (books[k]) { e.preventDefault(); select(+books[k].dataset.i); books[k].querySelector('.box').focus({ preventScroll: true }); }
   });
   document.getElementById('bk-read').addEventListener('click', () => openReader(cur));
-
   /* ---------- 翻閱 ---------- */
   const rd = document.getElementById('reader');
   const spread = rd.querySelector('.rd-spread');
@@ -164,10 +240,9 @@
     if (!book) return;
     const page = spreads[pos][0]; makeSpreads(); pos = spreadOf(page); render();
   });
-
   /* 網址 #2026-10-25 可直接開某一期 */
   const hash = decodeURIComponent(location.hash.slice(1));
-  const start = Math.max(0, DATA.findIndex(b => b.date === hash));
-  select(start, false);
-  if (hash && DATA[start]?.date === hash) openReader(start);
+  const hit = DATA.findIndex(b => b.date === hash);
+  if (hit >= 0) { showYear(DATA[hit].date.slice(0, 4), hit); openReader(hit); }
+  else showYear(years[0]);
 })();

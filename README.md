@@ -1,4 +1,4 @@
-# 中壢長老教會網站
+﻿# 中壢長老教會網站
 
 純 HTML / CSS / JS，不需要安裝任何套件，可直接放到任何靜態網站空間（GitHub Pages、Netlify、學校或教會主機皆可）。
 
@@ -38,7 +38,7 @@
   - 想改成同工直接在 Google 日曆維護：把日曆設為公開，到 Google Cloud 建立 Calendar API 金鑰，填進 `calendar.js` 最上方的 `GOOGLE.apiKey` 與 `GOOGLE.calendarId`。
 
 ## 主日週報（`bulletin.html`）
-- 書架上每一期是一本 3D 小書（書背顏色依週數輪替），點書背抽出、點封面線上翻閱；網址加 `#2026-10-25` 可直接打開某一期。
+- 書架上每一期是一本 3D 小書（書背顏色取自每期封面的主要顏色）；上方切換年份，書架可用滑鼠拖曳（有慣性與傾斜），點書背抽出、點封面線上翻閱；網址加 `#2026-10-25` 可直接打開某一期。
 - 「PDF 下載・歷年週報」連到教會的 Google Drive 資料夾。
 - **每週上架**：把新的「主日週報*.pdf」放在 `church-website` 的上一層資料夾，執行
   `python tools/build-bulletins.py`（第一次先 `pip install pymupdf pillow`），再 `git add -A`、`git commit`、`git push`。

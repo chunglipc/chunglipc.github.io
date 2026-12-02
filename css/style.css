@@ -906,6 +906,16 @@ body { background: var(--paper); color: var(--ink); }
 @media (max-width: 700px) { .nc-stage { height: 68vh; border-radius: 18px; } }
 
 /* ---------- 主日週報：書架（3D 書本）＋翻閱 ---------- */
+.bk-years { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.bk-years button {
+  font: inherit; cursor: pointer; display: flex; align-items: baseline; gap: 8px;
+  padding: 8px 20px; border-radius: 999px; border: 1.5px solid var(--ink); background: #fff8; color: var(--ink);
+  transition: background .2s, color .2s, transform .2s;
+}
+.bk-years button b { font-family: var(--font-display); font-size: 22px; letter-spacing: .06em; font-weight: 400; }
+.bk-years button small { font-size: 12px; opacity: .7; }
+.bk-years button:hover { transform: translateY(-2px); }
+.bk-years button.on { background: var(--ink); color: #fff; }
 .bk-sec { background: linear-gradient(180deg, var(--sky-3) 0, var(--paper) 220px); }
 .shelf {
   --H: 380px; --D: 54px;
@@ -921,7 +931,7 @@ body { background: var(--paper); color: var(--ink); }
 .book {
   --W: calc(var(--H) / var(--r)); position: relative; flex: none;
   width: var(--D); height: var(--H); perspective: 1600px;
-  transition: width .55s cubic-bezier(.3,.7,.2,1);
+  transition: width .75s cubic-bezier(.25,.8,.25,1);
 }
 .book.open { width: calc(var(--D) * .42 + var(--W) * .906 + 14px); }
 .book .box {
@@ -929,7 +939,7 @@ body { background: var(--paper); color: var(--ink); }
   padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit;
   transform-style: preserve-3d; transform-origin: 0 50%;
   transform: translateX(var(--D)) rotateY(90deg);
-  transition: transform .55s cubic-bezier(.3,.7,.2,1);
+  transition: transform .75s cubic-bezier(.25,.8,.25,1);
 }
 .book:not(.open):hover .box { transform: translateX(var(--D)) translateY(-10px) rotateY(90deg); }
 .book.open .box { transform: translateX(calc(var(--D) * .42)) rotateY(25deg); }
@@ -1017,4 +1027,19 @@ body { background: var(--paper); color: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) {
   .book, .book .box, .rd-spread { transition: none !important; animation: none !important; }
+}
+/* 週報書架：拖曳、慣性傾斜、抽書動畫 */
+.shelf { cursor: grab; user-select: none; -webkit-user-select: none; margin-top: 8px; }
+.shelf.dragging { cursor: grabbing; }
+.shelf.dragging .box { pointer-events: none; }
+.shelf img { -webkit-user-drag: none; }
+.book { rotate: var(--lean, 0deg); translate: var(--pull, 0px) 0; transform-origin: 50% 100%; }
+.book.open .box { animation: bk-lift .75s cubic-bezier(.25,.8,.25,1); }
+.book.closing .box { animation: bk-drop .6s cubic-bezier(.25,.8,.25,1); }
+@keyframes bk-lift { 30% { top: -34px; } 70% { top: -6px; } }
+@keyframes bk-drop { 35% { top: -14px; } }
+.book.enter { animation: bk-enter .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 60ms); }
+@keyframes bk-enter { from { opacity: 0; transform: translateY(40px); } }
+@media (prefers-reduced-motion: reduce) {
+  .book.open .box, .book.closing .box, .book.enter { animation: none !important; }
 }

@@ -9,7 +9,32 @@ window.BULLETINS = [
   "speaker": "洪以琳牧師",
   "scripture": "雅歌8:5",
   "ratio": 1.4121,
-  "color": "#7f452e",
+  "palette": [
+   [
+    "#e1b193",
+    "#2a1d16"
+   ],
+   [
+    "#ba8463",
+    "#2a1d16"
+   ],
+   [
+    "#88634d",
+    "#ffffff"
+   ],
+   [
+    "#f7d4c5",
+    "#2a1d16"
+   ],
+   [
+    "#f0d3da",
+    "#2a1d16"
+   ],
+   [
+    "#fadedd",
+    "#2a1d16"
+   ]
+  ],
   "pages": [
    "01.webp",
    "02.webp",
@@ -37,7 +62,32 @@ window.BULLETINS = [
   "speaker": "陳克安牧師",
   "scripture": "雅歌5:2-6",
   "ratio": 1.4121,
-  "color": "#7f452e",
+  "palette": [
+   [
+    "#d9a78d",
+    "#2a1d16"
+   ],
+   [
+    "#b98362",
+    "#ffffff"
+   ],
+   [
+    "#88634d",
+    "#ffffff"
+   ],
+   [
+    "#f6d2bf",
+    "#2a1d16"
+   ],
+   [
+    "#f3d4d5",
+    "#2a1d16"
+   ],
+   [
+    "#fadedd",
+    "#2a1d16"
+   ]
+  ],
   "pages": [
    "01.webp",
    "02.webp",
@@ -65,7 +115,32 @@ window.BULLETINS = [
   "speaker": "陳克安牧師",
   "scripture": "雅歌4:11；提摩太前書4:7-8",
   "ratio": 1.4121,
-  "color": "#7f452e",
+  "palette": [
+   [
+    "#b98a6d",
+    "#2a1d16"
+   ],
+   [
+    "#edbd9c",
+    "#2a1d16"
+   ],
+   [
+    "#92674e",
+    "#ffffff"
+   ],
+   [
+    "#634c3a",
+    "#ffffff"
+   ],
+   [
+    "#f8ddd1",
+    "#2a1d16"
+   ],
+   [
+    "#f3d4d5",
+    "#2a1d16"
+   ]
+  ],
   "pages": [
    "01.webp",
    "02.webp",
@@ -93,7 +168,32 @@ window.BULLETINS = [
   "speaker": "陳克安牧師",
   "scripture": "雅歌2:3-5",
   "ratio": 1.4121,
-  "color": "#7f462e",
+  "palette": [
+   [
+    "#e3b397",
+    "#2a1d16"
+   ],
+   [
+    "#b87f60",
+    "#ffffff"
+   ],
+   [
+    "#86624c",
+    "#ffffff"
+   ],
+   [
+    "#f8ddd1",
+    "#2a1d16"
+   ],
+   [
+    "#f3d4d5",
+    "#2a1d16"
+   ],
+   [
+    "#fadedd",
+    "#2a1d16"
+   ]
+  ],
   "pages": [
    "01.webp",
    "02.webp",
