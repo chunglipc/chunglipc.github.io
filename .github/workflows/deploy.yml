@@ -54,7 +54,7 @@ jobs:
             done
             echo '</urlset>'
           } > sitemap.xml
-          rm -rf .github serve.ps1
+          rm -rf .github serve.ps1 tools
 
       - uses: actions/upload-pages-artifact@v5
         with:
