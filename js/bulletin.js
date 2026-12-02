@@ -169,7 +169,9 @@
     if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; return; }
     const box = e.target.closest('.box'); if (!box) return;
     const i = +box.dataset.i;
-    if (i === cur) openReader(i); else select(i);
+    // 點哪一本就打開哪一本：先抽出來，動畫結束後直接翻閱
+    if (i === cur) openReader(i);
+    else { select(i); clearTimeout(shelf._open); shelf._open = setTimeout(() => cur === i && openReader(i), reduce ? 0 : 650); }
   }, true);
   shelf.addEventListener('dragstart', e => e.preventDefault());
   shelf.addEventListener('keydown', e => {                // 鍵盤左右鍵換書
@@ -185,7 +187,28 @@
   const spread = rd.querySelector('.rd-spread');
   const thumbs = rd.querySelector('.rd-thumbs');
   const wide = matchMedia('(min-width: 900px) and (orientation: landscape)');
-  let book = null, pos = 0, spreads = [], lastFocus = null;
+  let book = null, pos = 0, spreads = [], lastFocus = null, term = '';
+
+  /* ---------- 文字層：疊在圖片上的透明文字，可以選取、複製 ---------- */
+  const textCache = {};
+  const loadText = b => textCache[b.date] ??= fetch(dir(b) + 'text.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const ctx = document.createElement('canvas').getContext('2d');
+  const FONT = '"Noto Sans TC","Microsoft JhengHei",sans-serif';
+  const fitRO = new ResizeObserver(es => es.forEach(e => { e.target.style.fontSize = e.contentRect.height + 'px'; }));
+  async function fillText(pageEl, b, name) {
+    const lines = (await loadText(b))[name];
+    const layer = pageEl.querySelector('.rd-text');
+    if (!lines || !layer) return;
+    const q = term.toLowerCase();
+    layer.innerHTML = lines.map(([x, y, w, s, t]) => {
+      ctx.font = `100px ${FONT}`;
+      // 1em = 頁高；把字水平縮放到和原本那一行一樣寬
+      const k = (w * (b.ratio ? 1 / b.ratio : 0.707)) / (ctx.measureText(t).width / 100 * s) || 1;
+      const hit = q && t.toLowerCase().includes(q) ? ' class="hit"' : '';
+      return `<span${hit} style="left:${x * 100}%;top:${y * 100}%;font-size:${s}em;transform:scaleX(${k.toFixed(3)})">${esc(t)}</span>`;
+    }).join('<br>');
+    fitRO.observe(layer);
+  }
 
   function makeSpreads() {
     const n = book.pages.length;
@@ -200,7 +223,8 @@
     const s = spreads[pos];
     spread.className = 'rd-spread' + (s.length === 1 ? ' single' : '') + (dirn ? (dirn > 0 ? ' in-next' : ' in-prev') : '');
     spread.innerHTML = s.map(k =>
-      `<img src="${dir(book)}${book.pages[k]}" alt="第 ${parseInt(book.pages[k])} 頁" decoding="async">`).join('');
+      `<div class="rd-page"><img src="${dir(book)}${book.pages[k]}" alt="第 ${parseInt(book.pages[k])} 頁" decoding="async"><div class="rd-text"></div></div>`).join('');
+    spread.querySelectorAll('.rd-page').forEach((el, j) => fillText(el, book, book.pages[s[j]]));
     rd.querySelector('.rd-count').textContent =
       s.map(k => parseInt(book.pages[k])).join('–') + ` / ${parseInt(book.pages.at(-1))}`;
     rd.querySelector('.prev').disabled = pos === 0;
@@ -219,8 +243,9 @@
     if (p !== pos) { pos = p; render(d); }
   }
 
-  function openReader(i) {
-    book = DATA[i]; pos = 0; makeSpreads();
+  function openReader(i, startPage, q = '') {
+    book = DATA[i]; term = q; makeSpreads();
+    pos = Math.max(0, spreadOf(Math.max(0, book.pages.indexOf(startPage))));
     rd.querySelector('.rd-title').textContent = `${ymd(book.date)}　第 ${book.week} 週　${book.title || ''}`;
     thumbs.innerHTML = book.pages.map((p, k) =>
       `<button type="button" role="tab" data-k="${k}" aria-label="第 ${parseInt(p)} 頁"><img src="${dir(book)}${p}" alt="" loading="lazy"><span>${parseInt(p)}</span></button>`).join('');
@@ -229,7 +254,7 @@
     document.documentElement.style.overflow = 'hidden';
     requestAnimationFrame(() => rd.classList.add('show'));
     render();
-    rd.querySelector('.rd-close').focus();
+    rd.querySelector('.rd-close').focus({ preventScroll: true });
   }
 
   function closeReader() {
@@ -246,7 +271,8 @@
     const t = e.target.closest('button'); if (!t) return;
     const p = spreadOf(+t.dataset.k); const d = p - pos; pos = p; render(Math.sign(d));
   });
-  spread.addEventListener('click', e => {            // 點左半邊上一頁、右半邊下一頁
+  spread.addEventListener('click', e => {            // 點左半邊上一頁、右半邊下一頁（正在選文字時不翻頁）
+    if (String(getSelection())) return;
     const r = spread.getBoundingClientRect();
     go(e.clientX < r.left + r.width / 2 ? -1 : 1);
   });
@@ -267,6 +293,54 @@
     if (!book) return;
     const page = spreads[pos][0]; makeSpreads(); pos = spreadOf(page); render();
   });
+  /* ---------- 搜尋：講題、經文、講員，以及每一頁的內文 ---------- */
+  const sInput = document.getElementById('bk-q');
+  const sOut = document.getElementById('bk-results');
+  let index = null, sTimer = 0;
+  const loadIndex = () => index ??= fetch('media/bulletin/search.json').then(r => r.json()).catch(() => []);
+  sInput.addEventListener('focus', loadIndex, { once: true });
+  sInput.addEventListener('input', () => { clearTimeout(sTimer); sTimer = setTimeout(search, 220); });
+  sInput.form.addEventListener('submit', e => { e.preventDefault(); search(); });
+  async function search() {
+    const q = sInput.value.trim();
+    if (!q) { sOut.hidden = true; sOut.innerHTML = ''; return; }
+    const idx = await loadIndex();
+    const lq = q.toLowerCase(), hits = [];
+    const byDate = Object.fromEntries(DATA.map((b, i) => [b.date, i]));
+    for (const it of idx) {
+      const i = byDate[it.d]; if (i === undefined) continue;
+      const b = DATA[i];
+      const metaHit = [b.title, b.speaker, b.scripture, b.verse, b.verseRef].some(v => v && v.toLowerCase().includes(lq));
+      let pages = 0;
+      for (const [pg, t] of Object.entries(it.p)) {
+        const at = t.toLowerCase().indexOf(lq);
+        if (at < 0) continue;
+        pages++;
+        if (pages > 3) continue;                       // 每期最多列 3 頁
+        const a = Math.max(0, at - 28), z = Math.min(t.length, at + q.length + 40);
+        hits.push({ i, pg, meta: metaHit,
+          snip: (a ? '…' : '') + esc(t.slice(a, at)) + '<mark>' + esc(t.slice(at, at + q.length)) + '</mark>' + esc(t.slice(at + q.length, z)) + (z < t.length ? '…' : '') });
+      }
+      if (metaHit && !pages) hits.push({ i, pg: '01', meta: true, snip: esc([b.title, b.speaker, b.scripture].filter(Boolean).join('・')) });
+    }
+    hits.sort((a, b) => (b.meta - a.meta) || (a.i - b.i));
+    sOut.hidden = false;
+    sOut.innerHTML = hits.length
+      ? `<p class="bk-rcount">找到 ${new Set(hits.map(h => h.i)).size} 期、${hits.length} 處</p>` +
+        hits.slice(0, 60).map(h => {
+          const b = DATA[h.i];
+          return `<button type="button" data-i="${h.i}" data-pg="${h.pg}"><b>${ymd(b.date)}・第 ${b.week} 週・${esc(b.title || '主日週報')}</b><small>第 ${+h.pg} 頁</small><span>${h.snip}</span></button>`;
+        }).join('')
+      : `<p class="bk-rcount">找不到「${esc(q)}」</p>`;
+  }
+  sOut.addEventListener('click', e => {
+    const t = e.target.closest('button[data-i]'); if (!t) return;
+    const i = +t.dataset.i;
+    showYear(DATA[i].date.slice(0, 4), i);
+    select(i, 'instant');
+    openReader(i, t.dataset.pg + '.webp', sInput.value.trim());
+  });
+
   /* 網址 #2026-10-25 可直接開某一期 */
   const hash = decodeURIComponent(location.hash.slice(1));
   const hit = DATA.findIndex(b => b.date === hash);

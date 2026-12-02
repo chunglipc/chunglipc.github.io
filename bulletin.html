@@ -25,12 +25,16 @@
     <p class="eyebrow">WEEKLY BULLETIN</p>
     <h1 class="display" style="margin-top:14px">Every Sunday, a New Page</h1>
     <p class="zh-heavy">主日<br>週報</p>
-    <p class="lead">每一期都是一本小書。點書背把它抽出來，再點封面就能線上翻閱；舊的週報也都排在書架上。</p>
+    <p class="lead">每一期都是一本小書。點哪一本就打開哪一本，按住書架左右拖曳可以一本本瀏覽；也能搜尋講題、經文和內文，翻閱時可以直接選取、複製文字。</p>
   </div>
 </section>
 
 <section class="pad-sm bk-sec">
   <div class="wrap">
+    <form class="bk-search" role="search">
+      <input id="bk-q" type="search" placeholder="搜尋週報：講題、經文、人名、活動…" aria-label="搜尋週報" autocomplete="off">
+      <div class="bk-results" id="bk-results" hidden></div>
+    </form>
     <div class="bk-years" id="bk-years" role="tablist" aria-label="年份"></div>
     <div class="shelf" id="shelf" role="list" aria-label="週報書架"></div>
     <p class="shelf-hint">← 按住書架左右拖曳，換上一本／下一本 →</p>

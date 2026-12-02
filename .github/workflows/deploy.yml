@@ -1,6 +1,6 @@
 # 自動部署到 GitHub Pages
-# - 推送到 main、每週日 13:00 / 20:00（台灣時間）、或手動按 Run workflow 時執行
-# - 每次部署前先從 YouTube RSS 更新影片清單（電腦不用開機）
+# - 推送到 main、每週六 20:00、週日 13:00 / 20:00（台灣時間）、或手動按 Run workflow 時執行
+# - 每次部署前先從 Google Drive 抓新週報上架、從 YouTube RSS 更新影片清單（電腦不用開機）
 # - 自動把 og:image 改成完整網址，並產生 sitemap.xml
 name: Deploy site
 
@@ -8,12 +8,13 @@ on:
   push:
     branches: [main]
   schedule:
+    - cron: '0 12 * * 6'  # 週六 20:00 台灣時間（週報通常已上傳）
     - cron: '0 5 * * 0'   # 週日 13:00 台灣時間
     - cron: '0 12 * * 0'  # 週日 20:00 台灣時間
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # 自動上架的週報要存回程式庫
   pages: write
   id-token: write
 
@@ -32,6 +33,23 @@ jobs:
 
       - id: pages
         uses: actions/configure-pages@v6
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: 從 Google Drive 抓新週報
+        continue-on-error: true   # Drive 暫時連不上時，沿用已上架的週報
+        run: |
+          python -m pip install --quiet pymupdf pillow
+          python tools/fetch-drive.py
+          if [ -n "$(git status --porcelain media/bulletin js/bulletins.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add media/bulletin js/bulletins.js
+            git commit -m "自動上架週報（Google Drive）"
+            git pull --rebase && git push
+          fi
 
       - name: 更新 YouTube 影片清單
         shell: pwsh
