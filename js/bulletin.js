@@ -115,37 +115,29 @@
   /* ---------- 主日直播（js/livestreams.js，由 tools/fetch-livestreams.py 從 YouTube 播放清單產生） ---------- */
   const LIVE = window.LIVESTREAMS || {};
   const live = document.getElementById('bk-live');
-  const LANGS = { 華語: '華語禮拜', 台語: '台語禮拜', 聯合: '聯合禮拜' };
-  let lang = (() => { try { return localStorage.getItem('bk-lang') || '華語'; } catch { return '華語'; } })();
+  const LANGS = { 台語: '台語禮拜', 華語: '華語禮拜', 聯合: '聯合禮拜' };   // 兩場時先台語、後華語
   function showLive(b) {
     const v = LIVE[b.date] || {};
-    const ks = Object.keys(LANGS).filter(k => v[k]);
+    const ks = v.聯合 ? ['聯合'] : Object.keys(LANGS).filter(k => v[k]);   // 合場只放一個
     if (!ks.length) {
       live.innerHTML = `<p class="bk-live-none">這週的直播影片可以到 <a href="https://www.youtube.com/channel/${window.YT_CHANNEL || 'UCh0NKtcg5sdtNdFpf2KW4Fw'}/streams" target="_blank" rel="noopener">教會 YouTube 頻道</a> 找找看</p>`;
       return;
     }
-    const k = ks.includes(lang) ? lang : ks[0];
-    const id = v[k].id;
     const later = b.date > new Date().toISOString().slice(0, 10);
-    live.innerHTML = `
-      <div class="bk-live-head">
-        <h3>主日禮拜直播</h3>
-        ${ks.length > 1 ? `<div class="bk-live-tabs" role="tablist">${ks.map(x =>
-          `<button type="button" role="tab" data-k="${x}" aria-selected="${x === k}"${x === k ? ' class="on"' : ''}>${LANGS[x]}</button>`).join('')}</div>` : `<span class="bk-live-one">${LANGS[k]}</span>`}
-      </div>
-      <button class="bk-player" type="button" data-id="${id}" aria-label="播放 ${ymd(b.date)} ${LANGS[k]}直播">
-        <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy">
-        <span class="bk-play" aria-hidden="true"></span>
-        ${later ? '<span class="bk-soon">預定直播・尚未開始</span>' : ''}
-      </button>
-      <a class="bk-live-yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a>`;
+    live.innerHTML = `<h3>主日禮拜直播</h3><div class="bk-live-grid${ks.length > 1 ? ' two' : ''}">` + ks.map(k => {
+      const id = v[k].id;
+      return `<figure>
+        <figcaption>${LANGS[k]}</figcaption>
+        <button class="bk-player" type="button" data-id="${id}" aria-label="播放 ${ymd(b.date)} ${LANGS[k]}直播">
+          <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy">
+          <span class="bk-play" aria-hidden="true"></span>
+          ${later ? '<span class="bk-soon">預定直播・尚未開始</span>' : ''}
+        </button>
+        <a class="bk-live-yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a>
+      </figure>`;
+    }).join('') + '</div>';
   }
   live.addEventListener('click', e => {
-    const t = e.target.closest('[data-k]');
-    if (t) {
-      lang = t.dataset.k; try { localStorage.setItem('bk-lang', lang); } catch {}
-      showLive(DATA[shown]); return;
-    }
     const p = e.target.closest('.bk-player');
     if (p) p.outerHTML = `<div class="bk-player"><iframe src="https://www.youtube-nocookie.com/embed/${p.dataset.id}?autoplay=1&rel=0" title="主日禮拜直播" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
   });

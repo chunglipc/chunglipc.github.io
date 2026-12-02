@@ -42,7 +42,7 @@
 - 「PDF 下載・歷年週報」連到教會的 Google Drive 資料夾。
 - **自動上架**：同工把週報 PDF 上傳到 Google Drive「週報」資料夾的月份子資料夾（例如「2026年12月」，檔名維持「主日週報…pdf」）即可。GitHub Actions 每週六 20:00、週日 13:00／20:00 會自動抓新檔、轉檔、上架（	ools/fetch-drive.py；已上架的記在 media/bulletin/sources.json）。想立刻更新：到 GitHub 的 Actions →「Deploy site」→ Run workflow。
 - **文字可選取、可搜尋**：翻閱時圖片上疊了一層透明文字（	ext.json），可以反白複製；書架上方的搜尋框會搜講題、經文、講員和每頁內文（media/bulletin/search.json）。
-- **主日禮拜直播**：每一期下方會放當週的華語／台語禮拜直播。影片來自教會 YouTube 的「2026主日禮拜」播放清單（之後的年份照「YYYY主日禮拜」命名即可），標題要有日期，例如「華語禮拜LIVE直播 | 中壢長老教會 | 2026.12.6」。每次部署時由 `tools/fetch-livestreams.py` 自動更新 `js/livestreams.js`。
+- **主日禮拜直播**：每一期下方會放當週的禮拜直播：兩場時並排顯示（先台語、後華語），合場只放一個。影片來自教會 YouTube 的「2026主日禮拜」播放清單（之後的年份照「YYYY主日禮拜」命名即可），標題要有日期，例如「華語禮拜LIVE直播 | 中壢長老教會 | 2026.12.6」。每次部署時由 `tools/fetch-livestreams.py` 自動更新 `js/livestreams.js`。
 - **手動上架**（不想等自動時）：把新的「主日週報*.pdf」放在 `church-website` 的上一層資料夾，執行
   `python tools/build-bulletins.py`（第一次先 `pip install pymupdf pillow`），再 `git add -A`、`git commit`、`git push`。
   會自動讀出日期、週數、講題、經文、講員、金句，並把每頁轉成圖片放到 `media/bulletin/日期/`。
