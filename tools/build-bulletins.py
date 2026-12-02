@@ -62,11 +62,35 @@ def is_private(i, page):
     return any(k in t for k in SKIP) or (i > 0 and len(t) < 20)
 
 
-def spine_color(img):
-    r, g, b = img.convert('RGB').resize((1, 1), Image.LANCZOS).getpixel((0, 0))
-    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
-    r, g, b = colorsys.hls_to_rgb(h, 0.34, min(0.55, s + 0.18))
-    return '#%02x%02x%02x' % (round(r * 255), round(g * 255), round(b * 255))
+def cover_palette(img, n=6):
+    """從封面取出幾個主要顏色（書背配色用），回傳 [[底色, 字色], ...]"""
+    small = img.convert('RGB').resize((160, 226), Image.LANCZOS)
+    q = small.quantize(colors=24, method=Image.Quantize.MEDIANCUT)
+    pal = q.getpalette()
+    cands = []
+    for count, idx in q.getcolors():
+        r, g, b = pal[idx * 3: idx * 3 + 3]
+        h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+        chroma = (max(r, g, b) - min(r, g, b)) / 255
+        cands.append((count ** 0.5 * (0.08 + chroma) ** 2, h, l, s))   # 面積大、又鮮明的顏色優先
+    picks = []
+    for _, h, l, s in sorted(cands, reverse=True):
+        if s < 0.12 and 0.2 < l < 0.85:      # 灰濁色不好看，略過
+            continue
+        # 和已選顏色太像就略過
+        if any(abs(h - h2) < 0.04 and abs(l - l2) < 0.12 for h2, l2, _ in picks):
+            continue
+        picks.append((h, l, s))
+        if len(picks) == n:
+            break
+    out = []
+    for h, l, s in picks:
+        s = min(0.75, s * 1.15)                      # 書背顏色稍微飽和一點
+        r, g, b = colorsys.hls_to_rgb(h, l, s)
+        lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+        out.append(['#%02x%02x%02x' % (round(r * 255), round(g * 255), round(b * 255)),
+                    '#2a1d16' if lum > 0.55 else '#ffffff'])
+    return out
 
 
 def build(path, issues):
@@ -91,7 +115,8 @@ def build(path, issues):
         pages.append(name)
         if i == 0:
             info['ratio'] = round(pix.height / pix.width, 4)
-            info['color'] = spine_color(img)
+            info.pop('color', None)
+            info['palette'] = cover_palette(img)
             img.resize((COVER_W, round(COVER_W * pix.height / pix.width)), Image.LANCZOS) \
                .save(os.path.join(folder, 'cover.webp'), 'WEBP', quality=82, method=6)
     info['pages'] = pages
