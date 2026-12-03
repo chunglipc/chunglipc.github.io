@@ -21,7 +21,7 @@ const MODES = {
     note: '舊堂模型・依 2026 年空拍影像建模',
     marker: [14, 31, 0],
     spots: [
-      { id: 'A', pos: [-3, 12, 0], en: 'SANCTUARY', zh: '禮拜堂', desc: '1974 年 10 月 27 日落成獻堂的三層樓禮拜堂，承載了半世紀受洗、婚禮與主日敬拜的記憶。', href: 'about.html#history', cta: '教會歷史' },
+      { id: 'A', pos: [-3, 12, 0], en: 'SANCTUARY', zh: '禮拜堂', desc: '1974 年 10 月 27 日落成獻堂的三層樓禮拜堂，承載了半世紀受洗、婚禮與主日敬拜的記憶。', href: 'history.html', cta: '教會歷史' },
       { id: 'B', pos: [-5, 14.5, -11], en: 'EDUCATION', zh: '教育館', desc: '1978 年興建、1986 年百週年增建的教育館，陪伴了許多主日學、團契與小組的時光。', href: 'photos.html', cta: '看舊堂照片' },
       { id: 'C', pos: [14, 28, 0], en: '140 YEARS', zh: '白色鐘塔・十字架', desc: '中平路上的白色鐘塔，是許多中壢人熟悉的地標。1886 年至今，福音在中壢扎根 140 年。', href: 'about.html', cta: '關於我們' },
       { id: 'D', pos: [-11, 11, 7.5], en: 'FAREWELL', zh: '告別舊堂', desc: '2025 年 10 月 26 日惜別感恩禮拜，11 月 2 日起改在臨時會堂聚會。來看舊堂的空拍影像。', href: 'rebuild.html#drone', cta: '看空拍' },
@@ -35,7 +35,7 @@ const MODES = {
       { id: 'A', pos: [10.5, 6, 0], en: 'OPEN DOOR', zh: '廣傳福音的平台', desc: '向社區打開大門，讓未信者進入上帝的家。', href: 'worship.html', cta: '聚會資訊' },
       { id: 'B', pos: [0, 11, 5.6], en: 'SERVE', zh: '服務共好的中心', desc: '結合托育、日照等事工，關懷社區、回應需要。', href: 'groups.html', cta: '認識事工' },
       { id: 'C', pos: [10.8, 33, 0], en: 'DISCIPLE', zh: '培育門徒的搖籃', desc: '使信徒在真理中紮根，生命不斷成長。', href: 'groups.html#ministry', cta: '課程與小組' },
-      { id: 'D', pos: [-9, 46, 9], en: 'REBUILD', zh: '同心建造・代代蒙福', desc: '第一階段奉獻目標 1 億 7 千萬元。邀請你一同為建堂禱告、奉獻與參與。', href: 'rebuild.html', cta: '重建計畫' },
+      { id: 'D', pos: [-9, 46, 9], en: 'REBUILD', zh: '同心建造・代代蒙福', desc: '第一階段奉獻目標 1 億 7 千萬元。邀請你一同為建堂禱告、奉獻與參與。', href: 'rebuild.html', cta: '建堂計劃' },
       { id: 'E', pos: [-4, 30, 5.6], en: 'PRAY', zh: '禱告 144', desc: '一人一時段，齊心為主站立。認領禱告時段，為建堂與教會守望。', href: 'https://chunglipc.wixsite.com/clpcprayer144', cta: '認領禱告時段' },
     ],
   },
