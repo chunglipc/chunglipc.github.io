@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>禱告 144｜中壢長老教會</title>
+  <meta name="description" content="一人一時段，齊心為主站立。默想經文、為代禱事項禱告、認領你的守望時段。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="&#20013;&#22754;&#38263;&#32769;&#25945;&#26371;">
+  <meta property="og:title" content="禱告 144｜中壢長老教會">
+  <meta property="og:description" content="一人一時段，齊心為主站立。">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0e1238">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/prayer.css">
+</head>
+<body class="pr-body">
+
+<!-- 開場：144 個十分鐘的守望鐘 -->
+<section class="pr-hero">
+  <div class="pr-stars" aria-hidden="true"></div>
+  <div class="wrap pr-hero-in">
+    <div class="pr-hero-text">
+      <p class="eyebrow">PRAY 144</p>
+      <h1 class="zh-heavy">禱告<br>144</h1>
+      <p class="pr-tag">一人一時段，齊心為主站立。</p>
+      <p class="pr-lead">一天有 144 個十分鐘。每一段都有人守望，禱告就不止息。現在，輪到你了。</p>
+      <div class="pr-cta">
+        <button class="btn primary" type="button" data-focus>開始禱告 <span class="arr">→</span></button>
+        <a class="btn ghost" href="#watch">認領守望時段</a>
+      </div>
+    </div>
+    <div class="pr-clock" id="pr-clock" role="img" aria-label="一天 144 個十分鐘的守望鐘">
+      <svg viewBox="0 0 400 400" aria-hidden="true"><g id="pr-ring"></g></svg>
+      <div class="pr-clock-c">
+        <span class="pr-now" id="pr-now">--:--</span>
+        <span class="pr-seg">第 <b id="pr-seg">--</b> / 144 段</span>
+        <span class="pr-mine" id="pr-mine-badge" hidden></span>
+      </div>
+    </div>
+  </div>
+  <nav class="pr-steps" aria-label="頁面段落">
+    <a href="#meditate"><b>01</b>默想</a>
+    <a href="#items"><b>02</b>代禱</a>
+    <a href="#watch"><b>03</b>守望</a>
+  </nav>
+</section>
+
+<!-- 01 默想經文 -->
+<section class="pad pr-sec" id="meditate">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Meditate</span><span class="zh">默想經文</span></div>
+    <div class="pr-verse reveal" id="pr-verse">
+      <p class="pr-ref" id="pr-ref"></p>
+      <div class="pr-lines" id="pr-lines"></div>
+      <p class="pr-hint">點一句經文，停下來讀一遍；或按「慢讀」讓經文一句一句出現。</p>
+      <div class="pr-verse-ctl">
+        <button class="btn" type="button" id="pr-slow">慢讀 <span class="arr">▸</span></button>
+      </div>
+      <p class="pr-ask" id="pr-ask"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 代禱事項 -->
+<section class="pad on-white pr-sec" id="items">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Intercede</span><span class="zh">代禱事項</span></div>
+    <div class="pr-progress reveal">
+      <div class="pr-bar"><i id="pr-bar"></i></div>
+      <p>今天你已為 <b id="pr-done">0</b> / <span id="pr-total">0</span> 項禱告<span id="pr-updated"></span></p>
+    </div>
+    <div class="pr-cards" id="pr-cards"></div>
+    <p class="pr-center reveal"><button class="btn primary" type="button" data-focus>跟著引導一項一項禱告 <span class="arr">→</span></button></p>
+  </div>
+</section>
+
+<!-- 03 守望時段 -->
+<section class="pad pr-sec pr-watch" id="watch">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Keep Watch</span><span class="zh">選一個時段守望</span></div>
+    <div class="pr-watch-grid">
+      <div class="pr-picker reveal">
+        <div class="pr-ampm" role="tablist">
+          <button type="button" role="tab" data-half="0">清晨・上午<small>00–11 時</small></button>
+          <button type="button" role="tab" data-half="1">下午・夜晚<small>12–23 時</small></button>
+        </div>
+        <div class="pr-hours" id="pr-hours"></div>
+      </div>
+      <aside class="pr-mine-card reveal" id="pr-mine">
+        <p class="pr-mine-k">我的守望時段</p>
+        <p class="pr-mine-v" id="pr-mine-v">還沒選</p>
+        <p class="pr-mine-next" id="pr-mine-next">在左邊點一個十分鐘，就是你每天和上帝約好的時間。</p>
+        <div class="pr-mine-act">
+          <button class="btn" type="button" id="pr-ics" disabled>加到我的行事曆（每天提醒）</button>
+          <a class="btn primary" id="pr-claim" target="_blank" rel="noopener">向教會登記認領 <span class="arr">↗</span></a>
+        </div>
+        <p class="pr-note">「加到行事曆」只存在你自己的手機。要讓教會把你排進守望表，請按「向教會登記認領」留下名字。</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 我的禱告紀錄 -->
+<section class="pad on-white pr-sec">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">My Journey</span><span class="zh">我的禱告足跡</span></div>
+    <div class="pr-stats reveal">
+      <div><b id="st-days">0</b><span>禱告天數</span></div>
+      <div><b id="st-streak">0</b><span>連續天數</span></div>
+      <div><b id="st-min">0</b><span>引導禱告（分鐘）</span></div>
+      <div><b id="st-amen">0</b><span>阿們次數</span></div>
+    </div>
+    <div class="pr-week reveal" id="pr-week" aria-label="最近 14 天"></div>
+    <p class="pr-note pr-center">紀錄只存在這支手機的瀏覽器裡，不會上傳，也沒有人看得到。</p>
+  </div>
+</section>
+
+<!-- 引導禱告（全螢幕） -->
+<div class="pr-focus" id="pr-focus" hidden role="dialog" aria-modal="true" aria-label="引導禱告">
+  <div class="pr-focus-in">
+    <button class="pr-x" type="button" data-close aria-label="結束">✕</button>
+
+    <div class="pr-f-step" data-step="pick">
+      <p class="eyebrow">GUIDED PRAYER</p>
+      <h2>你有多少時間？</h2>
+      <p class="pr-f-sub">時間會平均分給每一項代禱事項，跟著呼吸慢慢禱告。</p>
+      <div class="pr-f-opts">
+        <button type="button" data-min="3"><b>3</b>分鐘</button>
+        <button type="button" data-min="5"><b>5</b>分鐘</button>
+        <button type="button" data-min="10"><b>10</b>分鐘</button>
+      </div>
+      <label class="pr-f-sound"><input type="checkbox" id="pr-chime" checked> 換下一項時輕輕響一聲</label>
+    </div>
+
+    <div class="pr-f-step" data-step="pray" hidden>
+      <div class="pr-f-top">
+        <span id="pr-f-count">1 / 8</span>
+        <span id="pr-f-left">0:00</span>
+      </div>
+      <div class="pr-f-track"><i id="pr-f-track"></i></div>
+      <div class="pr-breath" aria-hidden="true"><i></i><span id="pr-breath-t">吸氣</span></div>
+      <p class="pr-f-tag" id="pr-f-tag"></p>
+      <h2 id="pr-f-title"></h2>
+      <p class="pr-f-guide" id="pr-f-guide"></p>
+      <div class="pr-f-nav">
+        <button type="button" class="btn ghost" id="pr-f-prev">← 上一項</button>
+        <button type="button" class="btn ghost" id="pr-f-pause">暫停</button>
+        <button type="button" class="btn ghost" id="pr-f-next">下一項 →</button>
+      </div>
+    </div>
+
+    <div class="pr-f-step" data-step="amen" hidden>
+      <p class="pr-amen">阿們</p>
+      <p class="pr-f-sub" id="pr-f-sum"></p>
+      <div class="pr-f-nav">
+        <button type="button" class="btn primary" data-close>回到頁面</button>
+        <a class="btn ghost" href="#watch" data-close>認領守望時段</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/prayer-data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/prayer.js"></script>
+</body>
+</html>
