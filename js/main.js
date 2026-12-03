@@ -65,7 +65,7 @@ function renderHeader() {
   el.innerHTML = `
     <nav class="nav-bar" aria-label="主選單">
       <a class="brand" href="index.html">${PIXEL_CROSS}
-        <span class="brand-text"><strong>${CHURCH.name}</strong><small>SINCE 1886 · PCT</small></span>
+        <span class="brand-text"><strong>${CHURCH.name}</strong><small><b>C</b>hung<b>L</b>i <b>P</b>resbyterian <b>C</b>hurch</small></span>
       </a>
       <ul class="nav-links">${links}</ul>
       <a class="nav-cta" href="worship.html">來教會 →</a>
