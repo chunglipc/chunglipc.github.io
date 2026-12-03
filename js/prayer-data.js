@@ -13,7 +13,6 @@ window.PRAYER144 = {
   calendar: 'https://calendar.google.com/calendar/embed?src=chunglipc%40gmail.com&ctz=Asia%2FTaipei',
 
   songs: [
-    { id: 'EhjmdNwg9Zg', title: '禱告 144', by: '中壢長老教會' },
     { id: 'Wmb_HtayZV4', title: '注目看耶穌 Look Upon Jesus', by: '讚美之泉' },
   ],
 

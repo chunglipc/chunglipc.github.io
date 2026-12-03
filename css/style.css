@@ -1141,3 +1141,14 @@ p[style*="font-size:13"], p[style*="font-size:14px"], p > small, .site-footer sm
 .hist-roll li b { grid-area: n; font-size: 18px; font-weight: 900; }
 .hist-roll li .y { grid-area: y; font-family: "Inter", sans-serif; font-weight: 600; font-size: 15px; color: var(--red); align-self: center; }
 .hist-roll li .r { grid-area: r; font-size: 15px; color: var(--ink-soft); }
+
+/* 選單 9 項：文字不折行，桌機窄一點就改漢堡選單 */
+.nav-links a { white-space: nowrap; }
+@media (max-width: 1280px) { .nav-links { gap: 18px; } }
+@media (max-width: 1180px) and (min-width: 901px) {
+  .nav-links, .nav-cta { display: none; }
+  .menu-btn { display: block; }
+  .menu-open .nav-bar { flex-wrap: wrap; }
+  .menu-open .nav-links { display: flex; flex-direction: column; width: 100%; gap: 0; padding-top: 10px; order: 3; }
+  .menu-open .nav-links a { display: block; padding: 12px 0; border-top: 1px solid rgba(0,0,0,.1); font-size: 17px; }
+}

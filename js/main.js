@@ -28,6 +28,7 @@ const NAV = [
   { href: 'worship.html', label: '聚會資訊' },
   { href: 'bulletin.html', label: '週報' },
   { href: 'groups.html',  label: '團契小組' },
+  { href: 'prayer.html',  label: '禱告 144' },
   { href: 'rebuild.html', label: '建堂計劃' },
   { href: 'photos.html',  label: '相簿' },
   { href: 'news.html',    label: '最新消息' },
