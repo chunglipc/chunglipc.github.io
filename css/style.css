@@ -102,7 +102,8 @@ a { color: inherit; }
 .brand-mark { width: 30px; height: 30px; flex: none; }
 .brand-text { line-height: 1.15; }
 .brand-text strong { display: block; font-size: 17px; font-weight: 900; letter-spacing: .04em; }
-.brand-text small { font-family: var(--font-display); font-size: 10.5px; letter-spacing: .14em; color: var(--ink-soft); }
+.brand-text small { display: block; font-family: "Inter", sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .03em; color: var(--ink-soft); white-space: nowrap; }
+.brand-text small b { color: var(--red); font-weight: 700; }   /* CLPC 四個大寫字母 */
 .nav-links { display: flex; gap: clamp(14px, 2.2vw, 32px); list-style: none; }
 .nav-links a {
   text-decoration: none; font-size: 15px; font-weight: 500; position: relative; padding: 4px 0;
