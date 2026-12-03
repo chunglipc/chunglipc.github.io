@@ -7,9 +7,10 @@
 |---|---|
 | `index.html` | 首頁 |
 | `about.html` | 關於我們／信仰／牧者 |
+| `history.html` | 教會歷史（年代時間軸、舊堂照片） |
 | `worship.html` | 聚會時間、交通地圖 |
 | `groups.html` | 團契、事工課程、講道 |
-| `rebuild.html` | 教會重建計畫（時間軸、奉獻帳戶） |
+| `rebuild.html` | 建堂計劃（時間軸、奉獻帳戶） |
 | `news.html` | 最新消息 |
 | `css/style.css` | 全站樣式（顏色在最上方 `:root`） |
 | `js/main.js` | 共用選單、頁尾、聯絡資訊（改這裡全站一起更新） |

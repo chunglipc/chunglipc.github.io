@@ -24,10 +24,11 @@ const LINKS = {
 
 const NAV = [
   { href: 'about.html',   label: '關於我們' },
+  { href: 'history.html', label: '教會歷史' },
   { href: 'worship.html', label: '聚會資訊' },
   { href: 'bulletin.html', label: '週報' },
   { href: 'groups.html',  label: '團契小組' },
-  { href: 'rebuild.html', label: '重建計畫' },
+  { href: 'rebuild.html', label: '建堂計劃' },
   { href: 'photos.html',  label: '相簿' },
   { href: 'news.html',    label: '最新消息' },
 ];
