@@ -46,18 +46,51 @@
     </div>
   </div>
   <nav class="pr-steps" aria-label="頁面段落">
-    <a href="#meditate"><b>01</b>默想</a>
-    <a href="#items"><b>02</b>代禱</a>
-    <a href="#watch"><b>03</b>守望</a>
+    <a href="#worship"><b>01</b>敬拜</a>
+    <a href="#meditate"><b>02</b>默想</a>
+    <a href="#items"><b>03</b>代禱</a>
+    <a href="#watch"><b>04</b>守望</a>
   </nav>
 </section>
 
-<!-- 01 默想經文 -->
-<section class="pad pr-sec" id="meditate">
+<!-- 01 敬拜詩歌 -->
+<section class="pad pr-sec pr-worship" id="worship">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Worship</span><span class="zh">敬拜歌頌祈求主</span></div>
+    <div class="pr-ws reveal">
+      <div class="pr-stage" id="pr-stage">
+        <div class="pr-screen" id="pr-screen">
+          <button type="button" class="pr-poster" id="pr-poster" aria-label="播放詩歌">
+            <img id="pr-poster-img" alt="" loading="lazy">
+            <span class="pr-play" aria-hidden="true"></span>
+          </button>
+          <div class="pr-mini-bar">
+            <span class="pr-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="pr-mini-t" id="pr-mini-t"></span>
+            <button type="button" id="pr-mini-up" aria-label="回到敬拜">↑</button>
+            <button type="button" id="pr-mini-x" aria-label="關閉播放">✕</button>
+          </div>
+        </div>
+      </div>
+      <div class="pr-songs">
+        <p class="pr-songs-k">本週詩歌</p>
+        <ol id="pr-songs"></ol>
+        <p class="pr-note">往下捲動時，詩歌會縮成小視窗繼續播放，你可以邊聽邊默想、禱告。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 默想經文 -->
+<section class="pad on-white pr-sec" id="meditate">
   <div class="wrap">
     <div class="sec-title reveal"><span class="en">Meditate</span><span class="zh">默想經文</span></div>
     <div class="pr-verse reveal" id="pr-verse">
       <p class="pr-ref" id="pr-ref"></p>
+      <div class="pr-ver" id="pr-ver" role="tablist" aria-label="譯本">
+        <button type="button" role="tab" data-v="lines" aria-selected="true">教會選讀</button>
+        <button type="button" role="tab" data-v="cuv" aria-selected="false">和合本</button>
+      </div>
       <div class="pr-lines" id="pr-lines"></div>
       <p class="pr-hint">點一句經文，停下來讀一遍；或按「慢讀」讓經文一句一句出現。</p>
       <div class="pr-verse-ctl">
@@ -68,8 +101,8 @@
   </div>
 </section>
 
-<!-- 02 代禱事項 -->
-<section class="pad on-white pr-sec" id="items">
+<!-- 03 代禱事項 -->
+<section class="pad pr-sec" id="items">
   <div class="wrap">
     <div class="sec-title reveal"><span class="en">Intercede</span><span class="zh">代禱事項</span></div>
     <div class="pr-progress reveal">
@@ -81,7 +114,7 @@
   </div>
 </section>
 
-<!-- 03 守望時段 -->
+<!-- 04 守望時段 -->
 <section class="pad pr-sec pr-watch" id="watch">
   <div class="wrap">
     <div class="sec-title reveal"><span class="en">Keep Watch</span><span class="zh">選一個時段守望</span></div>
@@ -104,6 +137,13 @@
         <p class="pr-note">「加到行事曆」只存在你自己的手機。要讓教會把你排進守望表，請按「向教會登記認領」留下名字。</p>
       </aside>
     </div>
+    <div class="pr-cal reveal">
+      <div class="pr-cal-h">
+        <h3>禱告時段總表</h3>
+        <p>已經有人認領的時段都在這裡，一起把空白填滿。</p>
+      </div>
+      <div class="pr-cal-box" id="pr-cal"><button type="button" class="btn" id="pr-cal-load">打開總表 <span class="arr">↓</span></button></div>
+    </div>
   </div>
 </section>
 
@@ -122,6 +162,17 @@
   </div>
 </section>
 
+<!-- 完整禱告文 -->
+<div class="pr-sheet" id="pr-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="pr-sheet-t">
+  <div class="pr-sheet-in">
+    <button class="pr-x" type="button" data-sheet-close aria-label="關閉">✕</button>
+    <p class="pr-ctag" id="pr-sheet-tag"></p>
+    <h3 id="pr-sheet-t"></h3>
+    <p class="pr-sheet-text" id="pr-sheet-text"></p>
+    <button type="button" class="pr-amen-btn" id="pr-sheet-amen">🙏 阿們，我為此禱告了</button>
+  </div>
+</div>
+
 <!-- 引導禱告（全螢幕） -->
 <div class="pr-focus" id="pr-focus" hidden role="dialog" aria-modal="true" aria-label="引導禱告">
   <div class="pr-focus-in">
@@ -136,7 +187,10 @@
         <button type="button" data-min="5"><b>5</b>分鐘</button>
         <button type="button" data-min="10"><b>10</b>分鐘</button>
       </div>
-      <label class="pr-f-sound"><input type="checkbox" id="pr-chime" checked> 換下一項時輕輕響一聲</label>
+      <div class="pr-f-checks">
+        <label class="pr-f-sound"><input type="checkbox" id="pr-chime" checked> 換下一項時輕輕響一聲</label>
+        <label class="pr-f-sound"><input type="checkbox" id="pr-bgm"> 同時播放敬拜詩歌</label>
+      </div>
     </div>
 
     <div class="pr-f-step" data-step="pray" hidden>
@@ -155,6 +209,8 @@
         <button type="button" class="btn ghost" id="pr-f-next">下一項 →</button>
       </div>
     </div>
+
+    <div class="pr-f-music" id="pr-f-music" hidden></div>
 
     <div class="pr-f-step" data-step="amen" hidden>
       <p class="pr-amen">阿們</p>
