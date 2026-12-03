@@ -1094,3 +1094,30 @@ body { background: var(--paper); color: var(--ink); }
 .bk-results small { font-size: 12px; color: var(--ink-soft); }
 .bk-results span { grid-column: 1 / -1; font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
 .bk-results mark { background: #ffd23f; color: var(--ink); border-radius: 2px; }
+/* =========================================================
+   易讀字級（長輩友善）：中文內文 17px、說明文字至少 15px、小標籤至少 13px
+   手機上可點的連結高度至少 40px；英文裝飾小標維持原樣
+   ========================================================= */
+body { font-size: 17px; line-height: 1.8; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.prose, .page-hero .lead, .tl-body p, .info p, .info li, .hero3d-sub { font-size: 17px; }
+.news-card p, .group .g-desc, .sermon .sv, .sermon .sp, .cal-detail p, .hero3d-card .desc,
+.bk-live-none, .bk-verse cite, .cal-note, .nc-note, .shelf-hint, .rd-title { font-size: 15.5px; }
+.group .g-time, .date-meta, .tilt-card .meta, .slot .w, .news-card .date, .yt-meta .who,
+.bk-live-yt, .bk-live figcaption, .ph-cap, .rd-thumbs span, .yt-meta .d { font-size: 15px; }
+.chip, .badge, .news-card .badge, .copy-btn, .tilt-card.pastor .p-role, .bk-years button small,
+.bk-soon, .yt-live, .drag-hint, .drone-hint, .tour-hint, .floors span, .views span,
+#calendar .fc-event, #calendar .fc-list-event-time, #calendar .fc-list-event-title { font-size: 14px; }
+.copy-btn { padding: 4px 12px; }
+.float-btn { font-size: 13px; }
+.brand-text small { font-size: 12px; }
+.foot-bottom { font-size: 14px; }
+.site-footer li { font-size: 16px; }
+.site-footer li + li { margin-top: 2px; }
+.site-footer li a { display: inline-block; padding: 8px 0; }     /* 手指好點 */
+.sp-who { font-size: 13px; }
+p[style*="font-size:13"], p[style*="font-size:14px"], p > small, .site-footer small { font-size: 15px !important; }
+@media (max-width: 700px) {
+  body { font-size: 17px; }
+  .prose, .page-hero .lead { font-size: 17px; line-height: 1.85; }
+  .sec-title .zh { line-height: 1.3; }
+}
