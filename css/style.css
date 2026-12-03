@@ -496,8 +496,8 @@ button.chip:hover:not(.on) { background: var(--paper-2); }
   display: flex; align-items: baseline; justify-content: space-between;
   padding: 16px 18px; background: var(--ink); color: #fff;
 }
-.day-head .d { font-family: var(--font-display); font-size: 34px; line-height: 1; }
-.day-head .z { font-weight: 900; font-size: 16px; }
+.day-head .z { font-weight: 900; font-size: 32px; line-height: 1; letter-spacing: .06em; }   /* 中文為主 */
+.day-head .d { font-family: var(--font-display); font-size: 18px; letter-spacing: .08em; opacity: .75; }
 .slot { padding: 16px 18px; border-top: 1px dashed #bbb; }
 .slot:first-of-type { border-top: 0; }
 .slot .t { font-family: "Inter", sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -.01em; }
