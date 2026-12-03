@@ -8,6 +8,7 @@
 | `index.html` | 首頁 |
 | `about.html` | 關於我們／信仰／牧者 |
 | `history.html` | 教會歷史（年代時間軸、舊堂照片） |
+| `prayer.html` | 禱告 144（默想經文、代禱卡片、引導禱告、守望時段）。**每週代禱事項改 `js/prayer-data.js`** |
 | `worship.html` | 聚會時間、交通地圖 |
 | `groups.html` | 團契、事工課程、講道 |
 | `rebuild.html` | 建堂計劃（時間軸、奉獻帳戶） |

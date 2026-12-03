@@ -18,7 +18,7 @@ const LINKS = {
   facebook: 'https://www.facebook.com/chunglipc',
   instagram:'https://instagram.com/clpc_church',
   line:     'https://lin.ee/EyG9WRlk',
-  prayer:   'https://chunglipc.wixsite.com/clpcprayer144',
+  prayer:   'prayer.html',
   giving:   'https://chunglipc.org/giving.html',
 };
 
@@ -106,7 +106,7 @@ function renderFooter() {
           <ul>
             <li><a href="${LINKS.youtube}" target="_blank" rel="noopener">主日直播・講道 ↗</a></li>
             <li><a href="bulletin.html">主日週報</a></li>
-            <li><a href="${LINKS.prayer}" target="_blank" rel="noopener">禱告 144 ↗</a></li>
+            <li><a href="${LINKS.prayer}">禱告 144</a></li>
             <li><a href="${LINKS.giving}" target="_blank" rel="noopener">線上奉獻 ↗</a></li>
           </ul>
         </div>
