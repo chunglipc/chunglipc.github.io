@@ -227,3 +227,112 @@ html.pr-lock { overflow: hidden; }
   .pr-stars, .pr-clock line, .pr-breath i, .pr-amen { animation: none !important; }
   .pr-card-in { transition: none; }
 }
+
+/* ---------- 敬拜詩歌 ---------- */
+.pr-worship { background: linear-gradient(180deg, var(--night) 0%, #171c52 100%); color: #fff; }
+.pr-worship .sec-title .en { color: var(--gold); }
+.pr-ws { display: grid; grid-template-columns: 1.6fr 1fr; gap: 28px; align-items: start; }
+.pr-stage { position: relative; aspect-ratio: 16 / 9; }
+.pr-screen { position: absolute; inset: 0; border-radius: 20px; overflow: hidden; background: #000; box-shadow: 0 30px 80px #0008; }
+.pr-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pr-poster { position: absolute; inset: 0; border: 0; padding: 0; cursor: pointer; background: #000; }
+.pr-poster img { width: 100%; height: 100%; object-fit: cover; opacity: .85; transition: transform .6s, opacity .3s; }
+.pr-poster:hover img { transform: scale(1.03); opacity: 1; }
+.pr-play { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 0 #ff6a1377; animation: pr-ring 2.2s infinite; }
+.pr-play::after { content: ""; position: absolute; left: 34px; top: 26px; border-left: 24px solid #fff; border-top: 16px solid transparent; border-bottom: 16px solid transparent; }
+@keyframes pr-ring { 70% { box-shadow: 0 0 0 22px #ff6a1300; } 100% { box-shadow: 0 0 0 0 #ff6a1300; } }
+.pr-stage.playing .pr-poster { display: none; }
+.pr-mini-bar { display: none; }
+
+/* 捲走時縮成小視窗繼續播放 */
+.pr-stage.mini .pr-screen {
+  position: fixed; inset: auto auto 16px 16px; z-index: 150; width: min(340px, calc(100vw - 110px)); aspect-ratio: auto;
+  height: auto; border-radius: 16px; background: var(--night); animation: pr-mini-in .35s cubic-bezier(.2,.8,.2,1);
+}
+.pr-stage.mini .pr-screen iframe { position: relative; display: block; aspect-ratio: 16 / 9; height: auto; }
+.pr-stage.mini .pr-mini-bar { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; color: #fff; font-size: 14px; font-weight: 700; }
+.pr-mini-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-mini-bar button { width: 32px; height: 32px; flex: none; border-radius: 50%; border: 1px solid #ffffff44; background: none; color: #fff; cursor: pointer; font-size: 14px; }
+@keyframes pr-mini-in { from { transform: translateY(30px); opacity: 0; } }
+
+.pr-songs-k { font-size: 15px; font-weight: 700; letter-spacing: .1em; color: var(--gold); margin-bottom: 10px; }
+.pr-songs ol { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.pr-songs li button {
+  width: 100%; display: grid; grid-template-columns: 30px 96px 1fr 22px; gap: 12px; align-items: center;
+  font: inherit; color: #fff; text-align: left; cursor: pointer; padding: 10px; border-radius: 14px;
+  border: 1px solid #ffffff22; background: #ffffff0a; transition: background .2s, border-color .2s;
+}
+.pr-songs li button:hover { background: #ffffff18; }
+.pr-songs li.cur button { border-color: var(--gold); background: #ffd28a14; }
+.pr-sn { font-family: "Inter", sans-serif; font-weight: 600; font-size: 15px; color: var(--gold); text-align: center; }
+.pr-songs img { width: 96px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.pr-st b { display: block; font-size: 16px; line-height: 1.4; }
+.pr-st small { font-size: 14px; color: #c9cff5; }
+.pr-songs .pr-note { color: #b9bfe8; }
+.pr-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; visibility: hidden; }
+.pr-eq i { width: 3px; height: 100%; background: var(--gold); border-radius: 2px; animation: pr-eq 1s ease-in-out infinite; transform-origin: bottom; }
+.pr-eq i:nth-child(2) { animation-delay: -.4s; }
+.pr-eq i:nth-child(3) { animation-delay: -.7s; }
+@keyframes pr-eq { 50% { transform: scaleY(.3); } }
+.pr-songs.playing li.cur .pr-eq, .pr-stage.mini .pr-eq { visibility: visible; }
+
+/* ---------- 經文譯本切換 ---------- */
+.pr-ver { display: inline-flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 999px; background: var(--paper-2); }
+.pr-ver button { font: inherit; font-size: 15px; font-weight: 700; border: 0; border-radius: 999px; padding: 6px 16px; cursor: pointer; background: none; color: var(--ink-soft); }
+.pr-ver button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.pr-lines { transition: opacity .25s; }
+.pr-lines.fade { opacity: 0; }
+.on-white .pr-lines.has-lit .pr-line.lit { background: var(--paper); }
+
+/* ---------- 卡片：完整禱告文 ---------- */
+.pr-more { margin-top: 10px; align-self: flex-start; font: inherit; font-size: 15px; font-weight: 700; color: var(--gold); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.pr-face.back .pr-more + .pr-amen-btn { margin-top: auto; }
+.pr-face.back .pr-guide { margin-bottom: 4px; }
+.pr-card, .pr-card-in { min-height: 290px; }
+
+.pr-sheet { position: fixed; inset: 0; z-index: 290; background: #0e123899; backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; opacity: 0; transition: opacity .3s; }
+.pr-sheet.on { opacity: 1; }
+.pr-sheet-in {
+  position: relative; width: min(680px, 100%); max-height: 88vh; overflow-y: auto; background: var(--night); color: #fff;
+  border-radius: 24px 24px 0 0; padding: 34px clamp(22px, 5vw, 44px) 30px; display: flex; flex-direction: column;
+  transform: translateY(40px); transition: transform .4s cubic-bezier(.2,.8,.2,1);
+}
+.pr-sheet.on .pr-sheet-in { transform: none; }
+.pr-sheet .pr-x { position: absolute; top: 14px; right: 14px; }
+.pr-sheet .pr-ctag { margin: 0; color: var(--gold); }
+.pr-sheet h3 { margin-top: 8px; padding-right: 44px; font-size: clamp(22px, 3vw, 28px); font-weight: 900; line-height: 1.45; }
+.pr-sheet-text { margin: 16px 0 24px; font-size: 18px; line-height: 2; color: #e6e9ff; }
+@media (min-width: 720px) { .pr-sheet { align-items: center; } .pr-sheet-in { border-radius: 24px; } }
+
+/* ---------- 引導禱告：詩歌 ---------- */
+.pr-f-checks { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 22px; }
+.pr-f-checks .pr-f-sound { margin-top: 0; }
+.pr-f-music { position: fixed; left: 16px; bottom: 16px; width: min(260px, 50vw); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 40px #0008; z-index: 2; }
+.pr-f-music iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.pr-f-guide { text-align: left; }
+@media (max-width: 600px) { .pr-f-music { width: 160px; } .pr-focus-in { padding-bottom: 130px; } }
+
+/* ---------- 禱告時段總表 ---------- */
+.pr-cal { margin-top: 36px; background: #fff; border: 1.5px solid var(--ink); border-radius: 20px; padding: 22px; }
+.pr-cal-h h3 { font-size: 22px; font-weight: 900; }
+.pr-cal-h p { font-size: 15px; color: var(--ink-soft); }
+.pr-cal-box { margin-top: 16px; }
+.pr-cal-box.open { height: min(620px, 75vh); }
+.pr-cal-box iframe { width: 100%; height: 100%; border: 0; border-radius: 12px; }
+
+@media (max-width: 900px) {
+  .pr-ws { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .pr-songs li button { grid-template-columns: 24px 80px 1fr 16px; gap: 10px; }
+  .pr-songs img { width: 80px; }
+  .pr-play { width: 68px; height: 68px; margin: -34px; }
+  .pr-play::after { left: 27px; top: 20px; border-left-width: 20px; border-top-width: 14px; border-bottom-width: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .pr-play, .pr-eq i { animation: none !important; } }
+.pr-steps a { white-space: nowrap; }
+@media (max-width: 480px) {
+  .pr-steps { gap: 6px; padding-left: 12px; padding-right: 12px; }
+  .pr-steps a { padding: 8px 11px; gap: 5px; font-size: 15px; }
+  .pr-steps a b { font-size: 13px; }
+}

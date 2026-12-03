@@ -63,7 +63,15 @@
   $('#pr-ref').textContent = D.verse.ref;
   $('#pr-ask').textContent = D.verse.ask;
   const lines = $('#pr-lines');
-  D.verse.lines.forEach(v => {
+  if (!D.verse.cuv) $('#pr-ver').hidden = true;
+  $$('#pr-ver button').forEach(b => b.addEventListener('click', () => {
+    $$('#pr-ver button').forEach(x => x.setAttribute('aria-selected', x === b));
+    lines.classList.add('fade');
+    setTimeout(() => { renderVerse(D.verse[b.dataset.v]); lines.classList.remove('fade'); }, 250);
+  }));
+  function renderVerse(list) {
+  lines.innerHTML = ''; lines.classList.remove('has-lit', 'slow');
+  list.forEach(v => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pr-line';
     b.innerHTML = `<sup>${v.n}</sup>` + [...v.t].map((ch, k) => `<span style="--k:${k}">${ch}</span>`).join('');
@@ -75,6 +83,8 @@
     });
     lines.appendChild(b);
   });
+  }
+  renderVerse(D.verse.lines);
   let slowT = [];
   $('#pr-slow').addEventListener('click', () => {
     slowT.forEach(clearTimeout); slowT = [];
@@ -94,7 +104,9 @@
   const cards = $('#pr-cards');
   $('#pr-total').textContent = D.items.length;
   if (D.updated) $('#pr-updated').textContent = `・事項更新於 ${D.updated.replace(/-/g, '/')}`;
+  const firstLine = t => (t.match(/^[^。！？]*[。！？]/) || [t])[0];
   D.items.forEach((it, i) => {
+    it.guide ||= firstLine(it.text || '');
     const c = document.createElement('article');
     c.className = 'pr-card'; c.dataset.i = i;
     c.style.setProperty('--tilt', `${[-1.2, .8, -.5, 1.1, -.9, .6, -1, .9][i % 8]}deg`);
@@ -110,6 +122,7 @@
         <div class="pr-face back">
           <p class="pr-ctag">${pad(i + 1)}・${it.tag}</p>
           <p class="pr-guide">${it.guide}</p>
+          ${it.text && it.text !== it.guide ? '<button type="button" class="pr-more">讀完整禱告文 →</button>' : ''}
           <button type="button" class="pr-amen-btn">🙏 我為此禱告了</button>
           <button type="button" class="pr-back" aria-label="翻回正面">↺</button>
         </div>
@@ -136,11 +149,33 @@
     const c = e.target.closest('.pr-card'); if (!c) return;
     if (e.target.closest('.pr-amen-btn')) { markPrayed(+c.dataset.i); burst(e.target.closest('.pr-amen-btn')); return; }
     if (e.target.closest('.pr-back')) { c.classList.remove('flipped'); return; }
+    if (e.target.closest('.pr-more')) { openSheet(+c.dataset.i); return; }
     if (!c.classList.contains('flipped')) c.classList.add('flipped');
   });
   cards.addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('front')) { e.preventDefault(); e.target.closest('.pr-card').classList.add('flipped'); }
   });
+
+  /* 完整禱告文 */
+  const sheet = $('#pr-sheet');
+  let sheetI = -1;
+  function openSheet(i) {
+    const it = D.items[sheetI = i];
+    $('#pr-sheet-tag').textContent = `${pad(i + 1)}・${it.tag}`;
+    $('#pr-sheet-t').textContent = it.title;
+    $('#pr-sheet-text').textContent = it.text;
+    sheet.hidden = false; document.documentElement.classList.add('pr-lock');
+    requestAnimationFrame(() => sheet.classList.add('on'));
+    $('[data-sheet-close]', sheet).focus();
+  }
+  function closeSheet() {
+    sheet.classList.remove('on'); document.documentElement.classList.remove('pr-lock');
+    setTimeout(() => { sheet.hidden = true; }, 300);
+  }
+  $('[data-sheet-close]', sheet).addEventListener('click', closeSheet);
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+  $('#pr-sheet-amen').addEventListener('click', e => { markPrayed(sheetI); burst(e.currentTarget); setTimeout(closeSheet, 700); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
 
   /* 光點粒子 */
   function burst(el) {
@@ -266,6 +301,7 @@
   }
   function closeFocus() {
     if (fx) { clearInterval(fx.timer); if (fx.idx > 0 || fx.elapsed > 20) addMinutes(); fx = null; }
+    bgm(false);
     F.classList.remove('on'); document.documentElement.classList.remove('pr-lock');
     setTimeout(() => { F.hidden = true; }, 300);
   }
@@ -291,7 +327,7 @@
     $('#pr-f-count').textContent = `${fx.idx + 1} / ${D.items.length}`;
     $('#pr-f-tag').textContent = `${pad(fx.idx + 1)}・${it.tag}`;
     $('#pr-f-title').textContent = it.title;
-    $('#pr-f-guide').textContent = it.guide;
+    $('#pr-f-guide').textContent = it.text || it.guide;
     $('#pr-f-prev').disabled = fx.idx === 0;
     $('#pr-f-next').textContent = fx.idx === D.items.length - 1 ? '阿們 ✓' : '下一項 →';
     const box = $('[data-step="pray"]', F);
@@ -327,6 +363,7 @@
     const total = +b.dataset.min * 60;
     fx = { per: total / D.items.length, idx: 0, elapsed: 0, itemStart: 0, last: performance.now(), paused: false };
     step('pray'); F.classList.remove('paused'); $('#pr-f-pause').textContent = '暫停';
+    if ($('#pr-bgm').checked && D.songs?.length) { stopWorship(); bgm(true); }
     showItem(); chime();
     fx.timer = setInterval(loop, 250); loop();
   }));
@@ -338,6 +375,13 @@
     F.classList.toggle('paused', fx.paused);
     $('#pr-f-pause').textContent = fx.paused ? '繼續' : '暫停';
   });
+  function bgm(on) {
+    const box = $('#pr-f-music');
+    box.innerHTML = ''; box.hidden = !on;
+    if (!on) return;
+    const ids = D.songs.map(x => x.id);
+    box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${ids[0]}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${ids.join(',')}" title="敬拜詩歌" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  }
   $$('[data-focus]').forEach(b => b.addEventListener('click', openFocus));
   $$('[data-close]', F).forEach(b => b.addEventListener('click', closeFocus));
   addEventListener('keydown', e => {
@@ -347,6 +391,56 @@
     if (fx && e.key === 'ArrowLeft' && fx.idx > 0) { fx.idx--; showItem(); }
   });
   document.addEventListener('visibilitychange', () => { if (fx) fx.last = performance.now(); });
+
+  /* ---------- 敬拜詩歌 ---------- */
+  const stage = $('#pr-stage'), screen = $('#pr-screen'), songList = $('#pr-songs');
+  let songI = 0, playing = false;
+  function cueSong(i) {
+    songI = i;
+    const sg = D.songs[i];
+    $('#pr-poster-img').src = `https://i.ytimg.com/vi/${sg.id}/hqdefault.jpg`;
+    $('#pr-poster-img').alt = sg.title;
+    $('#pr-mini-t').textContent = sg.title;
+    $$('li', songList).forEach((li, k) => li.classList.toggle('cur', k === i));
+  }
+  function dropFrame() { const f = $('iframe', screen); if (f) f.parentNode.removeChild(f); }
+  function playSong(i) {
+    cueSong(i);
+    dropFrame();
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${D.songs[i].id}?autoplay=1&playsinline=1&rel=0`;
+    f.title = D.songs[i].title;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+    screen.prepend(f);
+    playing = true; stage.classList.add('playing'); songList.classList.add('playing');
+  }
+  function stopWorship() {
+    dropFrame();
+    playing = false; stage.classList.remove('playing', 'mini'); songList.classList.remove('playing');
+  }
+  if (D.songs?.length) {
+    D.songs.forEach((sg, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button"><span class="pr-sn">${pad(i + 1)}</span><img src="https://i.ytimg.com/vi/${sg.id}/mqdefault.jpg" alt="" loading="lazy"><span class="pr-st"><b>${sg.title}</b><small>${sg.by || ''}</small></span><span class="pr-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>`;
+      $('button', li).addEventListener('click', () => playSong(i));
+      songList.appendChild(li);
+    });
+    cueSong(0);
+    $('#pr-poster').addEventListener('click', () => playSong(songI));
+    $('#pr-mini-x').addEventListener('click', stopWorship);
+    $('#pr-mini-up').addEventListener('click', () => $('#worship').scrollIntoView({ behavior: 'smooth' }));
+    new IntersectionObserver(([en]) => {
+      stage.classList.toggle('mini', playing && !en.isIntersecting && en.boundingClientRect.top < 0);
+    }, { threshold: 0 }).observe(stage);
+  } else $('#worship').hidden = true;
+
+  /* 禱告時段總表（按了才載入 Google 日曆） */
+  if (D.calendar) {
+    $('#pr-cal-load').addEventListener('click', () => {
+      $('#pr-cal').innerHTML = `<iframe src="${D.calendar}&mode=WEEK&showPrint=0&showTitle=0" title="禱告時段總表" loading="lazy"></iframe>`;
+      $('#pr-cal').classList.add('open');
+    });
+  } else $('.pr-cal').hidden = true;
 
   /* ---------- 啟動 ---------- */
   renderHours(); renderMine(); renderProgress(); tickClock();
