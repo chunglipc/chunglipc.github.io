@@ -463,8 +463,8 @@ section { position: relative; }
 .tilt-card.pastor:nth-child(2) { --pc: #0a4f8f; }
 .tilt-card.pastor > span { position: relative; z-index: 1; }
 .tilt-card.pastor .p-role { align-self: flex-start; font-size: 13px; font-weight: 700; letter-spacing: .12em; padding: 6px 12px; border-radius: 99px; background: #0005; backdrop-filter: blur(6px); }
-.tilt-card.pastor .p-en { display: block; font-family: var(--font-display); font-size: clamp(34px, 4.4vw, 52px); line-height: 1; letter-spacing: .02em; margin-bottom: 8px; }
-.tilt-card.pastor .zh { font-size: 20px; }
+.tilt-card.pastor .zh { display: block; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; letter-spacing: .04em; }
+.tilt-card.pastor .p-en { display: block; margin-top: 6px; font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 28px); line-height: 1; letter-spacing: .04em; opacity: .9; }
 .tilt-card .go { position: absolute; right: 20px; top: 20px; font-size: 24px; }
 
 /* 小標籤列（adidas 底部標籤） */
