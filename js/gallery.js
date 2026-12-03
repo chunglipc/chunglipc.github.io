@@ -45,7 +45,7 @@ albums.forEach((a, i) => {
     padding: { top: 40, bottom: 90, left: 20, right: 20 },
     closeTitle: '關閉', zoomTitle: '放大', arrowPrevTitle: '上一張', arrowNextTitle: '下一張', errorMsg: '照片載入失敗',
   });
-  // 下方說明文字＋「走進 360°」按鈕
+  // 下方說明文字
   lb.on('uiRegister', () => {
     lb.pswp.ui.registerElement({
       name: 'caption', order: 9, isButton: false, appendTo: 'root',
@@ -53,9 +53,7 @@ albums.forEach((a, i) => {
         el.className = 'pswp-caption';
         pswp.on('change', () => {
           const a = pswp.currSlide.data.element;
-          const tour = a?.dataset.tour;
           el.innerHTML = `<span>${a?.querySelector('img')?.alt || ''}</span>` +
-            (tour ? ` <a href="tour.html#${tour}">走進 360° →</a>` : '') +
             `<small>${pswp.currIndex + 1} / ${pswp.getNumItems()}</small>`;
         });
       },

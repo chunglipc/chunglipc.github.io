@@ -28,7 +28,6 @@ const NAV = [
   { href: 'bulletin.html', label: '週報' },
   { href: 'groups.html',  label: '團契小組' },
   { href: 'rebuild.html', label: '重建計畫' },
-  { href: 'tour.html',    label: '360° 舊堂' },
   { href: 'photos.html',  label: '相簿' },
   { href: 'news.html',    label: '最新消息' },
 ];
