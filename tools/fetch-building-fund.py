@@ -149,21 +149,24 @@ def section_html(date):
     cards = [(d, c) for d, c in cards if c]
     if not cards:
         return None
-    latest_date, (_, latest) = cards[-1]
-    old = ''.join(
-        f'<details class="rp-old"><summary><b>{esc(t)}</b><span>{int(d[5:7])}/{int(d[8:])} 週報</span></summary>'
-        f'<div class="rp-card">\n{c}\n</div></details>\n'
-        for d, (t, c) in reversed(cards[:-1]))
-    old_block = (f'<h3 class="rp-old-h">{year} 年往期月報</h3>\n<div class="rp-olds">\n{old}</div>\n' if old else '')
+    last = len(cards) - 1
+    tabs = ''.join(
+        f'<button type="button" class="rp-tab{" on" if i == last else ""}" data-i="{i}">{esc(t)}</button>'
+        for i, (d, (t, c)) in enumerate(cards))
+    panels = ''.join(
+        f'<article class="rp-card rp-panel" data-i="{i}" aria-label="{esc(t)}">\n{c}\n</article>\n'
+        for i, (d, (t, c)) in enumerate(cards))
     return f'''{R_START} 由 tools/fetch-building-fund.py 依每月第一週週報封底「建堂進度」自動更新 -->
 <section class="pad rp" id="report">
 <div class="wrap rp-wrap">
 <div class="sec-title reveal"><span class="en">Building Report</span><span class="zh">建堂月報</span></div>
-<div class="rp-card reveal">
-{latest}
+<div class="rp-tabs" role="tablist" aria-label="{year} 年建堂月報">{tabs}</div>
+<p class="rp-hint">左右滑動或點月份，看其他月份</p>
+<div class="rp-track" tabindex="0">
+{panels}</div>
 </div>
-{old_block}</div>
 </section>
+<script src="js/report.js" defer></script>
 {R_END}'''
 
 
