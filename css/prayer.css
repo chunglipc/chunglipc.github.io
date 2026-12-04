@@ -372,3 +372,14 @@ html.pr-lock { overflow: hidden; }
 .pr-sn { color: var(--red); }
 .pr-st small, .pr-songs .pr-note { color: var(--ink-soft); }
 .pr-songs .pr-eq i { background: var(--red); }
+
+/* 開場區精簡版：和其他頁一致（標題一行、留白縮小） */
+.pr-hero { padding-top: clamp(116px, 12vw, 150px); }
+.pr-hero .zh-heavy { font-size: clamp(40px, 6.4vw, 88px); margin-top: 6px; line-height: 1.05; }
+.pr-hero .zh-heavy br { display: none; }
+.pr-tag { margin-top: 10px; font-size: clamp(18px, 2vw, 24px); }
+.pr-cta { margin-top: 20px; }
+.pr-clock { width: min(360px, 100%); }
+@media (max-width: 900px) {
+  .pr-clock { width: min(240px, 64vw); margin-top: 4px; }
+}
