@@ -336,3 +336,39 @@ html.pr-lock { overflow: hidden; }
   .pr-steps a { padding: 8px 11px; gap: 5px; font-size: 15px; }
   .pr-steps a b { font-size: 13px; }
 }
+
+/* =========================================================
+   米色版：開場與敬拜區改回網站原本的米色紙感背景
+   （卡片背面、引導禱告等小區塊仍保留深藍作點綴）
+   ========================================================= */
+.pr-hero { color: var(--ink); background: radial-gradient(90% 70% at 78% 30%, #ffe9d6 0%, var(--paper) 62%); }
+.pr-stars { display: none; }
+.pr-hero::after { background: radial-gradient(50% 60% at 50% 100%, #ff8a3d22, transparent 70%); }
+.pr-hero .eyebrow { color: var(--ink); }
+.pr-tag { color: var(--red); }
+.pr-lead { color: var(--ink-soft); }
+.pr-hero .btn.ghost { color: var(--ink); border-color: var(--ink); }
+.pr-hero .btn.ghost:hover { background: var(--ink); color: #fff; }
+.pr-body .btn.primary:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.pr-clock line { stroke: #0000001c; }
+.pr-clock line.past { stroke: #ff6a1355; }
+.pr-clock line.cur { stroke: var(--red); filter: drop-shadow(0 0 6px #ff6a13aa); }
+.pr-clock line.mine { stroke: var(--night); filter: none; }
+.pr-seg { color: var(--ink-soft); }
+.pr-seg b { color: var(--ink); }
+.pr-mine { background: var(--ink); color: #fff; }
+.pr-steps a { border-color: #0000002e; color: var(--ink); background: #ffffff8c; }
+.pr-steps a b { color: var(--red); }
+.pr-steps a:hover { background: var(--ink); color: #fff; }
+
+.pr-worship { color: var(--ink); background: var(--paper-2); border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+.pr-worship .sec-title .en { color: inherit; }
+.pr-screen { box-shadow: 0 24px 60px #0000002e; }
+.pr-stage.mini .pr-screen { box-shadow: 0 16px 40px #0000004d; }
+.pr-songs-k { color: var(--red); }
+.pr-songs li button { color: var(--ink); background: #fff; border-color: #0000001f; }
+.pr-songs li button:hover { background: #fff5ec; }
+.pr-songs li.cur button { border-color: var(--red); background: #fff5ec; }
+.pr-sn { color: var(--red); }
+.pr-st small, .pr-songs .pr-note { color: var(--ink-soft); }
+.pr-songs .pr-eq i { background: var(--red); }
