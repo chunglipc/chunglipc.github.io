@@ -22,9 +22,10 @@ const WEEKLY = [
   { title: '華語禮拜', daysOfWeek: [0], startTime: '10:15', endTime: '11:45', cat: 'worship' },
   { title: '兒童主日學', daysOfWeek: [0], startTime: '10:15', endTime: '11:45', cat: 'group' },
   { title: '少年團契', daysOfWeek: [0], startTime: '10:15', endTime: '11:30', cat: 'group' },
-  { title: '社青團契', daysOfWeek: [0], startTime: '13:00', endTime: '15:00', cat: 'group' },
+  { title: '社青團契', daysOfWeek: [0], startTime: '13:30', endTime: '15:00', cat: 'group' },
   { title: '婦女團契', daysOfWeek: [2], startTime: '09:00', endTime: '11:00', cat: 'group' },
   { title: '禱告會', daysOfWeek: [2], startTime: '20:00', endTime: '21:30', cat: 'prayer' },
+  { title: '客語團契', daysOfWeek: [4], startTime: '09:00', endTime: '11:00', cat: 'group' },
   { title: '松年團契', daysOfWeek: [5], startTime: '09:00', endTime: '11:30', cat: 'group' },
   { title: '聖歌隊練習', daysOfWeek: [5], startTime: '19:45', endTime: '21:30', cat: 'group' },
 ];
