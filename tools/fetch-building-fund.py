@@ -50,18 +50,32 @@ def report_html(date, img):
     if i is None:
         return None
     issue = re.search(r'【[^｜|】]*[｜|]?\s*([^】]*)】', lines[i]).group(1).strip()
+    if '建堂' in issue:                 # 只有【建堂專欄】、沒有月份
+        issue = ''
+    # 「3月刊」「2 月刊」統一成「三月刊」「二月刊」
+    num = lambda n: CN[n - 1] if n <= 10 else '十' + CN[n - 11]
+    issue = re.sub(r'(\d{1,2})\s*月', lambda m: num(int(m.group(1))) + '月', issue)
     lines = lines[i + 1:]
+    lines = [l for l in lines if re.search(r'[\w一-鿿]', l)]       # 去掉只有符號的行（例如單獨的 *）
     full = max(len(l) for l in lines)
-    marker = re.compile(rf'^(\d+[.、．]|[{CN}]+、)')
-    paras = []
+    marker = re.compile(rf'^(\d+[.、．]|[{CN}]+、|[※*＊†‧•●◎]|「)')
+    cnhead = re.compile(rf'^[{CN}]+、')
+    paras = []                    # [段落文字, 最後一行, 行數]
     for l in lines:
-        new = (not paras or marker.match(l) or len(paras[-1][1]) < full * 0.8
-               or re.search(r'[:：]$', paras[-1][0]))
-        if new:
-            paras.append([l, l])
+        if paras:
+            text, last, n = paras[-1]
+            short = len(last) < full * 0.8
+            new = (marker.match(l)
+                   or re.search(r'[。！？」：:]$', last)                       # 上一行是句尾
+                   or (short and not re.search(r'[，、；。]', last))           # 沒有標點的短行＝標題
+                   or re.search(r'\d+\s*[:：]\s*\d+\s*[）)]?$', last)        # 經文出處（哥林多前書14:40）結尾
+                   or (n == 1 and short and (cnhead.match(text) or re.match(r'[※*＊†]', text))))  # 短標題
         else:
-            paras[-1][0] += l
-        paras[-1][1] = l          # 這一段的最後一行（判斷是否折行用）
+            new = True
+        if new:
+            paras.append([l, l, 1])
+        else:
+            paras[-1] = [paras[-1][0] + l, l, paras[-1][2] + 1]
     paras = [p[0] for p in paras]
     merged = []                       # 跨行的經文（「……」——出處）接成一段
     for p in paras:
@@ -94,44 +108,74 @@ def report_html(date, img):
             h, _, body = p.partition('：')
             out.append(f'<h3>{esc(h)}</h3>')
             out.append(f'<p>{esc(body)}</p>')
-        elif re.match(rf'^[{CN}]+、', p) or (len(p) <= 16 and not re.search(r'[，。」]', p)) or re.search(r'[:：]$', p):
+        elif re.match(rf'^[{CN}]+、', p) or (len(p) <= 18 and not re.search(r'[，。」]|[:：].', p)) or re.search(r'[:：]$', p):
             if not out and not tagline and not re.search(r'[:：]$', p) and not re.match(rf'^[{CN}]+、', p) and '進度' not in p:
                 tagline = p
             else:
-                out.append(f'<h3>{esc(re.sub(r"[:：]$", "", p))}</h3>')
+                out.append(f'<h3>{esc(re.sub(r"^[※*＊†]\s*|[:：]$", "", p))}</h3>')
         else:
-            out.append(f'<p>{esc(p)}</p>')
+            out.append(f'<p>{esc(re.sub(r"^[*＊]\s*", "", p))}</p>')
+    # 去掉空段落、連續重複的小標
+    out = [o for k, o in enumerate(out) if o not in ('<p></p>', '<h3></h3>') and not (k and o.startswith('<h3') and o == out[k - 1])]
     y, mo, d = (int(x) for x in date.split('-'))
     head = f'<p class="rp-issue">{esc(issue)}</p>' if issue else ''
     tag = f'<p class="rp-tag">{esc(tagline)}</p>' if tagline else ''
     ver = (f'<blockquote class="rp-verse">{esc(verse[0])}<cite>{esc(verse[1])}</cite></blockquote>' if verse else '')
+    body = '\n'.join(x for x in (head, tag, ver) if x)
+    body += '\n<div class="rp-body">\n' + '\n'.join(out) + '\n</div>'
+    body += f'\n<p class="rp-src">資料來源：<a href="bulletin.html#{date}">{y} 年 {mo} 月 {d} 日週報</a>封底</p>'
+    return issue or '建堂專欄', body
+
+
+def year_issues(year):
+    """這一年每個月第一份有「建堂進度／建堂專欄」的週報（有時不在第一週，例如 4 月刊在 4/12）"""
+    found = {}
+    for d in sorted(os.listdir(BULLETIN)):
+        m = re.fullmatch(rf'{year}-(\d{{2}})-\d{{2}}', d)
+        tj = os.path.join(BULLETIN, d, 'text.json')
+        if not m or m.group(1) in found or not os.path.exists(tj):
+            continue
+        pages = json.load(open(tj, encoding='utf-8'))
+        hits = [p for p, blocks in pages.items()
+                if re.search(r'建堂(進度|專欄)', ''.join(b[4] for b in blocks))]
+        if hits:
+            found[m.group(1)] = (d, os.path.join(BULLETIN, d, sorted(hits)[-1]))
+    return [found[k] for k in sorted(found)]
+
+
+def section_html(date):
+    year = date[:4]
+    cards = [(d, report_html(d, img)) for d, img in year_issues(year)]
+    cards = [(d, c) for d, c in cards if c]
+    if not cards:
+        return None
+    latest_date, (_, latest) = cards[-1]
+    old = ''.join(
+        f'<details class="rp-old"><summary><b>{esc(t)}</b><span>{int(d[5:7])}/{int(d[8:])} 週報</span></summary>'
+        f'<div class="rp-card">\n{c}\n</div></details>\n'
+        for d, (t, c) in reversed(cards[:-1]))
+    old_block = (f'<h3 class="rp-old-h">{year} 年往期月報</h3>\n<div class="rp-olds">\n{old}</div>\n' if old else '')
     return f'''{R_START} 由 tools/fetch-building-fund.py 依每月第一週週報封底「建堂進度」自動更新 -->
 <section class="pad rp" id="report">
-  <div class="wrap rp-wrap">
-    <div class="sec-title reveal"><span class="en">Building Report</span><span class="zh">建堂月報</span></div>
-    <div class="rp-card reveal">
-      {head}
-      {tag}
-      {ver}
-      <div class="rp-body">
-        {chr(10).join('        ' + o for o in out).strip()}
-      </div>
-      <p class="rp-src">資料來源：<a href="bulletin.html#{date}">{y} 年 {mo} 月 {d} 日週報</a>封底</p>
-    </div>
-  </div>
+<div class="wrap rp-wrap">
+<div class="sec-title reveal"><span class="en">Building Report</span><span class="zh">建堂月報</span></div>
+<div class="rp-card reveal">
+{latest}
+</div>
+{old_block}</div>
 </section>
 {R_END}'''
 
 
 def write_report(date, img):
-    h = report_html(date, img)
+    h = section_html(date)
     if not h:
         return print('封底找不到「建堂進度」文字，月報沿用上一版')
     s = open(PAGE, encoding='utf-8').read()
     a, b = s.index(R_START), s.index(R_END) + len(R_END)
     if s[a:b] != h:
         open(PAGE, 'w', encoding='utf-8', newline='').write(s[:a] + h + s[b:])
-        print(f'建堂月報更新（{date} 週報）')
+        print(f'建堂月報更新（{date} 週報，含今年往期）')
 
 
 def current_date():
