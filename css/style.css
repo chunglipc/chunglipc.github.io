@@ -829,6 +829,10 @@ body { background: var(--paper); color: var(--ink); }
   background: linear-gradient(transparent, rgba(46,38,34,.75)); opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
 .ph:hover .ph-cap, .ph:focus .ph-cap { opacity: 1; transform: none; }
 @media (hover: none) { .ph-cap { opacity: 1; transform: none; } }
+.album-fb { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; font-size: 14px; color: var(--ink-soft); }
+.album-fb span { width: 100%; }
+.album-fb a { padding: 4px 12px; border: 1.2px solid var(--line-soft); border-radius: 999px; background: #fff; text-decoration: none; color: var(--ink); }
+.album-fb a:hover { border-color: var(--red); color: var(--red); }
 .album-empty { border: 2px dashed var(--line-soft); border-radius: 22px; padding: 50px 20px; text-align: center; font-size: 40px; background: var(--cream); }
 .album-empty p { font-size: 16px; color: var(--ink-soft); margin: 8px 0 18px; }
 .pswp-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 20px 22px; color: #fff; text-align: center; font-family: var(--font-body); font-size: 15px;

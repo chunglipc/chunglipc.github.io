@@ -5,6 +5,8 @@
    - w、h：大圖的寬高（像素）
    - caption：照片說明
    新增相簿：複製一整個 { id, title, … } 區塊
+   - fb：在教會 Facebook 上的相關相簿（照片還沒放進網站前，先連過去看）
+   - 只放可以長久留存的照片；活動海報、報名通知這類有時效的不放
    ========================================================= */
 window.ALBUMS = [
   {
@@ -38,10 +40,50 @@ window.ALBUMS = [
     ],
   },
   {
+    id: 'feasts',
+    title: '節期與特別主日',
+    en: 'FEASTS',
+    desc: '受難復活、待降節點燈、聖誕報佳音，還有收割主日、福音主日、青年主日——一年四季一起記念上帝的作為。',
+    fb: [
+      { label: '2026 受難復活', url: 'https://www.facebook.com/media/set/?set=a.1402049298630703&type=3' },
+      { label: '2024 聯合點燈', url: 'https://www.facebook.com/media/set/?set=a.999497635552540&type=3' },
+      { label: '2024 一家一菜＋報佳音', url: 'https://www.facebook.com/media/set/?set=a.1016836500485320&type=3' },
+      { label: '2024 收割主日', url: 'https://www.facebook.com/media/set/?set=a.973650491470588&type=3' },
+      { label: '2025 福音主日', url: 'https://www.facebook.com/media/set/?set=a.1142199787948990&type=3' },
+      { label: '2025 青年主日', url: 'https://www.facebook.com/media/set/?set=a.1122663439902625&type=3' },
+    ],
+    photos: [],
+  },
+  {
+    id: 'camps',
+    title: '營會與退修',
+    en: 'CAMPS & RETREATS',
+    desc: '營會、領袖生命更新營、長執同工退修會，在主裡一起被更新。',
+    fb: [
+      { label: '2025 領袖生命更新營', url: 'https://www.facebook.com/media/set/?set=a.1121512270017742&type=3' },
+      { label: '2024 長執同工退修會', url: 'https://www.facebook.com/media/set/?set=a.968350045333966&type=3' },
+      { label: '2024 傳說對決營會', url: 'https://www.facebook.com/media/set/?set=a.926406779528293&type=3' },
+    ],
+    photos: [],
+  },
+  {
+    id: 'outreach',
+    title: '福音與社區',
+    en: 'OUTREACH',
+    desc: '社區福音音樂會、報佳音，把好消息帶到中壢的街頭巷尾。',
+    fb: [
+      { label: '2024 社區福音音樂會', url: 'https://www.facebook.com/media/set/?set=a.984022390433398&type=3' },
+    ],
+    photos: [],
+  },
+  {
     id: 'life',
     title: '教會生活',
     en: 'CHURCH LIFE',
-    desc: '主日、團契、聚餐、受洗、聖誕節……歡迎把你手機裡的教會照片分享給我們。',
+    desc: '主日、團契小組、愛宴聚餐、受洗、見證分享……歡迎把你手機裡的教會照片分享給我們。',
+    fb: [
+      { label: '2024 見證分享', url: 'https://www.facebook.com/media/set/?set=a.1001670212001949&type=3' },
+    ],
     photos: [],
   },
 ];
