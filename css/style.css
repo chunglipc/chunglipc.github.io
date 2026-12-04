@@ -1190,13 +1190,13 @@ p[style*="font-size:13"], p[style*="font-size:14px"], p > small, .site-footer sm
   .rp-list li { padding: 12px 12px 12px 44px; }
   .rp-list li::before { left: 10px; top: 13px; width: 26px; height: 26px; font-size: 13px; }
 }
-/* 建堂月報：今年往期 */
-.rp-old-h { margin: 40px 0 14px; font-size: 22px; font-weight: 900; }
-.rp-olds { display: grid; gap: 10px; }
-.rp-old { border: 1.5px solid var(--line-soft); border-radius: 18px; background: #fff; overflow: hidden; }
-.rp-old summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 16px 20px; font-size: 17px; }
-.rp-old summary::-webkit-details-marker { display: none; }
-.rp-old summary span { color: var(--ink-soft); font-size: 14px; }
-.rp-old summary::after { content: "+"; margin-left: auto; font-size: 24px; line-height: 1; color: var(--red); transition: transform .2s; }
-.rp-old[open] summary::after { transform: rotate(45deg); }
-.rp-old .rp-card { border: 0; border-top: 1.5px solid var(--line-soft); border-radius: 0; }
+/* 建堂月報：月份切換（左右滑動） */
+.rp-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin-bottom: 6px; }
+.rp-tabs::-webkit-scrollbar { display: none; }
+.rp-tab { flex: none; padding: 6px 14px; border-radius: 999px; border: 1.2px solid var(--line-soft); background: #fff; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+.rp-tab.on { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+.rp-hint { font-size: 13px; color: var(--ink-soft); margin-bottom: 12px; }
+.rp-track { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; transition: height .3s; outline: none; }
+.rp-track::-webkit-scrollbar { display: none; }
+.rp-panel { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.rp-panel + .rp-panel { margin-left: 0; }
