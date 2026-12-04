@@ -67,7 +67,7 @@ jobs:
         env:
           BASE: ${{ steps.pages.outputs.base_url }}
         run: |
-          rm -rf tour.html js/tour.js media/pano   # 360° 舊堂先不上線（檔案保留在程式庫，之後要恢復再拿掉這行）
+          rm -rf tour.html js/tour.js media/pano js/drone.js media/drone   # 360° 舊堂、舊堂空拍捲動先不上線（檔案保留在程式庫，之後要恢復再拿掉這行）
           sed -i "s|content=\"media/og.jpg\"|content=\"$BASE/media/og.jpg\"|" *.html
           sed -i "s|__SITE__|$BASE|g" robots.txt
           today=$(date +%F)
