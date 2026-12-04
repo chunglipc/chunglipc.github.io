@@ -1,6 +1,6 @@
 # 自動部署到 GitHub Pages
-# - 推送到 main、每週六 20:00、週日 13:00 / 20:00（台灣時間）、或手動按 Run workflow 時執行
-# - 每次部署前先從 Google Drive 抓新週報上架、從 YouTube RSS 更新影片清單（電腦不用開機）
+# - 推送到 main、每天 07:00、每週六 20:00、週日 13:00 / 20:00（台灣時間）、或手動按 Run workflow 時執行
+# - 每次部署前先從 Google Drive 抓新週報上架、從 Google 文件更新禱告 144、從 YouTube RSS 更新影片清單（電腦不用開機）
 # - 自動把 og:image 改成完整網址，並產生 sitemap.xml
 name: Deploy site
 
@@ -8,6 +8,7 @@ on:
   push:
     branches: [main]
   schedule:
+    - cron: '0 23 * * *'  # 每天 07:00 台灣時間（禱告 144 代禱事項）
     - cron: '0 12 * * 6'  # 週六 20:00 台灣時間（週報通常已上傳）
     - cron: '0 5 * * 0'   # 週日 13:00 台灣時間
     - cron: '0 12 * * 0'  # 週日 20:00 台灣時間
@@ -44,11 +45,12 @@ jobs:
           python -m pip install --quiet pymupdf pillow
           python tools/fetch-drive.py
           python tools/fetch-livestreams.py || echo "YouTube 直播清單暫時抓不到，沿用上一版"
-          if [ -n "$(git status --porcelain media/bulletin js/bulletins.js js/livestreams.js)" ]; then
+          python tools/fetch-prayer.py || echo "禱告 144 的 Google 文件讀不到或格式不對，沿用上一版"
+          if [ -n "$(git status --porcelain media/bulletin js/bulletins.js js/livestreams.js js/prayer-data.js)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add media/bulletin js/bulletins.js js/livestreams.js
-            git commit -m "自動上架週報（Google Drive）"
+            git add media/bulletin js/bulletins.js js/livestreams.js js/prayer-data.js
+            git commit -m "自動更新週報、直播、禱告 144"
             git pull --rebase && git push
           fi
 

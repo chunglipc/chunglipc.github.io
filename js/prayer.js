@@ -8,6 +8,10 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const pad = n => String(n).padStart(2, '0');
+  /* 內容來自 Google 文件，放進 HTML 前先跳脫 */
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tagOf = (it, i) => it.tag ? `${pad(i + 1)}・${it.tag}` : pad(i + 1);
+  (D.songs ||= []).splice(0, D.songs.length, ...D.songs.filter(x => /^[\w-]{11}$/.test(x.id)));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- 個人紀錄 ---------- */
@@ -74,7 +78,7 @@
   list.forEach(v => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pr-line';
-    b.innerHTML = `<sup>${v.n}</sup>` + [...v.t].map((ch, k) => `<span style="--k:${k}">${ch}</span>`).join('');
+    b.innerHTML = (v.n ? `<sup>${esc(v.n)}</sup>` : '') + [...v.t].map((ch, k) => `<span style="--k:${k}">${esc(ch)}</span>`).join('');
     b.addEventListener('click', () => {
       const on = !b.classList.contains('lit');
       $$('.pr-line', lines).forEach(x => x.classList.remove('lit'));
@@ -112,16 +116,16 @@
     c.style.setProperty('--tilt', `${[-1.2, .8, -.5, 1.1, -.9, .6, -1, .9][i % 8]}deg`);
     c.innerHTML = `
       <div class="pr-card-in">
-        <div class="pr-face front" role="button" tabindex="0" aria-label="翻開：${it.title}">
+        <div class="pr-face front" role="button" tabindex="0" aria-label="翻開：${esc(it.title)}">
           <span class="pr-no">${pad(i + 1)}</span>
-          <span class="pr-ctag">${it.tag}</span>
-          <h3>${it.title}</h3>
+          ${it.tag ? `<span class="pr-ctag">${esc(it.tag)}</span>` : ''}
+          <h3>${esc(it.title)}</h3>
           <span class="pr-flip">翻開禱告 ↻</span>
           <span class="pr-check" aria-hidden="true">✓</span>
         </div>
         <div class="pr-face back">
-          <p class="pr-ctag">${pad(i + 1)}・${it.tag}</p>
-          <p class="pr-guide">${it.guide}</p>
+          <p class="pr-ctag">${esc(tagOf(it, i))}</p>
+          <p class="pr-guide">${esc(it.guide)}</p>
           ${it.text && it.text !== it.guide ? '<button type="button" class="pr-more">讀完整禱告文 →</button>' : ''}
           <button type="button" class="pr-amen-btn">🙏 我為此禱告了</button>
           <button type="button" class="pr-back" aria-label="翻回正面">↺</button>
@@ -161,7 +165,7 @@
   let sheetI = -1;
   function openSheet(i) {
     const it = D.items[sheetI = i];
-    $('#pr-sheet-tag').textContent = `${pad(i + 1)}・${it.tag}`;
+    $('#pr-sheet-tag').textContent = tagOf(it, i);
     $('#pr-sheet-t').textContent = it.title;
     $('#pr-sheet-text').textContent = it.text;
     sheet.hidden = false; document.documentElement.classList.add('pr-lock');
@@ -325,7 +329,7 @@
   function showItem() {
     const it = D.items[fx.idx];
     $('#pr-f-count').textContent = `${fx.idx + 1} / ${D.items.length}`;
-    $('#pr-f-tag').textContent = `${pad(fx.idx + 1)}・${it.tag}`;
+    $('#pr-f-tag').textContent = tagOf(it, fx.idx);
     $('#pr-f-title').textContent = it.title;
     $('#pr-f-guide').textContent = it.text || it.guide;
     $('#pr-f-prev').disabled = fx.idx === 0;
@@ -421,7 +425,7 @@
   if (D.songs?.length) {
     D.songs.forEach((sg, i) => {
       const li = document.createElement('li');
-      li.innerHTML = `<button type="button"><span class="pr-sn">${pad(i + 1)}</span><img src="https://i.ytimg.com/vi/${sg.id}/mqdefault.jpg" alt="" loading="lazy"><span class="pr-st"><b>${sg.title}</b><small>${sg.by || ''}</small></span><span class="pr-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>`;
+      li.innerHTML = `<button type="button"><span class="pr-sn">${pad(i + 1)}</span><img src="https://i.ytimg.com/vi/${sg.id}/mqdefault.jpg" alt="" loading="lazy"><span class="pr-st"><b>${esc(sg.title)}</b><small>${esc(sg.by)}</small></span><span class="pr-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>`;
       $('button', li).addEventListener('click', () => playSong(i));
       songList.appendChild(li);
     });
