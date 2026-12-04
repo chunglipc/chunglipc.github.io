@@ -19,6 +19,7 @@ albums.forEach((a, i) => {
         <p class="eyebrow">${a.en} · ${a.photos.length} 張</p>
         <h2 class="stack-title" style="margin-top:10px">${a.title}</h2>
         <p class="prose" style="margin-top:10px">${a.desc}</p>
+        ${a.fb && a.fb.length ? `<p class="album-fb"><span>在教會 Facebook 看更多：</span>${a.fb.map(f => `<a href="${f.url}" target="_blank" rel="noopener">${f.label}</a>`).join('')}</p>` : ''}
       </div>
       ${a.photos.length ? `<div class="masonry" id="g-${a.id}">${a.photos.map(p => `
         <a class="ph" href="${p.src}" data-pswp-width="${p.w}" data-pswp-height="${p.h}" data-tour="${p.tour || ''}">
