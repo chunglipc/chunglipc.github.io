@@ -116,7 +116,6 @@ function renderFooter() {
           <ul>${NAV.map(n => `<li><a href="${n.href}">${n.label}</a></li>`).join('')}</ul>
         </div>
       </div>
-      <div class="foot-big" aria-hidden="true">中壢教會 1886—2026</div>
       <div class="foot-bottom">
         <span>© ${new Date().getFullYear()} 台灣基督長老教會中壢教會</span>
         <span>設教 140 週年</span>
