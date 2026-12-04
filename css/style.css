@@ -1156,3 +1156,13 @@ p[style*="font-size:13"], p[style*="font-size:14px"], p > small, .site-footer sm
   .menu-open .nav-links { display: flex; flex-direction: column; width: 100%; gap: 0; padding-top: 10px; order: 3; }
   .menu-open .nav-links a { display: block; padding: 12px 0; border-top: 1px solid rgba(0,0,0,.1); font-size: 17px; }
 }
+
+/* 內頁開場區：手機上縮小標題與留白，不用滑很久才看到內容 */
+@media (max-width: 700px) {
+  .page-hero { padding: 116px 0 36px; }
+  .page-hero .display { font-size: 16px; margin-top: 8px !important; }
+  .page-hero .zh-heavy { font-size: clamp(34px, 10vw, 46px); margin-top: 6px; line-height: 1.12; }
+  .page-hero .zh-heavy br { display: none; }   /* 「我們是一家人」這類兩行標題，手機改成一行 */
+  .page-hero .lead { margin-top: 14px; font-size: 16px; line-height: 1.75; }
+  .page-hero .chips { margin-top: 18px; }
+}
