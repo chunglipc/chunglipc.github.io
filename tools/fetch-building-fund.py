@@ -1,5 +1,7 @@
 """
-建堂奉獻進度：依「最新一個月第一週」週報封底的「建堂專欄」更新 rebuild.html
+建堂月報與奉獻進度：依「最新一個月第一週」週報封底的「建堂專欄」更新 rebuild.html
+- 建堂月報（文字）：直接用週報的文字（text.json），不需要 OCR
+- 建堂奉獻（表格）：表格是圖片，用 OCR 讀
 
     python tools/fetch-building-fund.py            # 讀週報封底圖片（需要 tesseract OCR）並更新
     python tools/fetch-building-fund.py --need     # 只檢查：有新的月初週報還沒讀過就回傳 0，否則回傳 1
@@ -16,6 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BULLETIN = os.path.join(ROOT, 'media', 'bulletin')
 PAGE = os.path.join(ROOT, 'rebuild.html')
 START, END = '<!-- FUND:START', '<!-- FUND:END -->'
+R_START, R_END = '<!-- REPORT:START', '<!-- REPORT:END -->'
+CN = '一二三四五六七八九十'
 NUM = re.compile(r'\d{1,3}(?:[,.]\d{3})+')
 
 
@@ -32,6 +36,102 @@ def source():
         if hits:
             return d, os.path.join(BULLETIN, d, sorted(hits)[-1])
     return None, None
+
+
+def esc(t):
+    return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def report_html(date, img):
+    """把封底「建堂進度」的文字整理成段落：PDF 的換行是排版折行，要接回原本的段落"""
+    blocks = json.load(open(os.path.join(os.path.dirname(img), 'text.json'), encoding='utf-8'))[os.path.basename(img)]
+    lines = [b[4].strip() for b in blocks if b[4].strip() and not b[4].strip().isdigit()]
+    i = next((k for k, l in enumerate(lines) if re.search(r'【建堂(進度|專欄)', l)), None)
+    if i is None:
+        return None
+    issue = re.search(r'【[^｜|】]*[｜|]?\s*([^】]*)】', lines[i]).group(1).strip()
+    lines = lines[i + 1:]
+    full = max(len(l) for l in lines)
+    marker = re.compile(rf'^(\d+[.、．]|[{CN}]+、)')
+    paras = []
+    for l in lines:
+        new = (not paras or marker.match(l) or len(paras[-1][1]) < full * 0.8
+               or re.search(r'[:：]$', paras[-1][0]))
+        if new:
+            paras.append([l, l])
+        else:
+            paras[-1][0] += l
+        paras[-1][1] = l          # 這一段的最後一行（判斷是否折行用）
+    paras = [p[0] for p in paras]
+    merged = []                       # 跨行的經文（「……」——出處）接成一段
+    for p in paras:
+        if merged and merged[-1].startswith('「') and '」' not in merged[-1]:
+            merged[-1] += p
+        else:
+            merged.append(p)
+    paras = merged
+    VERSE = re.compile(r'^(「.*」)\s*(?:[—─－-]{1,2})\s*(\S.*\d+\s*[:：]\s*\d.*)$')
+    tagline = verse = None
+    out = []
+    for p in paras:
+        m = re.match(r'^\d+[.、．]\s*(.*)$', p)
+        if not out and not tagline and not verse and len(p) <= 30 and not m and not re.search(r'[:：。]$', p)                 and '「' not in p and '進度' not in p:
+            tagline = p
+        elif VERSE.match(p):
+            q = VERSE.match(p)
+            if not verse and not out:
+                verse = (q.group(1), q.group(2))
+            else:
+                out.append(f'<blockquote class="rp-verse">{esc(q.group(1))}<cite>{esc(q.group(2))}</cite></blockquote>')
+        elif m:
+            label, _, body = m.group(1).partition('：')
+            item = f'<li><b>{esc(label)}</b>{esc(body)}</li>' if body else f'<li>{esc(label)}</li>'
+            if out and out[-1].startswith('<ol'):
+                out[-1] = out[-1][:-5] + item + '</ol>'
+            else:
+                out.append(f'<ol class="rp-list">{item}</ol>')
+        elif re.match(rf'^[{CN}]+、', p) and len(p) > 24 and '：' in p:
+            h, _, body = p.partition('：')
+            out.append(f'<h3>{esc(h)}</h3>')
+            out.append(f'<p>{esc(body)}</p>')
+        elif re.match(rf'^[{CN}]+、', p) or (len(p) <= 16 and not re.search(r'[，。」]', p)) or re.search(r'[:：]$', p):
+            if not out and not tagline and not re.search(r'[:：]$', p) and not re.match(rf'^[{CN}]+、', p) and '進度' not in p:
+                tagline = p
+            else:
+                out.append(f'<h3>{esc(re.sub(r"[:：]$", "", p))}</h3>')
+        else:
+            out.append(f'<p>{esc(p)}</p>')
+    y, mo, d = (int(x) for x in date.split('-'))
+    head = f'<p class="rp-issue">{esc(issue)}</p>' if issue else ''
+    tag = f'<p class="rp-tag">{esc(tagline)}</p>' if tagline else ''
+    ver = (f'<blockquote class="rp-verse">{esc(verse[0])}<cite>{esc(verse[1])}</cite></blockquote>' if verse else '')
+    return f'''{R_START} 由 tools/fetch-building-fund.py 依每月第一週週報封底「建堂進度」自動更新 -->
+<section class="pad rp" id="report">
+  <div class="wrap rp-wrap">
+    <div class="sec-title reveal"><span class="en">Building Report</span><span class="zh">建堂月報</span></div>
+    <div class="rp-card reveal">
+      {head}
+      {tag}
+      {ver}
+      <div class="rp-body">
+        {chr(10).join('        ' + o for o in out).strip()}
+      </div>
+      <p class="rp-src">資料來源：<a href="bulletin.html#{date}">{y} 年 {mo} 月 {d} 日週報</a>封底</p>
+    </div>
+  </div>
+</section>
+{R_END}'''
+
+
+def write_report(date, img):
+    h = report_html(date, img)
+    if not h:
+        return print('封底找不到「建堂進度」文字，月報沿用上一版')
+    s = open(PAGE, encoding='utf-8').read()
+    a, b = s.index(R_START), s.index(R_END) + len(R_END)
+    if s[a:b] != h:
+        open(PAGE, 'w', encoding='utf-8', newline='').write(s[:a] + h + s[b:])
+        print(f'建堂月報更新（{date} 週報）')
 
 
 def current_date():
@@ -102,6 +202,8 @@ def write(date, r):
 def main():
     args = sys.argv[1:]
     date, img = source()
+    if '--report' in args:
+        return write_report(date, img) if date else print('找不到月初週報的建堂專欄')
     if '--need' in args:
         sys.exit(0 if date and date != current_date() else 1)
     if '--nums' in args:
