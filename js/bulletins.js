@@ -1,6 +1,58 @@
 /* 由 tools/build-bulletins.py 自動產生，請勿手動修改 */
 window.BULLETINS = [
  {
+  "date": "2026-12-06",
+  "week": 49,
+  "verse": "『我若能說萬人的方言，並天使的話語，卻沒有愛，我就成了鳴的鑼，響的鈸一般。』",
+  "verseRef": "哥林多前書13:1",
+  "title": "愛的事奉",
+  "speaker": "洪以琳牧師",
+  "scripture": "雅歌7:10-13",
+  "ratio": 1.4127,
+  "palette": [
+   [
+    "#5f97e8",
+    "#2a1d16"
+   ],
+   [
+    "#efbe8d",
+    "#2a1d16"
+   ],
+   [
+    "#9bd4f1",
+    "#2a1d16"
+   ],
+   [
+    "#f7ecc7",
+    "#2a1d16"
+   ],
+   [
+    "#dba39f",
+    "#2a1d16"
+   ],
+   [
+    "#b9bae4",
+    "#2a1d16"
+   ]
+  ],
+  "pages": [
+   "01.webp",
+   "02.webp",
+   "03.webp",
+   "04.webp",
+   "05.webp",
+   "06.webp",
+   "08.webp",
+   "09.webp",
+   "11.webp",
+   "12.webp",
+   "13.webp",
+   "14.webp",
+   "15.webp",
+   "16.webp"
+  ]
+ },
+ {
   "date": "2026-11-29",
   "week": 48,
   "verse": "『神是個靈，所以拜他的必須用心靈和誠實拜他。』",
