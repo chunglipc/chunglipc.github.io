@@ -93,7 +93,7 @@ function init(root) {
       overview: { pos: new THREE.Vector3(R * 0.62, H * 0.95, R * 0.62), target: new THREE.Vector3(0, H * 0.45, 0) },
       street:   { pos: new THREE.Vector3(H * 0.15, 2.2, H * 1.05), target: new THREE.Vector3(0, H * 0.4, 0) },
       top:      { pos: new THREE.Vector3(H * 0.5, H * 2.1, H * 0.5), target: new THREE.Vector3(0, H * 0.6, 0) },
-      back:     { pos: new THREE.Vector3(-R * 0.62, H * 0.7, -R * 0.62), target: new THREE.Vector3(0, H * 0.45, 0) },
+      front:    { pos: new THREE.Vector3(-R * 0.62, H * 0.7, -R * 0.62), target: new THREE.Vector3(0, H * 0.45, 0) },
     };
     camera.position.copy(views.overview.pos);
     controls.target.copy(views.overview.target);
