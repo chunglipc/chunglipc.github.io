@@ -85,3 +85,11 @@
 
 ## 本機預覽
 在 PowerShell 執行：`powershell -ExecutionPolicy Bypass -File church-website\serve.ps1`，再打開 http://localhost:8080
+
+## 無障礙
+
+- 依 WCAG 2.1 AA：文字對比至少 4.5:1。橘色文字用 `--red-ink`，白字的橘色底用 `--red-strong`，原本的 `--red` 只用在裝飾（線條、進度條、圓點）
+- 每頁都有 `<main>`、「跳到主要內容」連結、鍵盤焦點框；區塊標題標成第二層標題
+- 右下角「無障礙瀏覽」按鈕（頁尾也有）：文字大小（標準／大／特大）、高對比、連結加底線、減少動態效果、加大行距與字距
+  - 設定存在瀏覽器的 localStorage（`clpc-a11y`），每頁 `<head>` 的一行小程式會在畫面出現前先套用
+  - 新增頁面時，記得複製 `<head>` 裡那一行 `clpc-a11y` 的 `<script>`

@@ -48,7 +48,7 @@ const place = pos => mode === 'old' ? oldPos(pos) : newPos(pos);
 
 async function init(root) {
   const stage = root.querySelector('.hero3d-stage');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
 
   /* ---------- 場景 ---------- */
   // 手機：降低解析度、關閉陰影，省電不發燙
