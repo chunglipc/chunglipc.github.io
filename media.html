@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>講道與靈修｜中壢長老教會</title>
+  <meta name="description" content="中壢教會的主日講道、每日靈修、禱告操練與課程影片：最新主日禮拜直播，以及 2018–2023 年的講道與靈修影音。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="講道與靈修｜中壢長老教會">
+  <meta property="og:description" content="主日講道、每日靈修、禱告操練與課程影片，隨時回顧。">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f26b1d">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="page-hero sky">
+  <div class="wrap">
+    <p class="eyebrow">SERMONS &amp; DEVOTIONS</p>
+    <h1 class="display" style="margin-top:14px">Hear the Word, Every Day</h1>
+    <p class="zh-heavy">講道與<br>靈修</p>
+    <p class="lead">主日講道、每日靈修、禱告操練與課程影片。錯過的主日，或想再聽一次的信息，都可以在這裡找到。</p>
+    <div class="chips">
+      <a class="chip on" href="#sermons">主日講道</a><a class="chip" href="#daily">每日靈修</a><a class="chip" href="#prayer">禱告會</a><a class="chip" href="#courses">課程與系列</a>
+    </div>
+  </div>
+</section>
+
+<!-- 主日講道 -->
+<section class="pad" id="sermons">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Sunday Sermons</span><span class="zh">主日講道</span></div>
+    <h3 class="md-h">最新主日禮拜</h3>
+    <div class="md-latest" id="md-latest"></div>
+    <p class="md-note">每主日 08:30 台語禮拜、10:15 華語禮拜同步直播；週報頁也能看到每一週的直播。</p>
+
+    <h3 class="md-h">講道資料庫 <small>2018–2023</small></h3>
+    <div class="md-tools">
+      <input type="search" id="sm-q" placeholder="搜尋講題、講員、經文" aria-label="搜尋講道">
+      <select id="sm-year" aria-label="年份"></select>
+    </div>
+    <ol class="md-list" id="sm-list"></ol>
+    <p class="md-more"><button type="button" class="btn" id="sm-more">看更多</button></p>
+  </div>
+</section>
+
+<!-- 每日靈修 -->
+<section class="pad on-white" id="daily">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Daily Devotion</span><span class="zh">每日靈修</span></div>
+    <p class="md-intro">大桃園與龍潭地區教會的牧師們輪流帶領，每天一段經文、十分鐘的分享（2018–2023）。</p>
+    <div class="md-tools">
+      <input type="search" id="dv-q" placeholder="搜尋經卷、牧師" aria-label="搜尋每日靈修">
+      <select id="dv-year" aria-label="年份"></select>
+    </div>
+    <ol class="md-list" id="dv-list"></ol>
+    <p class="md-more"><button type="button" class="btn" id="dv-more">看更多</button></p>
+  </div>
+</section>
+
+<!-- 禱告會 -->
+<section class="pad" id="prayer">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Prayer Meeting</span><span class="zh">禱告會</span></div>
+    <div class="md-pray">
+      <div class="md-pray-card">
+        <p class="eyebrow">EVERY TUESDAY</p>
+        <h3>週二晚上 20:00–21:30</h3>
+        <p>六樓副堂。來到神面前，渴慕神、與神親近對話，彼此代禱，同心合一。（現場聚會，沒有直播）</p>
+      </div>
+      <a class="md-pray-card ink" href="prayer.html">
+        <p class="eyebrow">PRAY 144</p>
+        <h3>禱告 144 <span class="arr">→</span></h3>
+        <p>一天 144 個十分鐘，認領你的守望時段，跟著敬拜、經文與代禱事項一起禱告。</p>
+      </a>
+    </div>
+    <div class="md-grid" data-playlists="prayer"></div>
+  </div>
+</section>
+
+<!-- 課程與系列 -->
+<section class="pad on-white" id="courses">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Courses &amp; Series</span><span class="zh">課程與系列</span></div>
+    <h3 class="md-h">成人主日學與門徒課程</h3>
+    <p class="md-intro">成人主日學每主日 09:00–10:00，各期課程與報名請看<a href="bulletin.html">週報</a>或洽教會辦公室。以下是過去的課程錄影：</p>
+    <div class="md-grid" data-playlists="courses"></div>
+    <h3 class="md-h">系列講道</h3>
+    <div class="md-grid" data-playlists="series"></div>
+    <h3 class="md-h">其他課程與詩歌</h3>
+    <div class="md-grid" data-playlists="others"></div>
+  </div>
+</section>
+
+<!-- 播放視窗 -->
+<div class="md-player" id="md-player" hidden>
+  <div class="md-player-in" role="dialog" aria-modal="true" aria-labelledby="md-player-t">
+    <div class="md-player-head"><b id="md-player-t"></b><button type="button" class="md-x" aria-label="關閉">×</button></div>
+    <div class="md-frame"></div>
+    <p class="md-player-foot"><a id="md-player-yt" target="_blank" rel="noopener">在 YouTube 開啟 ↗</a></p>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script src="js/livestreams.js"></script>
+<script src="js/media-data.js"></script>
+<script src="js/media.js"></script>
+</body>
+</html>
