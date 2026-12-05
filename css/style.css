@@ -1261,27 +1261,101 @@ a.chip { text-decoration: none; }
 
 /* ---------- 奉獻頁（giving.html） ---------- */
 .gv-intro { max-width: 760px; font-size: 16px; line-height: 1.8; margin: 0 0 24px; }
-.gv-two { grid-template-columns: repeat(2, 1fr); }
-.gv-acct { margin-top: 14px; font-size: 18px !important; }
-.gv-acct strong { font-family: Inter, sans-serif; font-weight: 600; letter-spacing: .02em; }
-.gv-note { margin-top: 12px; font-size: 13.5px !important; opacity: .85; }
-.gv-contact { font-size: 17px; font-weight: 700; }
-@media (max-width: 640px) { .gv-two { grid-template-columns: 1fr; } }
+.gv-note { margin-top: 14px; font-size: 13.5px; opacity: .85; line-height: 1.7; }
+
+/* 帳戶卡片 */
+.gv-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 980px; }
+.gv-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; min-height: 230px; padding: 24px 26px; border-radius: 22px; color: #fff;
+  background: linear-gradient(135deg, #f6873d 0%, #e85d16 60%, #c84a0c 100%); box-shadow: 0 18px 40px -18px rgba(200, 74, 12, .55); }
+.gv-card.build { background: linear-gradient(135deg, #3f6be0 0%, #2f5bd3 55%, #1d3c9c 100%); box-shadow: 0 18px 40px -18px rgba(29, 60, 156, .55); }
+.gv-card::after { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,.12); pointer-events: none; }
+.gv-card-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; opacity: .9; }
+.gv-code { flex: none; padding: 1px 10px; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; }
+.gv-card-kind { font-size: 14px; opacity: .92; }
+.gv-card-kind b { display: block; font-size: 22px; font-weight: 900; opacity: 1; margin-bottom: 2px; }
+.gv-card-no { margin-top: auto; font-family: Inter, sans-serif; font-weight: 600; font-size: clamp(22px, 3vw, 30px); letter-spacing: .08em; }
+.gv-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; opacity: .95; }
+.gv-copy { flex: none; font: inherit; font-size: 14px; font-weight: 700; padding: 8px 16px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; transition: transform .15s; }
+.gv-copy:hover { transform: translateY(-1px); }
+.gv-copy.ok { background: #1f9d55; color: #fff; }
+.gv-toast { white-space: nowrap; position: fixed; left: 50%; bottom: 28px; z-index: 60; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 10px 20px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; transition: opacity .2s, transform .2s; }
+.gv-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 示範表單 */
 .gv-demo { max-width: 760px; margin: 0 0 24px; padding: 14px 18px; border: 1.5px dashed var(--red); border-radius: 14px; background: #fff7f0; font-size: 15px; line-height: 1.7; }
 .gv-demo b { display: inline-block; margin-right: 8px; padding: 1px 10px; border-radius: 999px; background: var(--red); color: #fff; font-size: 13px; }
-.gv-form, .gv-done { max-width: 760px; background: #fff; border: 1.5px solid var(--line-soft); border-radius: 18px; padding: clamp(18px, 3vw, 28px); }
-.gv-form fieldset { border: 0; margin: 0 0 20px; padding: 0; }
+.gv-form, .gv-done { max-width: 760px; background: #fff; border: 1.5px solid var(--line-soft); border-radius: 22px; padding: clamp(18px, 3vw, 30px); }
+.gv-steps { display: flex; list-style: none; margin: 0 0 26px; padding: 0; counter-reset: s; }
+.gv-steps li { flex: 1; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: var(--ink-soft); position: relative; }
+.gv-steps li + li::before { content: ""; flex: 0 0 clamp(16px, 5vw, 48px); height: 2px; background: var(--line-soft); margin-right: 4px; transition: background .3s; }
+.gv-steps i { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line-soft); font-style: normal; font-family: Inter, sans-serif; transition: all .25s; }
+.gv-steps li.on { color: var(--ink); }
+.gv-steps li.on i { border-color: var(--red); color: var(--red); }
+.gv-steps li.ok { color: var(--ink); }
+.gv-steps li.ok i { background: var(--red); border-color: var(--red); color: #fff; font-size: 0; }
+.gv-steps li.ok i::after { content: "✓"; font-size: 15px; }
+.gv-steps li.ok + li::before, .gv-steps li.ok + li.on::before { background: var(--red); }
+.gv-form fieldset { border: 0; margin: 0 0 24px; padding: 0; }
 .gv-form legend { font-weight: 900; font-size: 17px; margin-bottom: 10px; }
 .gv-opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .gv-opts label { cursor: pointer; }
 .gv-opts input { position: absolute; opacity: 0; pointer-events: none; }
-.gv-opts span { display: inline-block; padding: 9px 18px; border: 1.5px solid var(--line-soft); border-radius: 999px; font-weight: 700; font-size: 15px; }
-.gv-opts input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+.gv-opts span { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border: 1.5px solid var(--line-soft); border-radius: 999px; font-weight: 700; font-size: 15px; background: #fff; transition: all .15s; }
+.gv-opts label:hover span { border-color: var(--red); }
+.gv-opts input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; transform: scale(1.03); }
 .gv-opts input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
+.gv-opts i svg { display: block; width: 20px; height: 20px; }
+.gv-pays { display: grid; grid-template-columns: repeat(4, 1fr); }
+.gv-pays span { width: 100%; flex-direction: column; gap: 6px; padding: 14px 8px; border-radius: 16px; font-size: 14px; }
+.gv-pays i svg { width: 26px; height: 26px; }
+.gv-freq { margin-top: 14px; }
+.gv-freq span { padding: 6px 14px; font-size: 13.5px; }
+.gv-extra { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--cream); font-size: 14.5px; line-height: 1.7; animation: gv-in .25s ease; }
+@keyframes gv-in { from { opacity: 0; transform: translateY(-4px); } }
+.gv-calc { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin-top: 10px; }
+.gv-calc label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.gv-calc input, .gv-money input { font: inherit; font-size: 16px; padding: 9px 12px; border: 1.5px solid var(--line-soft); border-radius: 12px; width: 170px; background: #fff; }
+.gv-calc-out b { font-family: Inter, sans-serif; font-size: 18px; }
+.gv-mini { font: inherit; font-size: 13.5px; font-weight: 700; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--ink); background: #fff; cursor: pointer; }
+.gv-mini:disabled { opacity: .4; cursor: default; }
+.gv-fund-row { display: flex; justify-content: space-between; font-weight: 700; }
+.gv-fund-row b { font-family: Inter, sans-serif; font-size: 20px; color: var(--blue); }
+.gv-fund-bar { height: 10px; margin: 8px 0; border-radius: 999px; background: #e6e1f5; overflow: hidden; }
+.gv-fund-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #3f6be0, #2f5bd3); transition: width .9s cubic-bezier(.2,.8,.2,1); }
 .gv-custom { margin-top: 12px; }
-.gv-custom label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; max-width: 260px; }
-.gv-custom input { font: inherit; font-size: 17px; padding: 10px 14px; border: 1.5px solid var(--line-soft); border-radius: 12px; }
+.gv-custom label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.gv-money { position: relative; display: inline-block; }
+.gv-money em { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 14px; color: var(--ink-soft); }
+.gv-money input { padding-left: 48px; width: 220px; font-family: Inter, sans-serif; font-size: 18px; }
 .gv-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-top: 18px; border-top: 1.5px solid var(--line-soft); font-weight: 700; }
+.gv-sum-t b { font-family: Inter, sans-serif; font-size: 20px; color: var(--red); }
+.gv-sum .btn[aria-disabled="true"] { opacity: .45; }
 .gv-err { margin-top: 10px; color: var(--red); font-weight: 700; }
-.gv-done h3 { font-weight: 900; font-size: 20px; margin: 8px 0 12px; }
-.gv-done p + p { margin-top: 10px; }
+
+/* 確認畫面 */
+.gv-done { text-align: center; animation: gv-in .3s ease; }
+.gv-check { width: 72px; height: 72px; margin: 4px auto 10px; display: block; fill: none; stroke: #1f9d55; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.gv-check circle { stroke-dasharray: 151; stroke-dashoffset: 151; animation: gv-draw .6s ease forwards; }
+.gv-check path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: gv-draw .4s .5s ease forwards; }
+@keyframes gv-draw { to { stroke-dashoffset: 0; } }
+.gv-done h3 { font-weight: 900; font-size: 24px; margin: 6px 0 8px; }
+.gv-verse { color: var(--ink-soft); }
+.gv-receipt { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; max-width: 360px; margin: 20px auto; padding: 16px 20px; text-align: left; border-radius: 14px; background: var(--cream); }
+.gv-receipt dt { color: var(--ink-soft); font-size: 14px; }
+.gv-receipt dd { margin: 0; font-weight: 700; }
+.gv-done .gv-note { max-width: 520px; margin-left: auto; margin-right: auto; }
+@media (prefers-reduced-motion: reduce) { .gv-check circle, .gv-check path { animation: none; stroke-dashoffset: 0; } .gv-extra, .gv-done { animation: none; } }
+
+@media (max-width: 760px) {
+  /* 帳戶卡片左右滑動 */
+  .gv-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin: 0 calc(var(--gutter) * -1); padding: 4px var(--gutter) 18px; scrollbar-width: none; }
+  .gv-cards::-webkit-scrollbar { display: none; }
+  .gv-card { flex: 0 0 86%; scroll-snap-align: center; min-height: 210px; padding: 20px; }
+  .gv-pays { grid-template-columns: 1fr 1fr; }
+  /* 底部固定摘要列 */
+  .gv-sum { position: sticky; bottom: 0; z-index: 5; margin: 0 calc(clamp(18px, 3vw, 30px) * -1) calc(clamp(18px, 3vw, 30px) * -1); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-radius: 0 0 22px 22px; box-shadow: 0 -8px 20px -12px rgba(0,0,0,.25); flex-wrap: nowrap; }
+  .gv-sum-t { font-size: 13.5px; line-height: 1.4; }
+  .gv-sum-t b { display: block; font-size: 18px; }
+  .gv-sum .btn { flex: none; padding: 12px 18px; font-size: 15px; }
+  body.gv-in-form .float-stack { opacity: 0; pointer-events: none; }
+}
