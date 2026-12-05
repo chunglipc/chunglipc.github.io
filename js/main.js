@@ -27,6 +27,7 @@ const NAV = [
   { href: 'history.html', label: '教會歷史' },
   { href: 'worship.html', label: '聚會資訊' },
   { href: 'bulletin.html', label: '週報' },
+  { href: 'media.html',   label: '講道靈修' },
   { href: 'groups.html',  label: '團契小組' },
   { href: 'prayer.html',  label: '禱告 144' },
   { href: 'rebuild.html', label: '建堂計劃' },

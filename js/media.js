@@ -1,0 +1,127 @@
+/* =========================================================
+   講道與靈修（media.html）
+   - 最新主日禮拜：js/livestreams.js（tools/fetch-livestreams.py 自動更新）
+   - 2018–2023 講道、每日靈修：js/media-data.js（tools/import-oldsite.py 從舊網站搬來）
+   - 播放清單：下面的 PLAYLISTS（舊 YouTube 頻道 @Chunglipc）
+   ========================================================= */
+(function () {
+  const PLAYLISTS = {
+    prayer: [
+      { list: 'PLL_HL6hbmoFhRZcnnKL5BjuBM_HTQK26T', v: 'y4krnEc2i78', t: '禱告的操練系列', who: '陳克安牧師', n: 10 },
+      { list: 'PLL_HL6hbmoFgwp29KCqsaZ1cP77JRyyqy', v: 'FuUe7Jj5h7w', t: '認識神的聲音', who: '中壢教會', n: 4 },
+    ],
+    courses: [
+      { list: 'PLL_HL6hbmoFjHqO8YnteAIRaC3g1tiA89', v: 'Yl1TwTTjk0k', t: '靈命更新課程', n: 3 },
+      { list: 'PLL_HL6hbmoFihlnWrWBXFNV0vZ3iS_HzZ', v: 'o3Eeh7bY91o', t: '小組課程：屬靈家長', who: '陳克安牧師', n: 4 },
+      { list: 'PLL_HL6hbmoFh4xA2tJZv0PBfwCfjBcEjI', v: '7g75EnG_kKM', t: '小組課程：開放式小組訓練', who: '陳克安牧師', n: 7 },
+      { list: 'PLL_HL6hbmoFidEBZNwUR-13DWQamVcux3', v: '3LKi2Atx8Hw', t: '跟耶穌學傳福音', n: 8 },
+      { list: 'PLL_HL6hbmoFjccE501aZ2u7Aiq4Yt_bkh', v: 'vD32jWNml-c', t: '個人談道訓練課程複習', who: '陳宏文牧師', n: 6 },
+      { list: 'PLL_HL6hbmoFg3azzeLMxOOoyQCcZwCCxW', v: 'maMZWbm6U9Y', t: '主導文系列', who: '陳宏文牧師', n: 4 },
+    ],
+    series: [
+      { list: 'PLL_HL6hbmoFjsxOK7IOIiJoyBrPts-ug1', v: 'du0VhtZyErk', t: '申命記系列證道', n: 12 },
+      { list: 'PLL_HL6hbmoFgMquiGNfL7HyFse-3IJicz', v: 'fgouo7n_Woo', t: '十誡專題', n: 4 },
+      { list: 'PLL_HL6hbmoFil8boIY3S9Km07MsL8j-B4', v: 'xFrf02D3WiY', t: '但以理書系列', n: 9 },
+      { list: 'PLL_HL6hbmoFhP1I2XEuUQo_FyS77shNpE', v: 'oPiQQnuHTM4', t: '啟示錄', n: 7 },
+      { list: 'PLL_HL6hbmoFjnVSGrdbxPDO-EHtsvNNk7', v: 'MoiKST2C9vk', t: '尼希米系列', n: 13 },
+      { list: 'PLL_HL6hbmoFgpMl8A8rpsxSN019yEmy8W', v: 'vb5ouTEftLE', t: '敬拜生活系列', who: '陳克安牧師', n: 3 },
+    ],
+    others: [
+      { list: 'PLL_HL6hbmoFh3sgjgungR4_Q-282OkOCK', v: 'ZKvko8LKrII', t: '陳百加牧師靈修系列', who: '天下復興', n: 11 },
+      { list: 'PLL_HL6hbmoFgAt9UTu9OgGtusZFMTtxQ-', v: 'r3wbZQJZAAA', t: '安慰之聲～生命之詩', n: 12 },
+      { list: 'PLL_HL6hbmoFijexjLVYpOcHlW96pQmMyv', v: 'LvN7Q-mgovo', t: '2022 聖歌隊聖誕讚美禮拜獻詩', n: 6 },
+      { list: 'PLL_HL6hbmoFjyVzJ-G0YxFpLxPnNQ9Nv3', v: 'VAcZOzFLMBk', t: '2021 聖誕讚美禮拜', n: 5 },
+    ],
+  };
+
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const thumb = v => `https://i.ytimg.com/vi/${v}/mqdefault.jpg`;
+  const D = window.OLD_MEDIA || { sermons: [], devotions: [] };
+
+  /* ---------- 播放視窗 ---------- */
+  const player = document.getElementById('md-player');
+  const frame = player.querySelector('.md-frame');
+  let lastFocus;
+  function play({ v, list, title }) {
+    lastFocus = document.activeElement;
+    const src = list
+      ? `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&autoplay=1&rel=0`
+      : `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0`;
+    frame.innerHTML = `<iframe src="${src}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    document.getElementById('md-player-t').textContent = title;
+    document.getElementById('md-player-yt').href = list
+      ? `https://www.youtube.com/playlist?list=${list}` : `https://www.youtube.com/watch?v=${v}`;
+    player.hidden = false;
+    document.body.style.overflow = 'hidden';
+    player.querySelector('.md-x').focus();
+  }
+  function close() {
+    player.hidden = true;
+    frame.innerHTML = '';
+    document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  }
+  player.addEventListener('click', e => { if (e.target === player || e.target.closest('.md-x')) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !player.hidden) close(); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-play]');
+    if (!b) return;
+    e.preventDefault();
+    play({ v: b.dataset.v, list: b.dataset.list, title: b.dataset.title });
+  });
+
+  /* ---------- 最新主日禮拜（直播） ---------- */
+  const live = window.LIVESTREAMS || {};
+  const today = new Date().toISOString().slice(0, 10);
+  const weeks = Object.keys(live).filter(d => d <= today).sort().reverse().slice(0, 6);
+  document.getElementById('md-latest').innerHTML = weeks.map(d => {
+    const w = live[d];
+    const [y, m, dd] = d.split('-').map(Number);
+    return ['華語', '台語'].filter(k => w[k]).map(k => `
+      <button type="button" class="md-card" data-play data-v="${w[k].id}" data-title="${y}/${m}/${dd} ${k}禮拜">
+        <span class="md-thumb"><img src="${thumb(w[k].id)}" alt="" loading="lazy" width="320" height="180"><i>▶</i></span>
+        <b>${m}/${dd} ${k}禮拜</b><small>${y} 年主日禮拜</small>
+      </button>`).join('');
+  }).join('') || '<p class="md-note">直播清單更新中。</p>';
+
+  /* ---------- 可搜尋的清單 ---------- */
+  function listing(prefix, items, line) {
+    const q = document.getElementById(prefix + '-q');
+    const sel = document.getElementById(prefix + '-year');
+    const ol = document.getElementById(prefix + '-list');
+    const more = document.getElementById(prefix + '-more');
+    const years = [...new Set(items.map(x => x.date.slice(0, 4)))].sort().reverse();
+    sel.innerHTML = '<option value="">全部年份</option>' + years.map(y => `<option>${y}</option>`).join('');
+    let shown = 20;
+    function render() {
+      const k = q.value.trim().toLowerCase();
+      const hit = items.filter(x => (!sel.value || x.date.startsWith(sel.value)) &&
+        (!k || [x.title, x.who, x.verse].join(' ').toLowerCase().includes(k)));
+      ol.innerHTML = hit.slice(0, shown).map(line).join('') || '<li class="md-empty">找不到符合的項目</li>';
+      more.hidden = hit.length <= shown;
+      more.textContent = `看更多（還有 ${hit.length - shown} 則）`;
+    }
+    q.addEventListener('input', () => { shown = 20; render(); });
+    sel.addEventListener('change', () => { shown = 20; render(); });
+    more.addEventListener('click', () => { shown += 30; render(); });
+    render();
+  }
+  const row = x => {
+    const [y, m, d] = x.date.split('-').map(Number);
+    return `<li><button type="button" class="md-row" data-play data-v="${x.id}" data-title="${esc(x.title)}｜${esc(x.who)}">
+      <span class="md-date">${y}<b>${m}/${d}</b></span>
+      <span class="md-main"><b>${esc(x.title)}</b><small>${esc(x.who)}${x.verse ? '・' + esc(x.verse) : ''}</small></span>
+      <span class="md-go" aria-hidden="true">▶</span></button></li>`;
+  };
+  listing('sm', D.sermons, row);
+  listing('dv', D.devotions, row);
+
+  /* ---------- 播放清單卡片 ---------- */
+  document.querySelectorAll('[data-playlists]').forEach(g => {
+    g.innerHTML = PLAYLISTS[g.dataset.playlists].map(p => `
+      <button type="button" class="md-card" data-play data-list="${p.list}" data-title="${esc(p.t)}">
+        <span class="md-thumb"><img src="${thumb(p.v)}" alt="" loading="lazy" width="320" height="180"><i>▶</i><em>${p.n} 集</em></span>
+        <b>${esc(p.t)}</b>${p.who ? `<small>${esc(p.who)}</small>` : ''}
+      </button>`).join('');
+  });
+})();
