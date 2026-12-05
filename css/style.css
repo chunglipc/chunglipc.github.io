@@ -1146,10 +1146,10 @@ p[style*="font-size:13"], p[style*="font-size:14px"], p > small, .site-footer sm
 .hist-roll li .y { grid-area: y; font-family: "Inter", sans-serif; font-weight: 600; font-size: 15px; color: var(--red); align-self: center; }
 .hist-roll li .r { grid-area: r; font-size: 15px; color: var(--ink-soft); }
 
-/* 選單 9 項：文字不折行，桌機窄一點就改漢堡選單 */
+/* 選單 11 項：文字不折行，桌機窄於 1280 就改漢堡選單 */
 .nav-links a { white-space: nowrap; }
 @media (max-width: 1280px) { .nav-links { gap: 18px; } }
-@media (max-width: 1180px) and (min-width: 901px) {
+@media (max-width: 1279px) and (min-width: 901px) {
   .nav-links, .nav-cta { display: none; }
   .menu-btn { display: block; }
   .menu-open .nav-bar { flex-wrap: wrap; }
@@ -1258,3 +1258,30 @@ p[style*="font-size:13"], p[style*="font-size:14px"], p > small, .site-footer sm
   .md-tw { padding: 0 10px; }
 }
 a.chip { text-decoration: none; }
+
+/* ---------- 奉獻頁（giving.html） ---------- */
+.gv-intro { max-width: 760px; font-size: 16px; line-height: 1.8; margin: 0 0 24px; }
+.gv-two { grid-template-columns: repeat(2, 1fr); }
+.gv-acct { margin-top: 14px; font-size: 18px !important; }
+.gv-acct strong { font-family: Inter, sans-serif; font-weight: 600; letter-spacing: .02em; }
+.gv-note { margin-top: 12px; font-size: 13.5px !important; opacity: .85; }
+.gv-contact { font-size: 17px; font-weight: 700; }
+@media (max-width: 640px) { .gv-two { grid-template-columns: 1fr; } }
+.gv-demo { max-width: 760px; margin: 0 0 24px; padding: 14px 18px; border: 1.5px dashed var(--red); border-radius: 14px; background: #fff7f0; font-size: 15px; line-height: 1.7; }
+.gv-demo b { display: inline-block; margin-right: 8px; padding: 1px 10px; border-radius: 999px; background: var(--red); color: #fff; font-size: 13px; }
+.gv-form, .gv-done { max-width: 760px; background: #fff; border: 1.5px solid var(--line-soft); border-radius: 18px; padding: clamp(18px, 3vw, 28px); }
+.gv-form fieldset { border: 0; margin: 0 0 20px; padding: 0; }
+.gv-form legend { font-weight: 900; font-size: 17px; margin-bottom: 10px; }
+.gv-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.gv-opts label { cursor: pointer; }
+.gv-opts input { position: absolute; opacity: 0; pointer-events: none; }
+.gv-opts span { display: inline-block; padding: 9px 18px; border: 1.5px solid var(--line-soft); border-radius: 999px; font-weight: 700; font-size: 15px; }
+.gv-opts input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+.gv-opts input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
+.gv-custom { margin-top: 12px; }
+.gv-custom label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; max-width: 260px; }
+.gv-custom input { font: inherit; font-size: 17px; padding: 10px 14px; border: 1.5px solid var(--line-soft); border-radius: 12px; }
+.gv-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-top: 18px; border-top: 1.5px solid var(--line-soft); font-weight: 700; }
+.gv-err { margin-top: 10px; color: var(--red); font-weight: 700; }
+.gv-done h3 { font-weight: 900; font-size: 20px; margin: 8px 0 12px; }
+.gv-done p + p { margin-top: 10px; }

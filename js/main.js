@@ -19,7 +19,7 @@ const LINKS = {
   instagram:'https://instagram.com/clpc_church',
   line:     'https://lin.ee/EyG9WRlk',
   prayer:   'prayer.html',
-  giving:   'https://chunglipc.org/giving.html',
+  giving:   'giving.html',
 };
 
 const NAV = [
@@ -33,6 +33,7 @@ const NAV = [
   { href: 'rebuild.html', label: '建堂計劃' },
   { href: 'photos.html',  label: '相簿' },
   { href: 'news.html',    label: '最新消息' },
+  { href: 'giving.html',  label: '奉獻' },
 ];
 
 /* 圖示（線條風格；社群為品牌標誌簡化版） */
@@ -109,7 +110,7 @@ function renderFooter() {
             <li><a href="${LINKS.youtube}" target="_blank" rel="noopener">主日直播・講道 ↗</a></li>
             <li><a href="bulletin.html">主日週報</a></li>
             <li><a href="${LINKS.prayer}">禱告 144</a></li>
-            <li><a href="${LINKS.giving}" target="_blank" rel="noopener">線上奉獻 ↗</a></li>
+            <li><a href="${LINKS.giving}">奉獻</a></li>
           </ul>
         </div>
         <div>
