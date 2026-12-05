@@ -1,7 +1,8 @@
 /* =========================================================
    講道與靈修（media.html）
    - 最新主日禮拜：js/livestreams.js（tools/fetch-livestreams.py 自動更新）
-   - 2018–2023 講道、每日靈修：js/media-data.js（tools/import-oldsite.py 從舊網站搬來）
+   - 講道資料庫、每日靈修：js/media-data.js（2018–2023/6 舊網站 tools/import-oldsite.py；
+     2023/7–2025 YouTube 主日禮拜播放清單 tools/fetch-sermon-archive.py）
    - 播放清單：下面的 PLAYLISTS（舊 YouTube 頻道 @Chunglipc）
    ========================================================= */
 (function () {
@@ -108,10 +109,12 @@
   }
   const row = x => {
     const [y, m, d] = x.date.split('-').map(Number);
-    return `<li><button type="button" class="md-row" data-play data-v="${x.id}" data-title="${esc(x.title)}｜${esc(x.who)}">
+    const t = [x.title, x.who].filter(Boolean).map(esc).join('｜');
+    return `<li class="md-li"><button type="button" class="md-row" data-play data-v="${x.id}" data-title="${t}">
       <span class="md-date">${y}<b>${m}/${d}</b></span>
-      <span class="md-main"><b>${esc(x.title)}</b><small>${esc(x.who)}${x.verse ? '・' + esc(x.verse) : ''}</small></span>
-      <span class="md-go" aria-hidden="true">▶</span></button></li>`;
+      <span class="md-main"><b>${esc(x.title)}</b><small>${[x.who, x.verse].filter(Boolean).map(esc).join('・')}</small></span>
+      <span class="md-go" aria-hidden="true">▶</span></button>${x.tw ? `
+      <button type="button" class="md-tw" data-play data-v="${x.tw}" data-title="${t}（台語）" aria-label="台語禮拜：${esc(x.title)}">台語</button>` : ''}</li>`;
   };
   listing('sm', D.sermons, row);
   listing('dv', D.devotions, row);
