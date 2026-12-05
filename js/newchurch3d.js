@@ -29,7 +29,7 @@ export function loadNewChurch(onProgress) {
 function init(root) {
   const stage = root.querySelector('.nc-stage');
   const bar = root.querySelector('.nc-load i');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));

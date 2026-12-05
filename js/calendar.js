@@ -9,9 +9,9 @@
 const GOOGLE = { apiKey: '', calendarId: '' };
 
 const CATS = {
-  worship:  { label: '主日禮拜', color: '#f26b1d' },
+  worship:  { label: '主日禮拜', color: '#c94c0a' },
   group:    { label: '團契小組', color: '#8a5a44' },
-  prayer:   { label: '禱告會',   color: '#2e8b57' },
+  prayer:   { label: '禱告會',   color: '#25774a' },
   special:  { label: '特別活動', color: '#2f5bd3' },
 };
 

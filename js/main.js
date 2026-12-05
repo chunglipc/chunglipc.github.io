@@ -121,6 +121,7 @@ function renderFooter() {
       <div class="foot-bottom">
         <span>© ${new Date().getFullYear()} 台灣基督長老教會中壢教會</span>
         <span>設教 140 週年</span>
+        <button type="button" class="foot-a11y" data-a11y-open>無障礙瀏覽設定</button>
       </div>
     </div>`;
   document.body.append(el);
@@ -136,6 +137,126 @@ function renderFooter() {
   stack.innerHTML = `<a class="float-pill line" href="${LINKS.line}" target="_blank" rel="noopener" aria-label="加入教會 LINE">${ICON.line}<span>加入 LINE</span></a>`;
   stack.append(fab);
   document.body.append(stack);
+}
+
+/* =========================================================
+   無障礙
+   - 內容放進 <main>、加「跳到主要內容」、區塊標題標成第二層標題
+   - 無障礙瀏覽設定：文字大小、高對比、連結底線、減少動態、行距字距
+     設定存在 localStorage（clpc-a11y），各頁 <head> 的小程式會在畫面出現前先套用
+   ========================================================= */
+function initA11yStructure() {
+  const header = document.querySelector('.site-header');
+  const main = document.createElement('main');
+  main.id = 'main';
+  main.tabIndex = -1;
+  [...document.body.children].forEach(el => {
+    if (el === header || el.matches('footer, script, .float-stack, .skip-link, [data-a11y-panel]')) return;
+    if (getComputedStyle(el).position === 'fixed') return;     // 播放視窗等浮動層留在外面
+    main.append(el);
+  });
+  if (header) header.after(main); else document.body.prepend(main);
+
+  const skip = document.createElement('a');
+  skip.className = 'skip-link';
+  skip.href = '#main';
+  skip.textContent = '跳到主要內容';
+  skip.addEventListener('click', e => { e.preventDefault(); main.focus(); main.scrollIntoView(); });
+  document.body.prepend(skip);
+
+  // 「英文小字＋中文大標」的區塊標題，讓螢幕報讀器當成標題
+  document.querySelectorAll('.sec-title').forEach(t => {
+    if (t.querySelector('h1, h2, h3')) return;
+    t.setAttribute('role', 'heading');
+    t.setAttribute('aria-level', '2');
+  });
+}
+
+const A11Y_KEY = 'clpc-a11y';
+const A11Y_OPTS = [
+  ['a11y-contrast', '高對比', '文字更黑、背景更白、邊框更清楚'],
+  ['a11y-links', '連結加底線', '一眼看出哪些字可以點'],
+  ['a11y-motion', '減少動態效果', '關閉動畫與自動旋轉（3D 模型重新整理後生效）'],
+  ['a11y-spacing', '加大行距與字距', '段落比較不擁擠，容易閱讀'],
+];
+function initA11yPanel() {
+  const root = document.documentElement;
+  const save = () => {
+    const on = [...root.classList].filter(c => c.startsWith('a11y-'));
+    try { localStorage.setItem(A11Y_KEY, on.join(' ')); } catch (_) { /* 無痕模式略過 */ }
+  };
+  const ICON_A11Y = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8" fill="currentColor"/><path d="M5 8.5c2.3.7 4.6 1 7 1s4.7-.3 7-1M12 9.5v4.5M12 14l-3 6M12 14l3 6"/></svg>`;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'a11y-btn';
+  btn.setAttribute('aria-label', '無障礙瀏覽設定');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', 'a11y-panel');
+  btn.title = '無障礙瀏覽設定';
+  btn.innerHTML = ICON_A11Y;
+  const stack = document.querySelector('.float-stack');
+  if (stack) stack.prepend(btn); else document.body.append(btn);
+
+  const panel = document.createElement('div');
+  panel.className = 'a11y-panel';
+  panel.id = 'a11y-panel';
+  panel.hidden = true;
+  panel.dataset.a11yPanel = '';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-labelledby', 'a11y-title');
+  panel.innerHTML = `
+    <div class="a11y-head"><h2 id="a11y-title">無障礙瀏覽</h2><button type="button" class="a11y-x" aria-label="關閉">×</button></div>
+    <h3 id="a11y-size-t">文字大小</h3>
+    <div class="a11y-size" role="group" aria-labelledby="a11y-size-t">
+      <button type="button" data-size="0">標準</button><button type="button" data-size="1">大</button><button type="button" data-size="2">特大</button>
+    </div>
+    <div class="a11y-opts">${A11Y_OPTS.map(([c, t, d]) =>
+      `<button type="button" class="a11y-opt" data-opt="${c}"><span>${t}<small>${d}</small></span><i aria-hidden="true"></i></button>`).join('')}</div>
+    <button type="button" class="a11y-reset">全部恢復預設</button>`;
+  document.body.append(panel);
+
+  function sync() {
+    const size = root.classList.contains('a11y-size-2') ? 2 : root.classList.contains('a11y-size-1') ? 1 : 0;
+    panel.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.size === size)));
+    panel.querySelectorAll('[data-opt]').forEach(b => b.setAttribute('aria-pressed', String(root.classList.contains(b.dataset.opt))));
+  }
+  panel.addEventListener('click', e => {
+    const s = e.target.closest('[data-size]');
+    const o = e.target.closest('[data-opt]');
+    if (s) {
+      root.classList.remove('a11y-size-1', 'a11y-size-2');
+      if (+s.dataset.size) root.classList.add('a11y-size-' + s.dataset.size);
+    } else if (o) {
+      root.classList.toggle(o.dataset.opt);
+    } else if (e.target.closest('.a11y-reset')) {
+      [...root.classList].filter(c => c.startsWith('a11y-')).forEach(c => root.classList.remove(c));
+    } else if (e.target.closest('.a11y-x')) {
+      return close();
+    } else return;
+    save();
+    sync();
+  });
+
+  let opener = btn;
+  function open(from) {
+    opener = from || btn;
+    sync();
+    panel.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    panel.querySelector('[aria-pressed="true"], button').focus();
+  }
+  function close() {
+    panel.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    opener.focus();
+  }
+  btn.addEventListener('click', () => (panel.hidden ? open(btn) : close()));
+  document.querySelectorAll('[data-a11y-open]').forEach(b => b.addEventListener('click', () => open(b)));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
+  document.addEventListener('click', e => {
+    if (!panel.hidden && !panel.contains(e.target) && !e.target.closest('.a11y-btn, [data-a11y-open]')) close();
+  });
 }
 
 /* 捲動進場 */
@@ -229,3 +350,5 @@ initTilt();
 initCount();
 initReveal();
 initCopy();
+initA11yStructure();
+initA11yPanel();
