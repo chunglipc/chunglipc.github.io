@@ -1,6 +1,1129 @@
-/* 由 tools/import-oldsite.py 從舊網站 www.chunglipc.org 搬來（2018–2023），請勿手動修改 */
+/* 由 tools/import-oldsite.py 從舊網站 www.chunglipc.org 搬來（2018–2023/6），
+   2023/7–2025 講道由 tools/fetch-sermon-archive.py 從 YouTube 主日禮拜播放清單補上；請勿手動修改 */
 window.OLD_MEDIA = {
 "sermons": [
+{
+"date": "2025-12-28",
+"who": "陳克安牧師",
+"title": "新年夢,夢新年",
+"verse": null,
+"src": "yt",
+"id": "NZKNalyYQ-o",
+"tw": "cidzUvn15Uw"
+},
+{
+"date": "2025-12-21",
+"who": "",
+"title": "聖誕讚美禮拜",
+"verse": null,
+"src": "yt",
+"id": "V4yUGqtW3FQ"
+},
+{
+"date": "2025-12-14",
+"who": "陳賦安傳道師",
+"title": "歡欣喜樂?",
+"verse": null,
+"src": "yt",
+"tw": "bQnzbifhqZc",
+"id": "wGZZOLXVBqw"
+},
+{
+"date": "2025-12-07",
+"who": "洪以琳牧師",
+"title": "不要自己說,學習讓神說",
+"verse": null,
+"src": "yt",
+"id": "wm3YAaeMRJM",
+"tw": "fdf_ldJsATQ"
+},
+{
+"date": "2025-11-30",
+"who": "陳克安牧師",
+"title": "儆醒預備等候主再來",
+"verse": null,
+"src": "yt",
+"id": "BO78KWHZp7U",
+"tw": "rh_6nhRBIT0"
+},
+{
+"date": "2025-11-23",
+"who": "陳克安牧師",
+"title": "主被釘十字架",
+"verse": null,
+"src": "yt",
+"id": "eu0VJjvA7pk",
+"tw": "vilbqypTiGA"
+},
+{
+"date": "2025-11-16",
+"who": "徐萬麟教授",
+"title": "耶和華是保護者",
+"verse": null,
+"src": "yt",
+"id": "D76Y0kBZ28E",
+"tw": "DsOrcjlBXXE"
+},
+{
+"date": "2025-11-09",
+"who": "洪以琳牧師",
+"title": "主的眼光,仍在看我",
+"verse": null,
+"src": "yt",
+"id": "JLetWNO_TAI",
+"tw": "HYw_YuI7frA"
+},
+{
+"date": "2025-11-02",
+"who": "",
+"title": "臨時會堂啟用感恩禮拜",
+"verse": null,
+"src": "yt",
+"id": "4g4W0SatjKo"
+},
+{
+"date": "2025-10-26",
+"who": "",
+"title": "感恩禮拜",
+"verse": null,
+"src": "yt",
+"id": "dZGBcflLSZE"
+},
+{
+"date": "2025-10-19",
+"who": "洪以琳牧師",
+"title": "你像誰的樣子,就屬誰",
+"verse": null,
+"src": "yt",
+"id": "ATE5DLd7bQo"
+},
+{
+"date": "2025-10-12",
+"who": "洪以琳牧師",
+"title": "你像誰的樣子,就屬誰",
+"verse": null,
+"src": "yt",
+"tw": "emkRIMvpQ1I",
+"id": "vFWYXjo3RIY"
+},
+{
+"date": "2025-10-05",
+"who": "陳克安牧師",
+"title": "關於權柄的問題",
+"verse": null,
+"src": "yt",
+"id": "XneYZFP9NDk"
+},
+{
+"date": "2025-09-28",
+"who": "陳克安牧師",
+"title": "聖殿與無花果樹",
+"verse": null,
+"src": "yt",
+"id": "fPwJLKdmRJg"
+},
+{
+"date": "2025-09-21",
+"who": "蔡幸昇牧師",
+"title": "經歷上帝救恩的見證",
+"verse": null,
+"src": "yt",
+"id": "Cj_U-KOq-1Y",
+"tw": "mC8IPwVuSjk"
+},
+{
+"date": "2025-09-14",
+"who": "洪以琳牧師",
+"title": "榮耀的進城，信心的挑戰",
+"verse": null,
+"src": "yt",
+"id": "uJoU-GYe61A",
+"tw": "Tg7Q06cdFWc"
+},
+{
+"date": "2025-09-07",
+"who": "陳克安牧師",
+"title": "尼希米的事奉",
+"verse": null,
+"src": "yt",
+"id": "y-OtwGHwyqM"
+},
+{
+"date": "2025-09-06",
+"who": "陳克安牧師",
+"title": "尼希米的事奉",
+"verse": null,
+"src": "yt",
+"id": "vMi_-xZ91Kc"
+},
+{
+"date": "2025-08-31",
+"who": "陳克安牧師",
+"title": "我們原是祂的工作",
+"verse": null,
+"src": "yt",
+"tw": "hkMnEIDd6uA",
+"id": "Fd0tIavFyEI"
+},
+{
+"date": "2025-08-24",
+"who": "陳克安牧師",
+"title": "大力水手",
+"verse": null,
+"src": "yt",
+"id": "2Tt8CesXJGk",
+"tw": "n-XtTgvZJuA"
+},
+{
+"date": "2025-08-17",
+"who": "劉哲瑋傳道師",
+"title": "打破界線,勇敢去愛",
+"verse": null,
+"src": "yt",
+"id": "Nz9daIguG8g",
+"tw": "8_FlZq6lD5A"
+},
+{
+"date": "2025-08-10",
+"who": "洪以琳牧師",
+"title": "錢不能買的永生",
+"verse": null,
+"src": "yt",
+"id": "yTeE_SB13J8",
+"tw": "IF5S-RXWi4s"
+},
+{
+"date": "2025-08-03",
+"who": "陳克安牧師",
+"title": "主預言受難",
+"verse": null,
+"src": "yt",
+"id": "_gmj8R90vF4",
+"tw": "YZeX40aOFZA"
+},
+{
+"date": "2025-07-27",
+"who": "洪以琳牧師",
+"title": "基督榮耀變貌",
+"verse": null,
+"src": "yt",
+"id": "6jFMT7BVbGQ",
+"tw": "jGegyBFPsYs"
+},
+{
+"date": "2025-07-20",
+"who": "陳以安傳道",
+"title": "一再看見的生命",
+"verse": null,
+"src": "yt",
+"id": "TTWW0KJjB5A",
+"tw": "kpBdylpSLP4"
+},
+{
+"date": "2025-07-13",
+"who": "陳克安牧師",
+"title": "為義受逼迫的有福了",
+"verse": null,
+"src": "yt",
+"id": "IF9mlxxs834",
+"tw": "J3nXqqxTGAk"
+},
+{
+"date": "2025-07-06",
+"who": "方嵐亭牧師",
+"title": "開啟心眼",
+"verse": null,
+"src": "yt",
+"id": "sw-b61TjytU",
+"tw": "zJgc2dx0Q80"
+},
+{
+"date": "2025-06-29",
+"who": "洪以琳牧師",
+"title": "帶著權柄,走出去,活出呼召",
+"verse": null,
+"src": "yt",
+"id": "vIIL9wss9CQ",
+"tw": "8yZRH19WeTA"
+},
+{
+"date": "2025-06-22",
+"who": "陳克安牧師",
+"title": "跟隨主,不是黏著主",
+"verse": null,
+"src": "yt",
+"id": "CnHTfV2TTwU",
+"tw": "9OKkg85z0Xg"
+},
+{
+"date": "2025-06-15",
+"who": "陳克安牧師",
+"title": "平靜風浪",
+"verse": null,
+"src": "yt",
+"id": "RQOZs8L4b_E",
+"tw": "JbKf8B5s8dY"
+},
+{
+"date": "2025-06-08",
+"who": "陳克安牧師",
+"title": "成為好土的比喻",
+"verse": null,
+"src": "yt",
+"id": "cxCPCJLZ3S8",
+"tw": "NbIxyhQ-YbE"
+},
+{
+"date": "2025-06-07",
+"who": "",
+"title": "社區福音-音樂會",
+"verse": null,
+"src": "yt",
+"id": "NekDK-Pml-s"
+},
+{
+"date": "2025-06-01",
+"who": "亞東劇團",
+"title": "誰是我生命的主?",
+"verse": null,
+"src": "yt",
+"id": "6p5mm4A7KY0"
+},
+{
+"date": "2025-05-25",
+"who": "洪以琳牧師",
+"title": "破碎中的盼望",
+"verse": null,
+"src": "yt",
+"id": "SwYOpQZV-DA",
+"tw": "ILfnFmq9c5M"
+},
+{
+"date": "2025-05-18",
+"who": "黃士倩牧師",
+"title": "我明白了",
+"verse": null,
+"src": "yt",
+"id": "a-0D2ZR-R14",
+"tw": "8oYjR4qOXaE"
+},
+{
+"date": "2025-05-11",
+"who": "陳克安牧師",
+"title": "耶穌呼召門徒",
+"verse": null,
+"src": "yt",
+"id": "cLuKtlZQ8C4",
+"tw": "Z7W-a8PoO8w"
+},
+{
+"date": "2025-05-04",
+"who": "陳克安牧師",
+"title": "耶穌受試探",
+"verse": null,
+"src": "yt",
+"id": "Mrm0xKU3jEQ",
+"tw": "_WyNAxFlJQQ"
+},
+{
+"date": "2025-04-27",
+"who": "洪以琳牧師",
+"title": "預備主的道",
+"verse": null,
+"src": "yt",
+"id": "CudJI3ktaJs",
+"tw": "c-lwIbCzVbo"
+},
+{
+"date": "2025-04-18",
+"who": "",
+"title": "受難日聖餐禮拜",
+"verse": null,
+"src": "yt",
+"id": "r3NK6IxYwkQ"
+},
+{
+"date": "2025-04-13",
+"who": "陳克安牧師",
+"title": "耶穌基督~我們逾越節的羔羊",
+"verse": null,
+"src": "yt",
+"id": "WPC6lnsNUIk",
+"tw": "qzuJaWjSmGs"
+},
+{
+"date": "2025-04-06",
+"who": "陳克安牧師",
+"title": "紀念救贖之日",
+"verse": null,
+"src": "yt",
+"id": "DMYYkj2Letw",
+"tw": "HJTujSdxNcg"
+},
+{
+"date": "2025-03-30",
+"who": "洪以琳牧師",
+"title": "從困境到勝利-救贖之日",
+"verse": null,
+"src": "yt",
+"id": "H5tEYvLS0vM",
+"tw": "g4xGb_5KXzE"
+},
+{
+"date": "2025-03-23",
+"who": "陳克安牧師",
+"title": "為著現今的機會",
+"verse": null,
+"src": "yt",
+"id": "X89axyqlqUw",
+"tw": "PtVBDvEYvxc"
+},
+{
+"date": "2025-03-16",
+"who": "楊順從牧師",
+"title": "學主‚愛人",
+"verse": null,
+"src": "yt",
+"id": "0jG2EmHOvI8",
+"tw": "4JTJSg8V7QY"
+},
+{
+"date": "2025-03-09",
+"who": "陳克安牧師",
+"title": "用智慧面對生命的威脅",
+"verse": null,
+"src": "yt",
+"id": "3EYATJbBSAE",
+"tw": "IptLTCP8Heg"
+},
+{
+"date": "2025-03-02",
+"who": "陳克安牧師",
+"title": "等候神的轉機",
+"verse": null,
+"src": "yt",
+"id": "lE1VbjMIRio",
+"tw": "rdaToV58CDs"
+},
+{
+"date": "2025-02-23",
+"who": "洪以琳牧師",
+"title": "上帝掌權的微妙作為",
+"verse": null,
+"src": "yt",
+"id": "tyiaRaOIVqw",
+"tw": "Y8Crktka3So"
+},
+{
+"date": "2025-02-16",
+"who": "李保盛牧師",
+"title": "為神養育下一代",
+"verse": null,
+"src": "yt",
+"id": "9Bm5JEHkpYM",
+"tw": "5tyM6NZNUhc"
+},
+{
+"date": "2025-02-09",
+"who": "陳克安牧師",
+"title": "孤注一擲",
+"verse": null,
+"src": "yt",
+"id": "HkSMIoCydsc"
+},
+{
+"date": "2025-02-02",
+"who": "陳克安牧師",
+"title": "哈曼與末底改",
+"verse": null,
+"src": "yt",
+"id": "KYBf-92SL8Q"
+},
+{
+"date": "2025-01-26",
+"who": "陳克安牧師",
+"title": "2個機會",
+"verse": null,
+"src": "yt",
+"id": "Uc8CO65TuqE",
+"tw": "8gJ5KL1gfSU"
+},
+{
+"date": "2025-01-19",
+"who": "洪以琳牧師",
+"title": "與他人的連結",
+"verse": null,
+"src": "yt",
+"id": "rH5Z_781yXY",
+"tw": "yarVjzmPL_k"
+},
+{
+"date": "2025-01-12",
+"who": "陳克安牧師",
+"title": "與自己連結",
+"verse": null,
+"src": "yt",
+"id": "ktvr0XX1Csk",
+"tw": "Pf46z8eMItc"
+},
+{
+"date": "2025-01-05",
+"who": "陳克安牧師",
+"title": "與神的連結",
+"verse": null,
+"src": "yt",
+"id": "4OogxhJnJjY"
+},
+{
+"date": "2024-12-29",
+"who": "陳克安牧師",
+"title": "不可少的只有一件",
+"verse": null,
+"src": "yt",
+"tw": "k42qOmI4NW4",
+"id": "q1wldQMGOLk"
+},
+{
+"date": "2024-12-22",
+"who": "陳克安牧師",
+"title": "我心中的馬糟",
+"verse": null,
+"src": "yt",
+"id": "haVFJe7PKVs"
+},
+{
+"date": "2024-12-15",
+"who": "陳克安牧師",
+"title": "不可思議的旅程",
+"verse": null,
+"src": "yt",
+"id": "Qz0lFskjElM",
+"tw": "j1x5Ncpdud8"
+},
+{
+"date": "2024-12-08",
+"who": "陳克安牧師",
+"title": "渴望見祢的面",
+"verse": null,
+"src": "yt",
+"id": "HZJkLcle9pY",
+"tw": "bUkxO0bNg8g"
+},
+{
+"date": "2024-12-01",
+"who": "陳克安牧師",
+"title": "基督徒與奉獻",
+"verse": null,
+"src": "yt",
+"id": "FafJ78j-1qc",
+"tw": "xeQnzd8c7co"
+},
+{
+"date": "2024-11-24",
+"who": "陳克安牧師",
+"title": "基督徒的經濟學",
+"verse": null,
+"src": "yt",
+"id": "q8MuFyTStEU",
+"tw": "24Seaohs2s0"
+},
+{
+"date": "2024-11-17",
+"who": "陳克安牧師",
+"title": "基督徒關懷政治",
+"verse": null,
+"src": "yt",
+"id": "0kXlQytfoyk",
+"tw": "eA2m5scT1gA"
+},
+{
+"date": "2024-11-10",
+"who": "張楷弦老師",
+"title": "因信稱義的眼光",
+"verse": null,
+"src": "yt",
+"id": "XyC0Qn7Us5U",
+"tw": "gvX_73gYoKo"
+},
+{
+"date": "2024-11-03",
+"who": "陳克安牧師",
+"title": "饒恕與復和",
+"verse": null,
+"src": "yt",
+"id": "jnHASRx7jnU",
+"tw": "7XpIo_pXhmQ"
+},
+{
+"date": "2024-10-27",
+"who": "黃介文姐妹",
+"title": "100種幸福的理由",
+"verse": null,
+"src": "yt",
+"id": "Tr8dL6sPtng"
+},
+{
+"date": "2024-10-20",
+"who": "陳克安牧師",
+"title": "婚姻承諾的力量",
+"verse": null,
+"src": "yt",
+"id": "oXWmU5JGSXI",
+"tw": "hxE0Ekgg5NY"
+},
+{
+"date": "2024-10-13",
+"who": "洪以琳牧師",
+"title": "互相擔待-We Are",
+"verse": null,
+"src": "yt",
+"id": "AhKlUSl_LBo",
+"tw": "S2xAxRe7qXQ"
+},
+{
+"date": "2024-10-06",
+"who": "陳克安牧師",
+"title": "連結的生命",
+"verse": null,
+"src": "yt",
+"id": "x6lOILxJlcc"
+},
+{
+"date": "2024-09-29",
+"who": "李志晟牧師",
+"title": "在主裡面",
+"verse": null,
+"src": "yt",
+"id": "ZdhQfV1i25o",
+"tw": "-2HgKHPlJnc"
+},
+{
+"date": "2024-09-22",
+"who": "陳克安牧師",
+"title": "溝通但不吵架",
+"verse": null,
+"src": "yt",
+"id": "j2y-vJ5OaTg",
+"tw": "-4oD_riR16I"
+},
+{
+"date": "2024-09-15",
+"who": "洪以琳牧師",
+"title": "瓦器,為什麼身體很重要?",
+"verse": null,
+"src": "yt",
+"id": "lBff9bgm-GU",
+"tw": "W1jTUn5Xipg"
+},
+{
+"date": "2024-09-08",
+"who": "陳克安牧師",
+"title": "在基督身體裡的生活",
+"verse": null,
+"src": "yt",
+"id": "H61rYnXBm9Y",
+"tw": "8hFtzUH1yMQ"
+},
+{
+"date": "2024-09-01",
+"who": "吳富仁牧師",
+"title": "方舟:保全生命",
+"verse": null,
+"src": "yt",
+"id": "-NUz9bM0mWI",
+"tw": "BvLvzRm4tAg"
+},
+{
+"date": "2024-08-25",
+"who": "陳克安牧師",
+"title": "將身體獻上作活祭",
+"verse": null,
+"src": "yt",
+"tw": "iPDL1_rabxk",
+"id": "O-CasgHAgz0"
+},
+{
+"date": "2024-08-18",
+"who": "洪以琳牧師",
+"title": "神的信實成全祂的揀選",
+"verse": null,
+"src": "yt",
+"id": "hEBqM19JWNY",
+"tw": "rYKIn3R4RS0"
+},
+{
+"date": "2024-08-11",
+"who": "方嵐亭牧師",
+"title": "傳揚生命典範",
+"verse": null,
+"src": "yt",
+"id": "_TL4GgTpelQ"
+},
+{
+"date": "2024-08-07",
+"who": "陳克安牧師",
+"title": "凡求告主名的就必得救",
+"verse": null,
+"src": "yt",
+"id": "FUt8-4XIvaM"
+},
+{
+"date": "2024-08-04",
+"who": "陳克安牧師",
+"title": "凡求告主名的就必得救",
+"verse": null,
+"src": "yt",
+"id": "HxJdOECYIcA"
+},
+{
+"date": "2024-07-28",
+"who": "陳克安牧師",
+"title": "為你/妳的婚姻禱告",
+"verse": null,
+"src": "yt",
+"id": "ixuEsoWhVEc",
+"tw": "VTvN95dafW8"
+},
+{
+"date": "2024-07-21",
+"who": "洪以琳牧師",
+"title": "哈囉!你/妳有在聽我說話嗎?",
+"verse": null,
+"src": "yt",
+"id": "ncRW3SdYAxU",
+"tw": "GyNW3HZZnPk"
+},
+{
+"date": "2024-07-14",
+"who": "陳克安牧師",
+"title": "赤身露體並不羞恥",
+"verse": null,
+"src": "yt",
+"id": "jrvoHCKyUcI",
+"tw": "5K2-xWVcAWQ"
+},
+{
+"date": "2024-07-07",
+"who": "陳克安牧師",
+"title": "上帝的主權和憐憫",
+"verse": null,
+"src": "yt",
+"id": "NAnxCWtkBXU",
+"tw": "eUJH3Qnj43U"
+},
+{
+"date": "2024-06-30",
+"who": "陳以安神學生",
+"title": "更待何時?",
+"verse": null,
+"src": "yt",
+"id": "385Qa2SBxbk",
+"tw": "f8usiQppQec"
+},
+{
+"date": "2024-06-26",
+"who": "陳克安牧師",
+"title": "生命決定生活態度",
+"verse": null,
+"src": "yt",
+"id": "0HxdchxCBOw"
+},
+{
+"date": "2024-06-23",
+"who": "陳克安牧師",
+"title": "生命決定生活態度",
+"verse": null,
+"src": "yt",
+"id": "Cot-I2pHtuU"
+},
+{
+"date": "2024-06-16",
+"who": "松春成牧師",
+"title": "依照你的話去行",
+"verse": null,
+"src": "yt",
+"id": "wWinHND5Bjs",
+"tw": "Vy7zbUlGwyA"
+},
+{
+"date": "2024-06-09",
+"who": "林欣蓓姐妹",
+"title": "跨越不可能",
+"verse": null,
+"src": "yt",
+"id": "DIlsESUfwqM"
+},
+{
+"date": "2024-06-02",
+"who": "洪以琳牧師",
+"title": "你將得榮耀",
+"verse": null,
+"src": "yt",
+"id": "WTE54tSINe0",
+"tw": "1m0VroAxKb8"
+},
+{
+"date": "2024-05-26",
+"who": "陳克安牧師",
+"title": "你是被呼召的",
+"verse": null,
+"src": "yt",
+"id": "6twFg5gLaTA",
+"tw": "59p59qsjOPA"
+},
+{
+"date": "2024-05-19",
+"who": "亞馥·誒宥牧師",
+"title": "上帝的呼召",
+"verse": null,
+"src": "yt",
+"id": "751Hc6fZyok",
+"tw": "EH82jLavBrs"
+},
+{
+"date": "2024-05-12",
+"who": "陳克安牧師",
+"title": "你有一個神聖的故事",
+"verse": null,
+"src": "yt",
+"id": "Cbytg2pS7Qw",
+"tw": "EgyqR-YNJxg"
+},
+{
+"date": "2024-05-05",
+"who": "洪以琳牧師",
+"title": "蛻變的生命-被上帝潔淨",
+"verse": null,
+"src": "yt",
+"id": "ccOAwj72RtM",
+"tw": "loAZpDxnB3M"
+},
+{
+"date": "2024-04-28",
+"who": "陳克安牧師",
+"title": "你已受造富有活力",
+"verse": null,
+"src": "yt",
+"id": "1y6vt4zEB_A",
+"tw": "EGGtVIhSyTo"
+},
+{
+"date": "2024-04-21",
+"who": "陳以安神學生",
+"title": "你是被饒恕的",
+"verse": null,
+"src": "yt",
+"id": "CnLFYoPxwUo",
+"tw": "z8absDdZIA8"
+},
+{
+"date": "2024-04-14",
+"who": "陳克安牧師",
+"title": "你是為了上帝而造的",
+"verse": null,
+"src": "yt",
+"id": "ihAzPcBVVBs",
+"tw": "BSt2CarI3H0"
+},
+{
+"date": "2024-04-07",
+"who": "陳克安牧師",
+"title": "你是被愛的",
+"verse": null,
+"src": "yt",
+"id": "N5c9sdf3tM0",
+"tw": "GgAUFmp7Sq8"
+},
+{
+"date": "2024-03-31",
+"who": "",
+"title": "復活節聯合讚美禮拜",
+"verse": null,
+"src": "yt",
+"id": "TFKf03mP_Z8"
+},
+{
+"date": "2024-03-29",
+"who": "黃道福牧師",
+"title": "受難的主",
+"verse": null,
+"src": "yt",
+"id": "lCqcmwfrQ00"
+},
+{
+"date": "2024-03-24",
+"who": "陳克安牧師",
+"title": "是榮耀之路,也是受苦之路",
+"verse": null,
+"src": "yt",
+"id": "ERb-X_qt_NI",
+"tw": "7dq3X5mGXIg"
+},
+{
+"date": "2024-03-17",
+"who": "陳祐陞牧師",
+"title": "蒙福的家庭",
+"verse": null,
+"src": "yt",
+"id": "uy67uKO1nSE",
+"tw": "EYWm4m709cA"
+},
+{
+"date": "2024-03-10",
+"who": "陳克安牧師",
+"title": "在亞當裏和在基督裏",
+"verse": null,
+"src": "yt",
+"id": "VI2UJpuemSg",
+"tw": "NaeLc53coto"
+},
+{
+"date": "2024-01-07",
+"who": "陳克安牧師",
+"title": "福音是神的大能",
+"verse": null,
+"src": "yt",
+"id": "kTpXJ2VumYo"
+},
+{
+"date": "2023-12-31",
+"who": "陳克安牧師",
+"title": "建立家庭祭壇",
+"verse": null,
+"src": "yt",
+"id": "VMnaENdZYzY",
+"tw": "Vn4fjHE-D-8"
+},
+{
+"date": "2023-12-24",
+"who": "陳克安牧師",
+"title": "基督的降生",
+"verse": null,
+"src": "yt",
+"id": "DNAd6I0crHo"
+},
+{
+"date": "2023-12-17",
+"who": "洪以琳牧師",
+"title": "同喜樂同哀哭",
+"verse": null,
+"src": "yt",
+"id": "3RWXz38eTWM",
+"tw": "3sYnV-fHrJE"
+},
+{
+"date": "2023-12-10",
+"who": "陳克安牧師",
+"title": "悔改與行為相稱",
+"verse": null,
+"src": "yt",
+"id": "DTcoyDfKa78",
+"tw": "Ll40KPSUdJo"
+},
+{
+"date": "2023-12-03",
+"who": "陳以安神學生",
+"title": "直到那日",
+"verse": null,
+"src": "yt",
+"id": "1vo8UC4_jjI",
+"tw": "EJxEdpR1wO8"
+},
+{
+"date": "2023-11-26",
+"who": "陳克安牧師",
+"title": "被主揀選,去結果子",
+"verse": null,
+"src": "yt",
+"id": "o8ZbXzdupdU",
+"tw": "Cfz_BOJ6IC8"
+},
+{
+"date": "2023-11-19",
+"who": "張志偉牧師",
+"title": "操練敬虔的運動場",
+"verse": null,
+"src": "yt",
+"id": "1mcN4LjaXuw",
+"tw": "nwLxEh5lWl0"
+},
+{
+"date": "2023-11-12",
+"who": "璽恩姐妹",
+"title": "經歷從無到有的神蹟",
+"verse": null,
+"src": "yt",
+"id": "AFL7LlACuuo"
+},
+{
+"date": "2023-11-05",
+"who": "洪以琳牧師",
+"title": "與主的關係",
+"verse": null,
+"src": "yt",
+"id": "va6fA_KxpYM",
+"tw": "FRBUf3VW3sM"
+},
+{
+"date": "2023-10-29",
+"who": "陳克安牧師",
+"title": "做更大的事",
+"verse": null,
+"src": "yt",
+"id": "tfq5fZJ5SBM",
+"tw": "z-4CzVGJkXA"
+},
+{
+"date": "2023-10-22",
+"who": "方嵐亭牧師",
+"title": "互助.信主.得赦免",
+"verse": null,
+"src": "yt",
+"id": "HP9j24ikKvM",
+"tw": "w2eHsDWRAsc"
+},
+{
+"date": "2023-10-15",
+"who": "陳克安牧師",
+"title": "彼此相愛",
+"verse": null,
+"src": "yt",
+"id": "kRslAm0WSL4"
+},
+{
+"date": "2023-10-08",
+"who": "陳克安牧師",
+"title": "僕人式的領導",
+"verse": null,
+"src": "yt",
+"id": "Nz1QqE8Za3c",
+"tw": "6do29Q4IrhY"
+},
+{
+"date": "2023-10-01",
+"who": "洪以琳牧師",
+"title": "你的愛是哪一種?",
+"verse": null,
+"src": "yt",
+"id": "M4xaYK9mVAo"
+},
+{
+"date": "2023-09-24",
+"who": "陳克安牧師",
+"title": "耶穌是復活與生命",
+"verse": null,
+"src": "yt",
+"id": "Ivxa1i1cQIg",
+"tw": "Uz5CvuZVcbI"
+},
+{
+"date": "2023-09-17",
+"who": "洪以琳牧師",
+"title": "你認得/聽從誰的聲音呢?",
+"verse": null,
+"src": "yt",
+"id": "L4zd6ew08MQ",
+"tw": "un3XSUMhdBI"
+},
+{
+"date": "2023-09-10",
+"who": "陳世揚牧師",
+"title": "像我一樣",
+"verse": null,
+"src": "yt",
+"id": "fni4CJgEO_E",
+"tw": "TgT2Hcci83A"
+},
+{
+"date": "2023-09-03",
+"who": "陳以安神學生",
+"title": "突破盲點",
+"verse": null,
+"src": "yt",
+"id": "IpBLd52iVmA",
+"tw": "aI-u_zr6v40"
+},
+{
+"date": "2023-08-27",
+"who": "陳克安牧師",
+"title": "耶穌是世界的光",
+"verse": null,
+"src": "yt",
+"id": "XfB_EPNDv_I",
+"tw": "QQQpxEDMkHI"
+},
+{
+"date": "2023-08-20",
+"who": "黃信雄牧師",
+"title": "十字架上的愛",
+"verse": null,
+"src": "yt",
+"id": "sZ9uYAo2MlQ",
+"tw": "Vw6-iFVsMik"
+},
+{
+"date": "2023-08-13",
+"who": "洪以琳牧師",
+"title": "生命的糧",
+"verse": null,
+"src": "yt",
+"id": "lXw3kLKhyiM",
+"tw": "uiNXO5ghAHQ"
+},
+{
+"date": "2023-08-06",
+"who": "陳克安牧師",
+"title": "還有十二個籃子",
+"verse": null,
+"src": "yt",
+"id": "V8l0_rvCix8",
+"tw": "g60ArsIi1z0"
+},
+{
+"date": "2023-07-30",
+"who": "陳克安牧師",
+"title": "主耶穌自我的啟示",
+"verse": null,
+"src": "yt",
+"id": "GZ8WKfWSaHo",
+"tw": "QsaUaX5mQsU"
+},
+{
+"date": "2023-07-23",
+"who": "陳克安牧師",
+"title": "恢復神的形象",
+"verse": null,
+"src": "yt",
+"id": "nGruUX9PM1k",
+"tw": "ohT0BtJxTTo"
+},
+{
+"date": "2023-07-16",
+"who": "洪以琳牧師",
+"title": "永恆的機遇",
+"verse": null,
+"src": "yt",
+"id": "UOsOpIvhuGc",
+"tw": "WrZu8AOcTqs"
+},
+{
+"date": "2023-07-09",
+"who": "陳克安牧師",
+"title": "我們必須重生",
+"verse": null,
+"src": "yt",
+"id": "tbqJ3_yZixI",
+"tw": "q08XsO3phcw"
+},
+{
+"date": "2023-07-02",
+"who": "翁瑞玉牧師",
+"title": "你有錯失過神迹嗎?",
+"verse": null,
+"src": "yt",
+"id": "pHlX4xUJCfw",
+"tw": "BMnc1fNuFDw"
+},
 {
 "date": "2023-06-25",
 "who": "葉高芳牧師",
@@ -576,7 +1699,7 @@ window.OLD_MEDIA = {
 "id": "NUMn-u8lGd0"
 },
 {
-"date": "2011-12-05",
+"date": "2021-12-05",
 "who": "陳克安牧師",
 "title": "饒恕與承擔",
 "verse": null,
@@ -653,6 +1776,13 @@ window.OLD_MEDIA = {
 "id": "vmEpZrM8PXg"
 },
 {
+"date": "2021-09-19",
+"who": "方嵐亭牧師",
+"title": "接待.分享.獎賞",
+"verse": "箴言19:17",
+"id": "mMU24BAn-Uo"
+},
+{
 "date": "2021-09-12",
 "who": "李志晟牧師",
 "title": "生命的選擇/邱敏郁牧師 - 領悟",
@@ -686,13 +1816,6 @@ window.OLD_MEDIA = {
 "title": "起來建造吧",
 "verse": null,
 "id": "7CQAssItMPQ"
-},
-{
-"date": "2021-09-19",
-"who": "方嵐亭牧師",
-"title": "接待.分享.獎賞",
-"verse": "箴言19:17",
-"id": "mMU24BAn-Uo"
 },
 {
 "date": "2021-08-08",
@@ -1003,7 +2126,7 @@ window.OLD_MEDIA = {
 "id": "TwtiOgoWp7o"
 },
 {
-"date": "2010-10-18",
+"date": "2020-10-18",
 "who": "吳富仁牧師",
 "title": "有福的人",
 "verse": null,
@@ -1318,13 +2441,6 @@ window.OLD_MEDIA = {
 "id": "typqHNmU0UE"
 },
 {
-"date": "2019-01-05",
-"who": "陳克安牧師",
-"title": "受呼召為了傳福音",
-"verse": "哥林多前書1:1-9",
-"id": "e53uCmJSCns"
-},
-{
 "date": "2019-12-29",
 "who": "吳富仁牧師",
 "title": "世界的光，生命的光",
@@ -1381,13 +2497,6 @@ window.OLD_MEDIA = {
 "id": "WKOO9Vs79FE"
 },
 {
-"date": "2019-10-10",
-"who": "蔡幸昇牧師",
-"title": "從憂慮中走出來",
-"verse": "彼得前書5:7-10",
-"id": "LDk1hQChCAI"
-},
-{
 "date": "2019-11-03",
 "who": "陳克安牧師",
 "title": "創造建立關係的機會",
@@ -1414,6 +2523,13 @@ window.OLD_MEDIA = {
 "title": "上帝的管教",
 "verse": "撒母耳記下12:1-15",
 "id": "6uD2mJ489C8"
+},
+{
+"date": "2019-10-10",
+"who": "蔡幸昇牧師",
+"title": "從憂慮中走出來",
+"verse": "彼得前書5:7-10",
+"id": "LDk1hQChCAI"
 },
 {
 "date": "2019-10-06",
@@ -1696,6 +2812,13 @@ window.OLD_MEDIA = {
 "id": "cgYREieFp0o"
 },
 {
+"date": "2019-01-05",
+"who": "陳克安牧師",
+"title": "受呼召為了傳福音",
+"verse": "哥林多前書1:1-9",
+"id": "e53uCmJSCns"
+},
+{
 "date": "2018-12-30",
 "who": "吳富仁牧師",
 "title": "神救贖之日",
@@ -1822,13 +2945,6 @@ window.OLD_MEDIA = {
 "id": "ihtJwoh2azI"
 },
 {
-"date": "2018-07-29",
-"who": "吳富仁牧師",
-"title": "當上帝國降臨時",
-"verse": null,
-"id": "JbRT-wuxTsA"
-},
-{
 "date": "2018-08-12",
 "who": "陳克安牧師",
 "title": "耶穌使我成為別人的祝福",
@@ -1841,6 +2957,13 @@ window.OLD_MEDIA = {
 "title": "事情不是你想像那樣",
 "verse": null,
 "id": "dFV3Pxx-cDs"
+},
+{
+"date": "2018-07-29",
+"who": "吳富仁牧師",
+"title": "當上帝國降臨時",
+"verse": null,
+"id": "JbRT-wuxTsA"
 },
 {
 "date": "2018-07-22",
@@ -1976,7 +3099,7 @@ window.OLD_MEDIA = {
 "id": "mxQfftJsDcM"
 },
 {
-"date": "2018-93-18",
+"date": "2018-03-18",
 "who": "朱義勝牧師",
 "title": "耶穌呼召漁夫作門徒",
 "verse": "路加福音5:1~11",
