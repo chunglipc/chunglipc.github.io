@@ -205,6 +205,7 @@ function initA11yStructure() {
 }
 
 const A11Y_KEY = 'clpc-a11y';
+const SHOW_A11Y_BUTTON = false;   // 右下角／手機頁首的「無障礙」按鈕：先不放
 /* 無障礙模式：一個按鈕開／關，同時套用 大字＋高對比＋連結底線＋減少動態 */
 const A11Y_MODE = ['a11y-size-1', 'a11y-contrast', 'a11y-links', 'a11y-motion'];
 function initA11yToggle() {
@@ -215,28 +216,34 @@ function initA11yToggle() {
   live.setAttribute('aria-live', 'polite');
   document.body.append(live);
 
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'a11y-btn';
-  btn.innerHTML = `${ICON_A11Y}<span>無障礙</span>`;
-  // 電腦：放右下角浮動按鈕；手機：放進頁首（選單按鈕旁），不擋內容又好找
-  const stack = document.querySelector('.float-stack');
-  const navBar = document.querySelector('.nav-bar');
-  const phone = matchMedia('(max-width: 700px)');
-  const place = () => {
-    if (phone.matches && navBar) navBar.insertBefore(btn, navBar.querySelector('.menu-btn'));
-    else if (stack) stack.prepend(btn); else document.body.append(btn);
-  };
-  place();
-  phone.addEventListener('change', place);
-  const all = [btn, ...document.querySelectorAll('[data-a11y-open]')];
+  // 浮動「無障礙」按鈕暫時不放（SHOW_A11Y_BUTTON 改成 true 就會恢復）；頁尾的「開啟無障礙模式」照常可用
+  let btn = null;
+  if (SHOW_A11Y_BUTTON) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'a11y-btn';
+    btn.innerHTML = `${ICON_A11Y}<span>無障礙</span>`;
+    // 電腦：放右下角浮動按鈕；手機：放進頁首（選單按鈕旁）
+    const stack = document.querySelector('.float-stack');
+    const navBar = document.querySelector('.nav-bar');
+    const phone = matchMedia('(max-width: 700px)');
+    const place = () => {
+      if (phone.matches && navBar) navBar.insertBefore(btn, navBar.querySelector('.menu-btn'));
+      else if (stack) stack.prepend(btn); else document.body.append(btn);
+    };
+    place();
+    phone.addEventListener('change', place);
+  }
+  const all = [btn, ...document.querySelectorAll('[data-a11y-open]')].filter(Boolean);
 
   const isOn = () => root.classList.contains('a11y-contrast');
   function sync() {
     const on = isOn();
     all.forEach(b => b.setAttribute('aria-pressed', String(on)));
-    btn.title = on ? '關閉無障礙模式' : '開啟無障礙模式（大字、高對比、連結底線、減少動態）';
-    btn.setAttribute('aria-label', btn.title);
+    if (btn) {
+      btn.title = on ? '關閉無障礙模式' : '開啟無障礙模式（大字、高對比、連結底線、減少動態）';
+      btn.setAttribute('aria-label', btn.title);
+    }
     document.querySelectorAll('[data-a11y-open]').forEach(b => (b.textContent = on ? '關閉無障礙模式' : '開啟無障礙模式'));
   }
   function toggle() {
