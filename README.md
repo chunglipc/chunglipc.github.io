@@ -10,6 +10,7 @@
 | `history.html` | 教會歷史（年代時間軸、舊堂照片） |
 | `prayer.html` | 禱告 144（敬拜詩歌、默想經文、代禱卡片、引導禱告、守望時段與總表）。**每週內容改 Google 文件「禱告 144 每週內容」**（格式見 `tools/prayer-template.txt`，由 `tools/fetch-prayer.py` 每天自動更新） |
 | `media.html` | 講道與靈修：最新主日禮拜（直播清單自動更新）、2018–2025 講道與 2018–2023 每日靈修（`js/media-data.js`：舊網站部分由 `tools/import-oldsite.py` 一次搬來，2023/7–2025 講道由 `tools/fetch-sermon-archive.py` 從 YouTube 主日禮拜播放清單補上）、禱告會、課程與系列播放清單（寫在 `js/media.js`） |
+| `visit.html` | 第一次來：主日流程、聚會一覽、帶小孩來、新朋友常見問題、交通（頁首「第一次來 →」與右下角按鈕都連到這裡） |
 | `worship.html` | 聚會時間、交通地圖 |
 | `groups.html` | 團契、事工課程、講道 |
 | `rebuild.html` | 建堂計劃（時間軸、奉獻帳戶） |

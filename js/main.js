@@ -71,7 +71,7 @@ function renderHeader() {
         <span class="brand-text"><strong>${CHURCH.name}</strong><small><b>C</b>hung<b>L</b>i <b>P</b>resbyterian <b>C</b>hurch</small></span>
       </a>
       <ul class="nav-links">${links}</ul>
-      <a class="nav-cta" href="worship.html">來教會 →</a>
+      <a class="nav-cta" href="visit.html">第一次來 →</a>
       <button class="menu-btn" aria-label="開啟選單" aria-expanded="false"><span></span><span></span><span></span></button>
     </nav>`;
   document.body.prepend(el);
@@ -108,6 +108,7 @@ function renderFooter() {
           <h4>線上資源</h4>
           <ul>
             <li><a href="${LINKS.youtube}" target="_blank" rel="noopener">主日直播・講道 ↗</a></li>
+            <li><a href="visit.html">第一次來教會</a></li>
             <li><a href="bulletin.html">主日週報</a></li>
             <li><a href="${LINKS.prayer}">禱告 144</a></li>
             <li><a href="${LINKS.giving}">奉獻</a></li>
@@ -128,7 +129,7 @@ function renderFooter() {
 
   const fab = document.createElement('a');
   fab.className = 'float-btn';
-  fab.href = 'worship.html#visit';
+  fab.href = 'visit.html';
   fab.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
       <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
       來教會`;
