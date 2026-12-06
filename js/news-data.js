@@ -1,0 +1,171 @@
+/* =========================================================
+   最新消息與聚會異動（首頁、最新消息頁、行事曆共用）
+
+   ▸ changes：主日禮拜「時間異動／合場」。只放週報或辦公室已公告的，
+     首頁從 from（公告那天；沒寫就是前 14 天）開始顯示，過了當天自動消失。
+   ▸ items：消息卡片。依 start / end 自動分成
+       即將舉行（start 還沒到）→ 進行中（start～end 之間，或 end 為 null）→ 活動回顧（end 已過）
+     end 為 null ＝ 持續進行、結束日未定；endNote 寫下需要再確認的事。
+     calendar: true 的活動也會出現在行事曆。
+   ▸ 每一則都寫 source（出處），方便日後核對。
+   ========================================================= */
+window.CHURCH_NEWS = {
+  changes: [
+    { date: '2026-12-20', time: '09:00', from: '2026-12-06', text: '台華語合場・聖誕暨 140 週年讚美禮拜', source: '2026/12/6 週報第 9 頁' },
+  ],
+
+  items: [
+    /* ---------- 即將舉行／本週 ---------- */
+    {
+      id: 'n7', cat: '活動', cover: 'c-red', big: '聖誕<br>140', calendar: true,
+      title: '聖誕暨 140 週年讚美禮拜（台華語合場）',
+      when: '2026.12.20（日）09:00', start: '2026-12-20T09:00', end: '2026-12-20T11:30', place: '6 樓大堂',
+      body: '當天兩堂合為一場，9:00 開始。禮拜後 12:00 有愛宴（錦家御宴，採報名制，每人 300 元）。',
+      source: '2026/12/6 週報第 9 頁',
+    },
+    {
+      id: 'n8', cat: '活動', cover: 'c-sky', big: '報<br>佳音', calendar: true,
+      title: '聖誕報佳音',
+      when: '2026.12.24（四）19:00', start: '2026-12-24T19:00', end: '2026-12-24T22:00', place: '6 樓大堂集合',
+      body: '19:00 練詩歌，20:00 出發報佳音。',
+      source: '2026/12/6 週報第 9 頁',
+    },
+    {
+      id: 'n9', cat: '活動', cover: 'c-ink', big: '跨年<br>禱告', calendar: true,
+      title: '跨年禱告會',
+      when: '2026.12.31（四）22:00', start: '2026-12-31T22:00', end: '2027-01-01T00:30', place: '6 樓大堂',
+      body: '詩歌、影片回顧、見證分享、委身禱告，一起倒數跨年。',
+      source: '2026/12/6 週報第 9 頁',
+    },
+    {
+      id: 'n10', cat: '活動', cover: 'c-terra', big: '受洗', calendar: false,
+      title: '本年度第三次受洗：12 月 27 日',
+      when: '報名至 2026.12.27', start: '2026-12-06T00:00', end: '2026-12-27T12:00',
+      body: '在本會穩定參加禮拜 6 個月以上，並完成基要真理課程的慕道友；小兒洗禮、轉入籍也可報名。請到辦公室填寫受洗（入籍）報名表。',
+      source: '2026/12/6 週報第 8 頁',
+    },
+    {
+      id: 'n11', cat: '建堂', cover: 'c-sky', big: '苦茶油<br>義賣', calendar: false,
+      title: '「台灣小菓苦茶油」建堂義賣',
+      when: '2026.12.13（日）', start: '2026-12-13T08:00', end: '2026-12-13T13:00',
+      body: '榮獲 115 年度桃園市苦茶油品評「優選獎」。500 毫升每瓶 2,000 元、600 毫升每瓶 2,200 元，數量有限，所得作為建堂奉獻。',
+      source: '2026/12/6 週報第 8 頁',
+    },
+    {
+      id: 'n12', cat: '活動', cover: 'c-red', big: '福音<br>行動', calendar: true,
+      title: '福音行動小組：走出教會發單張',
+      when: '2026.12.06（日）13:30', start: '2026-12-06T13:30', end: '2026-12-06T16:00', place: '6 樓電梯口集合',
+      body: '走出教會傳福音、發單張，歡迎兄姊一起參加。',
+      source: '2026/12/6 週報第 8 頁',
+    },
+
+    /* ---------- 進行中 ---------- */
+    {
+      id: 'n3', cat: '課程', cover: 'c-ink', big: '小組<br>訓練',
+      title: '小組型態轉變訓練課程',
+      when: '2026.11.07 起 每週六 19:00–21:00', start: '2026-11-07T19:00', end: null, place: '副堂',
+      body: '成立原型聯繫小組計畫，共 16 堂課，由陳克安牧師授課。教材費 200 元／人，請小組長、長執同工踴躍參加。近期上課：12/12、12/19、12/26。',
+      endNote: '最後一堂日期待教會確認（週報目前公告到 12/26）',
+      source: '2026/10 月週報、2026/12/6 週報第 8 頁',
+    },
+    {
+      id: 'n13', cat: '活動', cover: 'c-terra', big: '140<br>月曆',
+      title: '140 週年紀念 2027 年月曆',
+      when: '2026.12.06 起，數量有限', start: '2026-12-06T00:00', end: null,
+      body: '以教會人文特色設計，一戶贈送一本，禮拜後到招待處簽名領取。想多領轉送親友，採自由奉獻，請洽招待處登記。',
+      source: '2026/12/6 週報第 8 頁',
+    },
+    {
+      id: 'n14', cat: '建堂', cover: 'c-sky', big: '舊堂<br>清潔',
+      title: '感恩告別：認養舊堂清潔',
+      when: '每週二、五、六 15:00–17:00', start: '2026-12-06T00:00', end: null,
+      body: '一個人、全家或幾人組隊都歡迎。請到公佈欄「舊堂清潔認養登記表」登記日期，來清潔時先和辦公室聯絡拿鑰匙。',
+      source: '2026/12/6 週報第 8 頁',
+    },
+    {
+      id: 'n5', cat: '讀經', cover: 'c-terra', big: '365',
+      title: '「與神同行 365」讀經運動',
+      when: '持續進行中', start: '2026-01-01T00:00', end: null,
+      body: '每日讀經後在表單中分享默想與心得，讓神的話語成為生命的泉源。歡迎加入 LINE 群組一起讀經。',
+      source: '2026 年週報',
+    },
+    {
+      id: 'n6', cat: '徵才', cover: 'c-paper', big: '誠徵<br>幹事',
+      title: '誠徵 總務行政幹事',
+      when: '徵才中', start: '2026-10-01T00:00', end: null,
+      body: '教會事工、總務行政維護管理、備品採買，熟悉音控資訊、熟 Office 且認同信仰，具汽車駕照者佳。月薪 4 萬起，享勞健保、三節禮金，週休二日（週六、週日出勤，另排兩天休息）。意者請寄履歷至辦公室信箱。',
+      source: '2026/12/6 週報第 9 頁',
+    },
+
+    /* ---------- 已結束（活動回顧） ---------- */
+    {
+      id: 'n4', cat: '活動', cover: 'c-blue', big: '同工<br>退修',
+      title: '明年度長執同工退修／事工研討會',
+      when: '2026.11.07（六）09:00–16:00', start: '2026-11-07T09:00', end: '2026-11-07T16:00', place: '教會大堂',
+      body: '地點：教會大堂。請所有長執、各團契會長、聖歌隊隊長、小組長及各團契輔導出席參加。',
+    },
+    {
+      id: 'n1', cat: '建堂', cover: 'c-sky', big: '拆除<br>動土',
+      title: '舊堂拆除動土禮拜',
+      when: '2026.11.01（日）09:00', start: '2026-11-01T09:00', end: '2026-11-01T11:30',
+      body: '當天為台華語合場禮拜，9:00 開始（主日學也是 9:00 開始，請家長留意）。禮拜後請全體弟兄姊妹移往舊堂廣場，舉行拆除動土祝福禱告。請大家為建堂過程每一步迫切禱告。',
+      recap: '當天以台華語合場禮拜為舊堂獻上感恩，禮拜後在舊堂廣場舉行拆除動土祝福禱告。',
+      link: { href: 'rebuild.html', text: '看建堂計劃' },
+    },
+    {
+      id: 'n2', cat: '活動', cover: 'c-red', big: '140<br>週年',
+      title: '慶 140 週年：跟著馬偕遊中壢',
+      when: '2026.10.31（六）14:30', start: '2026-10-31T14:30', end: '2026-10-31T17:30',
+      body: '透過走讀與闖關活動，一起回憶與數算上帝的恩典，還有精美小禮物。出發地點：新勢公園。報名費 200 元（全程完成後退 100 元）。',
+      recap: '從新勢公園出發，透過走讀與闖關，一起回憶與數算上帝在中壢 140 年的恩典。',
+    },
+  ],
+};
+
+/* ---------- 共用：判斷狀態、排序 ---------- */
+window.CHURCH_NEWS.status = function (it, now = new Date()) {
+  const s = new Date(it.start), e = it.end ? new Date(it.end) : null;
+  if (e && e < now) return 'past';
+  if (s > now) return 'upcoming';
+  return 'ongoing';
+};
+/* 首頁和消息頁的排列：即將舉行（近的先）→ 進行中（新的先）；活動回顧（新的先） */
+window.CHURCH_NEWS.sorted = function (now = new Date()) {
+  const st = it => window.CHURCH_NEWS.status(it, now);
+  const list = window.CHURCH_NEWS.items.map(it => ({ ...it, status: st(it) }));
+  const by = (a, b) => new Date(a.start) - new Date(b.start);
+  return {
+    upcoming: list.filter(x => x.status === 'upcoming').sort(by),
+    ongoing: list.filter(x => x.status === 'ongoing').sort((a, b) => by(b, a)),
+    past: list.filter(x => x.status === 'past').sort((a, b) => by(b, a)),
+  };
+};
+/* 首頁要顯示的禮拜異動：從公告日（from，預設前 14 天）到當天結束 */
+window.CHURCH_NEWS.activeChanges = function (now = new Date()) {
+  return window.CHURCH_NEWS.changes.filter(c => {
+    const end = new Date(c.date + 'T23:59:59');
+    const from = c.from ? new Date(c.from + 'T00:00:00') : new Date(end - 15 * 864e5);
+    return now >= from && now <= end;
+  });
+};
+
+/* 消息卡片的 HTML（首頁用連結卡，消息頁用 article） */
+window.CHURCH_NEWS.card = function (it, { link = false } = {}) {
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LABEL = { upcoming: '即將舉行', ongoing: '進行中', past: '已結束' };
+  const past = it.status === 'past';
+  const tag = link ? 'a' : 'article';
+  const attrs = link ? `href="news.html#${it.id}"` : `id="${it.id}" data-cat="${esc(it.cat)}"`;
+  return `<${tag} class="news-card${past ? ' is-past' : ''}" ${attrs}>
+    <div class="cover ${it.cover}"><span class="big">${it.big}</span><span class="badge">${esc(it.cat)}</span></div>
+    <div class="body">
+      <p class="news-when"><span class="news-status s-${it.status}">${LABEL[it.status]}</span><span class="date">${esc(it.when)}</span></p>
+      <h3>${esc(it.title)}</h3>
+      <p>${esc(past && it.recap ? it.recap : it.body)}</p>
+      ${!link && it.place ? `<p class="news-meta">地點：${esc(it.place)}</p>` : ''}
+      ${!link && it.endNote ? `<p class="news-meta">※ ${esc(it.endNote)}</p>` : ''}
+      ${!link && it.link ? `<p class="news-meta"><a href="${it.link.href}">${esc(it.link.text)} →</a></p>` : ''}
+      ${!link && it.source ? `<p class="news-src">資料來源：${esc(it.source)}</p>` : ''}
+    </div>
+  </${tag}>`;
+};

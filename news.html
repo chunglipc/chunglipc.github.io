@@ -50,61 +50,22 @@
 <section class="pad">
   <div class="wrap">
     <div class="sec-title reveal"><span class="en">News</span><span class="zh">最新消息</span></div>
-    <!-- 新增消息：複製一個 <article class="news-card"> 區塊，改日期、標題、內容即可 -->
-    <div class="news-grid">
-      <article class="news-card reveal" id="n1" data-cat="建堂">
-        <div class="cover c-sky"><span class="big">拆除<br>動土</span><span class="badge">建堂</span></div>
-        <div class="body">
-          <span class="date">2026.11.01（日）09:00</span>
-          <h3>舊堂拆除動土禮拜</h3>
-          <p>當天為台華語合場禮拜，9:00 開始（主日學也是 9:00 開始，請家長留意）。禮拜後請全體弟兄姊妹移往舊堂廣場，舉行拆除動土祝福禱告。請大家為建堂過程每一步迫切禱告。</p>
-        </div>
-      </article>
-      <article class="news-card reveal" id="n2" data-cat="活動">
-        <div class="cover c-red"><span class="big">140<br>週年</span><span class="badge">活動</span></div>
-        <div class="body">
-          <span class="date">2026.10.31（六）14:30</span>
-          <h3>慶 140 週年：跟著馬偕遊中壢</h3>
-          <p>透過走讀與闖關活動，一起回憶與數算上帝的恩典，還有精美小禮物。出發地點：新勢公園。報名費 200 元（全程完成後退 100 元）。</p>
-        </div>
-      </article>
-      <article class="news-card reveal" id="n3" data-cat="課程">
-        <div class="cover c-ink"><span class="big">小組<br>訓練</span><span class="badge">課程</span></div>
-        <div class="body">
-          <span class="date">2026.11.07 起 每週六 19:00</span>
-          <h3>小組型態轉變訓練課程</h3>
-          <p>成立原型聯繫小組計畫，共 16 堂課，於副堂上課，由陳克安牧師授課。教材費 200 元／人，請小組長、長執同工踴躍參加。</p>
-        </div>
-      </article>
-      <article class="news-card reveal" id="n4" data-cat="活動">
-        <div class="cover c-blue"><span class="big">同工<br>退修</span><span class="badge">活動</span></div>
-        <div class="body">
-          <span class="date">2026.11.07（六）09:00–16:00</span>
-          <h3>明年度長執同工退修／事工研討會</h3>
-          <p>地點：教會大堂。請所有長執、各團契會長、聖歌隊隊長、小組長及各團契輔導出席參加。</p>
-        </div>
-      </article>
-      <article class="news-card reveal" id="n5" data-cat="讀經">
-        <div class="cover c-terra"><span class="big">365</span><span class="badge">讀經</span></div>
-        <div class="body">
-          <span class="date">持續進行中</span>
-          <h3>「與神同行 365」讀經運動</h3>
-          <p>每日讀經後在表單中分享默想與心得，讓神的話語成為生命的泉源。歡迎加入 Line 群組一起讀經。</p>
-        </div>
-      </article>
-      <article class="news-card reveal" id="n6" data-cat="徵才">
-        <div class="cover c-ink" style="background:var(--paper-2);color:var(--ink)"><span class="big">誠徵<br>幹事</span><span class="badge">徵才</span></div>
-        <div class="body">
-          <span class="date">徵才中</span>
-          <h3>誠徵 總務行政／影音幹事</h3>
-          <p>負責總務維護管理、備品採買、影音直播與音控多媒體事工。需具總務或影音經驗、熟 Office、具汽車駕照。意者請寄履歷至辦公室信箱。</p>
-        </div>
-      </article>
+    <!-- 消息內容在 js/news-data.js：新增一則就加一筆；依起迄時間自動分到「近期活動與公告」或「活動回顧」 -->
+    <div class="news-group" id="news-now">
+      <h2 class="news-group-title">近期活動與公告 <small>本週異動、即將舉行與進行中的事</small></h2>
+      <div class="news-grid" id="news-now-grid"></div>
     </div>
+    <div class="news-group" id="recap">
+      <h2 class="news-group-title">活動回顧 <small>已經結束的活動</small></h2>
+      <div class="news-grid" id="news-past-grid"></div>
+    </div>
+    <p class="home-news-more"><a class="btn" href="#calendar-sec">查看教會行事曆</a><a class="btn" href="bulletin.html#latest">閱讀本週週報</a></p>
   </div>
 </section>
 
 <script src="js/main.js"></script>
+<script src="js/news-data.js"></script>
+<script src="js/news.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.22/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/google-calendar@6.1.22/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.22/locales/zh-tw.global.min.js"></script>

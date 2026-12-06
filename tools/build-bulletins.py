@@ -159,6 +159,8 @@ def build(path, issues):
             img.resize((COVER_W, round(COVER_W * pix.height / pix.width)), Image.LANCZOS) \
                .save(os.path.join(folder, 'cover.webp'), 'WEBP', quality=82, method=6)
     info['pages'] = pages
+    info['total'] = len(doc)          # 原刊頁數（網站上會標「第幾張／共幾張・原刊第幾頁」）
+    info['skipped'] = skipped         # 不公開的原刊頁碼
     issues[info['date']] = info
     json.dump(texts, open(os.path.join(folder, 'text.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f"  {info['date']} 第{info['week']}週 {info.get('title', '')}：{len(pages)} 頁" +

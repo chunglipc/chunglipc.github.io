@@ -12,7 +12,13 @@
   const ymd = d => d.replace(/-/g, '.');
   const md = d => d.slice(5).replace('-', '.');
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
+
+  /* 頁碼：網站上的「第幾張」和原刊（PDF）的「第幾頁」不一定相同——
+     奉獻報告（姓名與金額）、關懷小組聯絡資料那幾頁不公開，所以會跳號 */
+  const pno = p => parseInt(p, 10);
+  const totalOf = b => b.total || pno(b.pages.at(-1));
+  const skippedOf = b => b.skipped || Array.from({ length: totalOf(b) }, (_, k) => k + 1).filter(n => !b.pages.some(p => pno(p) === n));
 
   /* 書背顏色：取自每期封面的主要顏色（build-bulletins.py 算好），依週數輪替讓相鄰的書不同色 */
   const FALLBACK = [['#c8684a', '#fff'], ['#88634d', '#fff'], ['#e1b193', '#2a1d16']];
@@ -162,7 +168,7 @@
     info.querySelector('.bk-meta').innerHTML =
       (b.scripture ? `<div><dt>經文</dt><dd>${esc(b.scripture)}</dd></div>` : '') +
       (b.speaker ? `<div><dt>講員</dt><dd>${esc(b.speaker)}</dd></div>` : '') +
-      `<div><dt>頁數</dt><dd>${b.pages.length} 頁</dd></div>`;
+      `<div><dt>頁數</dt><dd>網站收錄 ${b.pages.length} 張・原刊 ${totalOf(b)} 頁${skippedOf(b).length ? `<small class="bk-skip-note">第 ${skippedOf(b).join('、')} 頁為奉獻報告或小組聯絡資料，不放上網站</small>` : ''}</dd></div>`;
     const v = info.querySelector('.bk-verse');
     v.hidden = !b.verse;
     v.querySelector('p').textContent = b.verse || '';
@@ -325,7 +331,7 @@
   function markPage(k) {
     if (k === curPage || !book) return;
     curPage = k;
-    rd.querySelector('.rd-count').textContent = `${parseInt(book.pages[k])} / ${parseInt(book.pages.at(-1))}`;
+    rd.querySelector('.rd-count').textContent = `第 ${k + 1} 張／共 ${book.pages.length} 張・原刊第 ${pno(book.pages[k])} 頁`;
     thumbs.querySelectorAll('button').forEach((t, j) => {
       const on = j === k;
       t.classList.toggle('on', on); t.setAttribute('aria-selected', on);
@@ -342,11 +348,18 @@
     rd.querySelector('.rd-title').textContent = `${ymd(book.date)}　第 ${book.week} 週　${book.title || ''}`;
     spread.style.setProperty('--r', book.ratio || 1.414);
     spread.innerHTML = book.pages.map(p =>
-      `<div class="rd-page" data-p="${p}"><img alt="第 ${parseInt(p)} 頁" decoding="async"><div class="rd-text"></div></div>`).join('');
+      `<div class="rd-page" data-p="${p}"><img alt="原刊第 ${pno(p)} 頁" decoding="async"><div class="rd-text"></div></div>`).join('');
     thumbs.innerHTML = book.pages.map((p, k) =>
-      `<button type="button" role="tab" data-k="${k}" aria-label="第 ${parseInt(p)} 頁"><img src="${dir(book)}${p}" alt="" loading="lazy"><span>${parseInt(p)}</span></button>`).join('');
-    lastFocus = document.activeElement;
+      `<button type="button" role="tab" data-k="${k}" aria-label="第 ${k + 1} 張，原刊第 ${pno(p)} 頁"><img src="${dir(book)}${p}" alt="" loading="lazy"><span>p.${pno(p)}</span></button>`).join('');
+    const sk = skippedOf(book);
+    const skip = document.getElementById('rd-skip');
+    skip.hidden = !sk.length;
+    skip.textContent = sk.length ? `縮圖下方是原刊頁碼。第 ${sk.join('、')} 頁是奉獻報告或小組聯絡資料，不放上網站。` : '';
+    lastFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+    setView('img');
     rd.hidden = false;
+    // 視窗開著時，背後的網頁不能被 Tab 到、也不會被螢幕報讀器讀到
+    [...document.body.children].forEach(el => { if (el !== rd && !el.inert) { el.inert = true; el.dataset.rdInert = '1'; } });
     document.documentElement.style.overflow = 'hidden';
     requestAnimationFrame(() => rd.classList.add('show'));
     [...spread.children].forEach(el => { nearIO.observe(el); seenIO.observe(el); });
@@ -358,11 +371,16 @@
   }
 
   function closeReader() {
+    if (rd.hidden) return;
+    document.querySelectorAll('[data-rd-inert]').forEach(el => { el.inert = false; delete el.dataset.rdInert; });
     rd.classList.remove('show');
     document.documentElement.style.overflow = '';
     nearIO.disconnect(); seenIO.disconnect();
     setTimeout(() => { rd.hidden = true; spread.innerHTML = ''; }, 250);
-    lastFocus?.focus();
+    // 焦點回到原本按的按鈕或搜尋結果；從網址直接開的就回到「閱讀本週週報」
+    const back = lastFocus && lastFocus.isConnected ? lastFocus : document.getElementById('bk-read');
+    back?.focus({ preventScroll: !!(lastFocus && lastFocus.isConnected) });
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   }
 
   rd.querySelector('.rd-close').addEventListener('click', closeReader);
@@ -371,8 +389,95 @@
   });
   document.addEventListener('keydown', e => {
     if (rd.hidden) return;
-    if (e.key === 'Escape') closeReader();
+    if (e.key === 'Escape') { e.preventDefault(); closeReader(); return; }
+    if (e.key !== 'Tab') return;
+    // Tab／Shift+Tab 只在視窗裡面循環
+    const items = [...rd.querySelectorAll('button, a[href], input, [tabindex]:not([tabindex="-1"])')]
+      .filter(el => !el.disabled && !el.closest('[hidden]') && el.getClientRects().length);
+    if (!items.length) return;
+    const first = items[0], last = items.at(-1), at = document.activeElement;
+    if (!rd.contains(at)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
   });
+
+  /* ---------- 文字版：禮拜程序與消息報告，可放大、自動換行 ---------- */
+  const tv = rd.querySelector('.rd-textview');
+  const tvBody = tv.querySelector('.rd-tv-body');
+  const viewBtns = rd.querySelectorAll('[data-view]');
+  let tvSize = 0;
+  try { tvSize = +localStorage.getItem('clpc-bk-size') || 0; } catch (_) {}
+  function setView(v) {
+    viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    stage.hidden = thumbs.hidden = v === 'text';
+    tv.hidden = v !== 'text';
+    rd.classList.toggle('is-text', v === 'text');
+    if (v === 'text' && book) renderTextView(book);
+  }
+  viewBtns.forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  tv.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
+    tvSize = Math.max(-1, Math.min(4, tvSize + +b.dataset.size));
+    tvBody.style.setProperty('--tv', tvSize);
+    try { localStorage.setItem('clpc-bk-size', tvSize); } catch (_) {}
+  }));
+  tvBody.style.setProperty('--tv', tvSize);
+
+  // 把文字層（每行的位置）組回一行一行：同一高度的字接在一起
+  const CJK = /(?<=[\u3000-\u9fff\uff00-\uffef])\s+(?=[\u3000-\u9fff\uff00-\uffef])/g;
+  function rows(lines) {
+    const out = [];
+    [...lines].sort((a, b) => a[1] - b[1] || a[0] - b[0]).forEach(l => {
+      const r = out.at(-1);
+      if (r && Math.abs(r.y - l[1]) < l[3] * .45) r.parts.push(l); else out.push({ y: l[1], x: l[0], parts: [l] });
+    });
+    return out.map(r => {
+      const ps = r.parts.sort((a, b) => a[0] - b[0]);
+      return { x: ps[0][0], t: ps.map(p => p[4]).join(' ').trim(), cells: ps.map(p => p[4].trim()) };
+    });
+  }
+  function programHTML(rs) {
+    const head = [], items = [], tail = [];
+    rs.forEach(r => {
+      if (/…{2,}/.test(r.t)) {
+        const c = r.t.split(/\s*…+\s*/).map(x => x.replace(CJK, '').trim()).filter(Boolean);
+        items.push(`<tr><th scope="row">${esc(c[0] || '')}</th><td>${esc(c.length > 2 ? c.slice(1, -1).join(' ') : '')}</td><td>${esc(c.length > 1 ? c.at(-1) : '')}</td></tr>`);
+      } else (items.length ? tail : head).push(...r.cells);   // 同一行左右兩欄（時間／司禮…）分開列
+    });
+    const title = head.find(t => /禮拜程序/.test(t)) || '禮拜程序';
+    const info = head.filter(t => t !== title && !/^\d+$/.test(t) && !/記號時/.test(t));
+    return `<h3>${esc(title.replace(CJK, ''))}</h3>` +
+      (info.length ? `<p class="tv-info">${info.map(esc).join('<br>')}</p>` : '') +
+      `<table class="tv-prog"><thead><tr><th scope="col">程序</th><th scope="col">內容</th><th scope="col">負責</th></tr></thead><tbody>${items.join('')}</tbody></table>` +
+      (tail.length ? `<p class="tv-info">${tail.map(esc).join('<br>')}</p>` : '');
+  }
+  function newsHTML(rs) {
+    const paras = [];
+    rs.forEach(r => {
+      const t = r.t;
+      if (/^\d+$/.test(t) || /^消息報告$/.test(t.replace(CJK, ''))) return;
+      if (!paras.length || /^(\d{1,2}[.．、]|【|※|\*)/.test(t)) paras.push(t);
+      else paras[paras.length - 1] += (/[A-Za-z0-9]$/.test(paras.at(-1)) && /^[A-Za-z0-9]/.test(t) ? ' ' : '') + t;
+    });
+    return paras.map(p => /^【[^】]+】$/.test(p) ? `<h4>${esc(p)}</h4>` : `<p>${esc(p)}</p>`).join('');
+  }
+  async function renderTextView(b) {
+    tvBody.innerHTML = '<p class="tv-loading">讀取文字中…</p>';
+    const txt = await loadText(b);
+    if (b !== book) return;
+    const secs = [];
+    let news = '';
+    b.pages.forEach(p => {
+      const ls = txt[p]; if (!ls) return;
+      const rs = rows(ls), all = rs.map(r => r.t).join('');
+      const label = `<p class="tv-page">原刊第 ${pno(p)} 頁</p>`;
+      if (/禮\s*拜\s*程\s*序/.test(all)) secs.push(`<section class="tv-sec">${label}${programHTML(rs)}</section>`);
+      else if (/消\s*息\s*報\s*告/.test(all)) news += label + newsHTML(rs);
+    });
+    if (news) secs.push(`<section class="tv-sec tv-news"><h3>消息報告</h3>${news}</section>`);
+    tvBody.innerHTML = secs.length ? secs.join('')
+      : '<p class="tv-loading">這一期沒有可以轉成文字的禮拜程序或消息報告，請看原刊圖片。</p>';
+    tv.scrollTop = 0;
+  }
   /* ---------- 搜尋：講題、經文、講員，以及每一頁的內文 ---------- */
   const sInput = document.getElementById('bk-q');
   const sOut = document.getElementById('bk-results');
@@ -409,7 +514,7 @@
       ? `<p class="bk-rcount">找到 ${new Set(hits.map(h => h.i)).size} 期、${hits.length} 處</p>` +
         hits.slice(0, 60).map(h => {
           const b = DATA[h.i];
-          return `<button type="button" data-i="${h.i}" data-pg="${h.pg}"><b>${ymd(b.date)}・第 ${b.week} 週・${esc(b.title || '主日週報')}</b><small>第 ${+h.pg} 頁</small><span>${h.snip}</span></button>`;
+          return `<button type="button" data-i="${h.i}" data-pg="${h.pg}"><b>${ymd(b.date)}・第 ${b.week} 週・${esc(b.title || '主日週報')}</b><small>原刊第 ${+h.pg} 頁</small><span>${h.snip}</span></button>`;
         }).join('')
       : `<p class="bk-rcount">找不到「${esc(q)}」</p>`;
   }
@@ -421,9 +526,27 @@
     openReader(i, t.dataset.pg + '.webp', sInput.value.trim());
   });
 
-  /* 網址 #2026-10-25 可直接開某一期 */
-  const hash = decodeURIComponent(location.hash.slice(1));
-  const hit = DATA.findIndex(b => b.date === hash);
-  if (hit >= 0) { showYear(DATA[hit].date.slice(0, 4), hit); openReader(hit); }
-  else showYear(years.at(-1));
+  /* ---------- 本週週報：最新上架的一期 ---------- */
+  const latest = DATA[0];
+  const lb = document.getElementById('bk-latest');
+  if (lb) {
+    document.getElementById('bk-latest-date').textContent = `${ymd(latest.date)}　第 ${latest.week} 週`;
+    document.getElementById('bk-latest-title').textContent = [latest.title, latest.speaker].filter(Boolean).join('・');
+    lb.hidden = false;
+    document.getElementById('bk-latest-btn').addEventListener('click', () => {
+      showYear(latest.date.slice(0, 4), 0); select(0, 'instant'); openReader(0);
+    });
+  }
+
+  /* 網址 #2026-10-25 可直接開某一期；#latest 開最新一期（首頁「本週週報」） */
+  function openFromHash() {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    const hit = hash === 'latest' ? 0 : DATA.findIndex(b => b.date === hash);
+    if (hit < 0) return false;
+    showYear(DATA[hit].date.slice(0, 4), hit);
+    openReader(hit);
+    return true;
+  }
+  if (!openFromHash()) showYear(years.at(-1));
+  addEventListener('hashchange', openFromHash);
 })();

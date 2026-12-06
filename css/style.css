@@ -1532,3 +1532,170 @@ html.a11y-spacing main p + p { margin-top: 1.3em; }
   .vt-faq details p { padding: 0 18px 18px; }
 }
 .hero3d-first { display: inline-block; margin-top: 10px; font-weight: 700; color: var(--red-ink); text-decoration: underline; text-underline-offset: 4px; }
+
+/* =========================================================
+   首頁第一屏：主日資訊（時間、臨時會堂、本週週報）＋ 3D 舊堂／新堂
+   - 桌機：3D 滿版，資訊疊在左側文案下方
+   - 手機：文案與資訊在上，3D 縮成下方一塊
+   ========================================================= */
+.hero3d-view { position: absolute; inset: 0; }
+.hero3d-intro { z-index: 2; }
+.hero3d-years { font-family: "Inter", sans-serif; font-weight: 600; letter-spacing: .04em; color: var(--red-ink); white-space: nowrap; }
+.mode-switch b { font-size: 16px; }
+.mode-switch button { padding: 11px 18px; }
+.home-info {
+  pointer-events: auto; margin-top: 18px; max-width: 460px;
+  padding: 16px 18px; border-radius: 20px;
+  background: rgba(255,250,244,.92); border: 1px solid var(--line-soft, rgba(0,0,0,.1));
+  box-shadow: 0 10px 30px rgba(60,30,10,.08);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.hi-row { display: flex; gap: 10px; align-items: baseline; font-size: 16px; line-height: 1.55; color: var(--ink); }
+.hi-row + .hi-row, .hi-change + .hi-row { margin-top: 6px; }
+.hi-k { flex: none; min-width: 4.5em; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--red-ink); }
+.hi-row b { font-family: "Inter", sans-serif; font-weight: 600; }
+.hi-change { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #fff1e5; border-left: 4px solid var(--red-strong); font-size: 15px; line-height: 1.55; }
+.hi-change b { color: var(--red-ink); }
+.hi-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.hi-actions .btn { padding: 10px 16px; font-size: 15px; min-height: 44px; }
+html.a11y-size-1 .hero3d-intro { zoom: 1.12; }
+
+@media (max-width: 700px) {
+  .hero3d { height: auto; min-height: 0; display: flex; flex-direction: column; }
+  .hero3d-intro { position: relative; order: -1; left: auto; top: auto; max-width: none; padding: 92px var(--gutter) 0; }
+  .hero3d-intro .eyebrow { font-size: 12px; }
+  .hero3d-intro .display { font-size: 18px; margin-top: 6px; }
+  .hero3d-intro .zh-heavy { font-size: 44px; margin-top: 4px; }
+  .hero3d-intro .zh-heavy br { display: none; }
+  .hero3d-sub { margin-top: 6px; font-size: 15px; line-height: 1.7; }
+  .home-info { margin-top: 12px; padding: 12px 14px; max-width: none; border-radius: 16px; }
+  .hi-row { font-size: 15px; gap: 8px; }
+  .hi-k { min-width: 4.2em; font-size: 12.5px; }
+  .hi-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .hi-actions .btn { justify-content: center; padding: 10px 8px; font-size: 14.5px; }
+  .hi-actions .btn.primary { grid-column: 1 / -1; }
+  .hero3d-view { position: relative; inset: auto; height: clamp(340px, 56svh, 440px); margin-top: 10px; }
+  .hero3d-frame { inset: 8px 10px; }
+  .hero3d .mode-switch { top: 16px; bottom: auto; right: 50%; transform: translateX(50%); }
+  .hero3d .mode-switch button { padding: 8px 14px; }
+  .hero3d .mode-switch b { font-size: 14.5px; }
+  .hero3d .hero3d-card { top: 64px; }
+  .hero3d .hero3d-ui { bottom: 40px; gap: 8px; }
+  .hero3d .hero3d-note { bottom: 14px; }
+  .hero3d .drag-hint { display: none; }
+}
+@media (max-width: 360px) {
+  .hero3d-intro { padding-top: 86px; }
+  .hero3d-intro .zh-heavy { font-size: 38px; }
+  .hi-row { flex-direction: column; gap: 0; }
+  .hi-actions .btn { font-size: 14px; }
+}
+
+/* 最新消息：狀態標籤、資料來源、活動回顧 */
+.news-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.news-status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.6; }
+.s-upcoming { background: var(--red-strong); color: #fff; }
+.s-ongoing { background: #e3f1e8; color: #1d5f3a; }
+.s-past { background: #ece7e1; color: #4a4038; }
+.news-card .news-meta { font-size: 14.5px; margin-top: 6px; color: var(--ink-soft); }
+.news-card .news-src { font-size: 13px; margin-top: 10px; color: var(--ink-soft); }
+.news-card.is-past .cover { filter: saturate(.55); }
+.cover.c-paper { background: var(--paper-2); color: var(--ink); }
+.home-news-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 40px; }
+.home-news-none { grid-column: 1 / -1; text-align: center; color: var(--ink-soft); font-size: 17px; padding: 20px 0; }
+.news-group-title { font-size: 22px; font-weight: 900; margin: 8px 0 18px; display: flex; align-items: baseline; gap: 10px; }
+.news-group-title small { font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+.news-group + .news-group { margin-top: 56px; }
+.news-change { border: 2px solid var(--red-strong); }
+.news-card.is-target { outline: 3px solid var(--red-strong); outline-offset: 4px; }
+.news-card { scroll-margin-top: 110px; }
+
+/* 行事曆：窄螢幕先看清單，月份標題獨立一行，按鈕有足夠空間 */
+@media (max-width: 700px) {
+  #calendar .fc-header-toolbar { flex-wrap: wrap; gap: 10px; }
+  #calendar .fc-header-toolbar .fc-toolbar-chunk:nth-child(2) { order: -1; flex-basis: 100%; text-align: center; }
+  #calendar .fc-button { padding: 8px 12px; min-height: 44px; font-size: 14px; }
+  #calendar .fc-toolbar-title { font-size: 22px; }
+  #calendar .fc-list-day-cushion { padding: 8px 12px; }
+}
+@media (max-width: 360px) {
+  #calendar .fc-button { padding: 8px 9px; font-size: 13.5px; }
+  .cal-card { padding: 10px; }
+}
+
+/* 內頁標題：中文為主標（H1），英文縮成副標 */
+.page-hero .page-h1 { margin-top: 10px; }
+.page-hero .page-en { font-size: clamp(14px, 1.4vw, 18px); margin-top: 6px !important; color: var(--ink-soft); letter-spacing: .06em; }
+
+/* =========================================================
+   週報：本週週報按鈕、頁碼說明、翻閱視窗的文字版
+   ========================================================= */
+.bk-latest {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap;
+  margin: 0 auto 22px; max-width: 860px; padding: 16px 20px; border-radius: 20px;
+  background: #fff; border: 2px solid var(--red-strong); box-shadow: 0 10px 30px rgba(60,30,10,.08);
+}
+.bk-latest-k { font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--red-ink); }
+.bk-latest-t { font-size: 18px; line-height: 1.5; margin-top: 2px; }
+.bk-latest-t b { font-family: "Inter", sans-serif; font-weight: 600; margin-right: 10px; }
+.bk-latest-t span { font-weight: 700; }
+.bk-latest .btn { flex: none; min-height: 48px; font: inherit; font-weight: 700; cursor: pointer; }
+@media (max-width: 600px) { .bk-latest .btn { width: 100%; justify-content: center; } }
+.bk-skip-note { display: block; font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; line-height: 1.5; }
+
+.rd-top { flex-wrap: wrap; row-gap: 8px; }
+.rd-count { font-family: inherit; letter-spacing: .02em; font-size: 14.5px; white-space: nowrap; }
+.rd-modes { display: flex; border: 1px solid #fff6; border-radius: 999px; overflow: hidden; flex: none; }
+.rd-modes button { background: none; border: 0; color: #fff; font: inherit; font-size: 14.5px; font-weight: 700; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+.rd-modes button[aria-pressed="true"] { background: #fff; color: #1d1712; }
+.rd-stage:focus-visible, .rd-textview:focus-visible { outline: 3px solid #ffd23f; outline-offset: -3px; }
+.rd-skip { padding: 0 var(--gutter) 12px; font-size: 13.5px; color: #fffc; }
+.reader.is-text .rd-skip { display: none; }
+.rd-textview { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: #fffaf4; color: var(--ink); }
+.rd-tv-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between;
+  padding: 10px var(--gutter); background: #f6ebdd; border-bottom: 1px solid var(--line-soft); }
+.rd-tv-bar p { font-size: 14px; color: var(--ink-soft); flex: 1 1 260px; line-height: 1.6; }
+.rd-tv-size { display: flex; gap: 6px; }
+.rd-tv-size button { min-width: 48px; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--ink); background: #fff; font: inherit; font-weight: 900; font-size: 17px; cursor: pointer; }
+.rd-tv-body { --tv: 0; max-width: 760px; margin: 0 auto; padding: 20px var(--gutter) 60px; font-size: calc(17px + var(--tv) * 3px); line-height: 1.85; overflow-wrap: anywhere; }
+.tv-sec + .tv-sec { margin-top: 2.2em; padding-top: 1.4em; border-top: 1px solid var(--line-soft); }
+.tv-sec h3 { font-size: 1.35em; font-weight: 900; margin-bottom: .4em; }
+.tv-sec h4 { font-size: 1.1em; font-weight: 900; margin: 1em 0 .3em; }
+.tv-sec p + p { margin-top: .7em; }
+.tv-page { font-size: .78em; color: var(--ink-soft); margin: 1.2em 0 .2em; }
+.tv-page:first-child { margin-top: 0; }
+.tv-info { color: var(--ink-soft); font-size: .92em; margin: .4em 0 .8em; }
+.tv-prog { width: 100%; border-collapse: collapse; }
+.tv-prog th, .tv-prog td { text-align: left; vertical-align: top; padding: .35em .5em; border-bottom: 1px solid var(--line-soft); }
+.tv-prog thead th { font-size: .8em; color: var(--ink-soft); font-weight: 700; }
+.tv-prog tbody th { font-weight: 700; white-space: nowrap; }
+.tv-prog td:last-child { white-space: nowrap; }
+.tv-loading { color: var(--ink-soft); }
+@media (max-width: 600px) {
+  .rd-top { padding: 10px 14px; gap: 8px 10px; }
+  .rd-title { flex-basis: calc(100% - 60px); order: 0; }
+  .rd-close { order: 1; }
+  .rd-modes { order: 2; }
+  .rd-count { order: 3; font-size: 13px; }
+  .tv-prog td:last-child { white-space: normal; }
+}
+
+/* 第一次來：地址旁就是「開啟導航」；手機先看文字再看地圖 */
+.vt-addr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.vt-addr .btn { flex: none; min-height: 44px; }
+@media (max-width: 900px) { .split.rev.vt-map > :first-child { order: 2; } }
+
+/* 手機：右下角不放浮動按鈕（LINE 在頁尾與聯絡區，「來教會」在首頁第一屏），無障礙開關移到頁首 */
+@media (max-width: 700px) {
+  .float-stack { display: none; }
+  .nav-bar .a11y-btn { margin-left: auto; height: 40px; padding: 0 12px 0 8px; font-size: 14px; border-width: 1.5px; box-shadow: none; flex: none; }
+  .nav-bar .a11y-btn:hover { transform: none; }
+  .nav-bar .a11y-btn svg { width: 22px; height: 22px; }
+  .nav-bar { gap: 10px; }
+}
+@media (max-width: 374px) {
+  .nav-bar .a11y-btn { width: 40px; padding: 0; justify-content: center; }
+  .nav-bar .a11y-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .nav-bar { padding: 10px 14px; }
+}
+.reader.is-text .rd-count { display: none; }

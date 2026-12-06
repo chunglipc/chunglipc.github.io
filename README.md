@@ -20,7 +20,8 @@
 | `js/main.js` | 共用選單、頁尾、聯絡資訊（改這裡全站一起更新） |
 
 ## 常見修改
-- **新增消息**：在 `news.html` 複製一個 `<article class="news-card">…</article>`，修改日期、標題、內容；`data-cat` 填分類（建堂／活動／課程／讀經／徵才）。首頁的 3 則消息在 `index.html` 的「最新消息」區塊。
+- **新增消息**：改 `js/news-data.js` 的 `items`，每則寫 `start`／`end`（還沒定結束日就寫 `null`，並在 `endNote` 註明待確認）和 `source`（出處，例如「2026/12/6 週報第 8 頁」）。網站依時間自動分成「即將舉行／進行中」與「活動回顧」，首頁顯示最近的 3 則；`calendar: true` 的活動也會進行事曆。舊連結 `news.html#n1` 仍有效。
+- **主日禮拜異動（合場、改時間）**：在 `js/news-data.js` 的 `changes` 加一筆（日期、時間、說明、`from` 公告日、出處），首頁第一屏會從公告日顯示到當天。平常的 08:30／10:15 不用動。
 - **新增講道**：在 `groups.html` 的 `#sermons` 複製一個 `<div class="sermon">`。
 - **直播連結**：`groups.html` 搜尋 `TODO`，把 `href="#"` 換成 YouTube 頻道網址。
 - **重建進度**：`rebuild.html` 的時間軸，完成的項目 class 用 `tl-item done`，進行中用 `tl-item now`。標示「待補」的地方請補上正確資訊。
@@ -43,6 +44,9 @@
   - 想改成同工直接在 Google 日曆維護：把日曆設為公開，到 Google Cloud 建立 Calendar API 金鑰，填進 `calendar.js` 最上方的 `GOOGLE.apiKey` 與 `GOOGLE.calendarId`。
 
 ## 主日週報（`bulletin.html`）
+- 書架上方「閱讀本週週報」自動帶最新上架的一期；首頁「本週週報」連到 `bulletin.html#latest`，也會直接開最新一期。
+- 翻閱時上方可切「原刊圖片／文字版」：文字版把禮拜程序與消息報告組成可放大、會換行的文字（由 PDF 文字層自動產生，以原刊為準）。
+- 頁碼：奉獻報告、關懷小組聯絡資料那幾頁不上網，所以會跳號；翻閱器顯示「第幾張／共幾張・原刊第幾頁」，資訊欄會列出略過的原刊頁碼。
 - 書架上每一期是一本 3D 小書（書背顏色取自每期封面的主要顏色）；上方切換年份，書架可用滑鼠拖曳（有慣性與傾斜），點書背抽出、點封面線上翻閱；網址加 `#2026-10-25` 可直接打開某一期。
 - 「PDF 下載・歷年週報」連到教會的 Google Drive 資料夾。
 - **自動上架**：同工把週報 PDF 上傳到 Google Drive「週報」資料夾的月份子資料夾（例如「2026年12月」，檔名維持「主日週報…pdf」）即可。GitHub Actions 每週六 20:00、週日 13:00／20:00 會自動抓新檔、轉檔、上架（	ools/fetch-drive.py；已上架的記在 media/bulletin/sources.json）。想立刻更新：到 GitHub 的 Actions →「Deploy site」→ Run workflow。

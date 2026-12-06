@@ -34,8 +34,15 @@ const EVENTS = [
   { title: '慶 140 週年：跟著馬偕遊中壢', start: '2026-10-31T14:30', cat: 'special', place: '新勢公園出發', url: 'news.html#n2' },
   { title: '舊堂拆除動土禮拜（台華語合場）', start: '2026-11-01T09:00', end: '2026-11-01T11:30', cat: 'special', place: '禮拜後移往舊堂廣場', url: 'rebuild.html' },
   { title: '長執同工退修／事工研討會', start: '2026-11-07T09:00', end: '2026-11-07T16:00', cat: 'special', place: '教會大堂' },
-  ...['2026-11-07', '2026-11-14', '2026-11-21', '2026-11-28'].map(d => ({ title: '小組型態轉變訓練課程', start: `${d}T19:00`, end: `${d}T21:00`, cat: 'group', place: '副堂' })),
+  ...['2026-11-07', '2026-11-14', '2026-11-21', '2026-11-28', '2026-12-12', '2026-12-19', '2026-12-26'].map(d => ({ title: '小組型態轉變訓練課程', start: `${d}T19:00`, end: `${d}T21:00`, cat: 'group', place: '副堂' })),
 ];
+
+// 最新消息裡標了 calendar: true 的活動（js/news-data.js）
+if (window.CHURCH_NEWS) {
+  const have = new Set(EVENTS.map(e => e.start));
+  window.CHURCH_NEWS.items.filter(i => i.calendar && !have.has(i.start)).forEach(i =>
+    EVENTS.push({ title: i.title, start: i.start, end: i.end || undefined, cat: 'special', place: i.place, url: `news.html#${i.id}` }));
+}
 
 const PLACE = '桃園市中壢區中平路155號6樓（臨時會堂）';
 
@@ -48,8 +55,9 @@ if (el && window.FullCalendar) {
   const cal = new FullCalendar.Calendar(el, {
     locale: 'zh-tw',
     initialView: narrow ? 'listMonth' : 'dayGridMonth',
+    // 手機：月份標題自己一行，下一行左邊換月、右邊切換「清單／月」
     headerToolbar: narrow
-      ? { left: 'prev,next', center: 'title', right: 'today' }
+      ? { left: 'prev,next today', center: 'title', right: 'listMonth,dayGridMonth' }
       : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listMonth' },
     buttonText: { today: '今天', month: '月', week: '週', list: '清單' },
     height: 'auto',

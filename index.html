@@ -54,20 +54,14 @@
 
 <!-- ===== HERO：3D 新堂導覽（拖曳旋轉、點 A–E 熱點） ===== -->
 <section class="hero3d" data-hero3d aria-label="新堂 3D 導覽">
+  <div class="hero3d-view">
   <div class="hero3d-stage"></div>
   <div class="hero3d-pins"></div>
   <div class="hero3d-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-  <div class="hero3d-intro">
-    <p class="eyebrow">WELCOME HOME · 中壢教會</p>
-    <h1 class="display">140 Years of <span class="circled">Home<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 58 C 8 20, 90 4, 160 16 C 205 26, 196 80, 120 90 C 60 96, 6 82, 18 46 C 26 26, 70 16, 110 14"/></svg></span></h1>
-    <p class="zh-heavy">歡迎<br>回家</p>
-    <p class="hero3d-sub">不管你是第一次來，還是好久沒回來，<br>這裡都有你的位置。<a class="hero3d-first" href="visit.html">第一次來教會？看這裡 →</a></p>
-  </div>
-
-  <div class="mode-switch" role="group" aria-label="切換舊堂與新堂">
-    <button type="button" data-mode="old" class="on"><b>舊堂</b><small>1886—2026</small></button>
-    <button type="button" data-mode="new"><b>新堂</b><small>NEXT 140</small></button>
+  <div class="mode-switch" role="group" aria-label="切換舊堂與新堂模型">
+    <button type="button" data-mode="old" class="on"><b>舊堂回顧</b></button>
+    <button type="button" data-mode="new"><b>新堂規劃</b></button>
   </div>
 
   <div class="hero3d-card" role="dialog" aria-live="polite">
@@ -94,6 +88,26 @@
     </div>
   </div>
   <p class="hero3d-note">新堂示意模型・實際設計以建築圖面為準</p>
+  </div>
+
+  <div class="hero3d-intro">
+    <p class="eyebrow">WELCOME HOME · 設教 140 週年 <span class="hero3d-years">1886–2026</span></p>
+    <h1 class="display">140 Years of <span class="circled">Home<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 58 C 8 20, 90 4, 160 16 C 205 26, 196 80, 120 90 C 60 96, 6 82, 18 46 C 26 26, 70 16, 110 14"/></svg></span></h1>
+    <p class="zh-heavy">歡迎<br>回家</p>
+    <p class="hero3d-sub">不管你是第一次來，還是好久沒回來，<br>這裡都有你的位置。</p>
+
+    <!-- 主日資訊：手機打開首頁第一眼就看得到。合場或時間異動由 js/news-data.js 的 changes 自動顯示 -->
+    <div class="home-info" role="group" aria-label="主日禮拜資訊">
+      <p class="hi-row"><span class="hi-k">每週日</span><span><b>08:30</b> 台語禮拜｜<b>10:15</b> 華語禮拜</span></p>
+      <p class="hi-change" id="hi-change" hidden></p>
+      <p class="hi-row"><span class="hi-k">臨時會堂</span><span>中壢區中平路 155 號，第一銀行大樓 6 樓</span></p>
+      <p class="hi-actions">
+        <a class="btn primary" href="visit.html">第一次來教會 <span class="arr">→</span></a>
+        <a class="btn" href="bulletin.html#latest" id="hi-bulletin">本週週報</a>
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E4%B8%AD%E5%B9%B3%E8%B7%AF155%E8%99%9F" target="_blank" rel="noopener">開啟導航 <span class="arr">↗</span></a>
+      </p>
+    </div>
+  </div>
 </section>
 
 <!-- ===== 大數字條 ===== -->
@@ -220,7 +234,7 @@
     <div class="reveal" style="text-align:center">
       <div style="font-family:Inter,sans-serif;font-weight:500;font-size:clamp(90px,16vw,200px);line-height:.9;letter-spacing:-.04em">11.01</div>
       <div class="chips" style="justify-content:center;margin-top:18px">
-        <span class="chip on">拆除動土禮拜</span><span class="chip">09:00 合場</span><span class="chip">尼希米記 1:4-11</span>
+        <span class="chip on">拆除動土禮拜</span><span class="chip">2026.11.01 已舉行</span><span class="chip">尼希米記 1:4-11</span>
       </div>
     </div>
   </div>
@@ -239,21 +253,9 @@
 <section class="pad">
   <div class="wrap">
     <div class="sec-title reveal"><span class="en">Latest News</span><span class="zh">家裡的大小事</span></div>
-    <div class="news-grid">
-      <a class="news-card reveal" href="news.html#n1">
-        <div class="cover c-sky"><span class="big">拆除<br>動土</span><span class="badge">建堂</span></div>
-        <div class="body"><span class="date">2026.11.01</span><h3>舊堂拆除動土禮拜</h3><p>當天為合場禮拜，9:00 開始，禮拜後全體移往舊堂廣場舉行祝福禱告。</p></div>
-      </a>
-      <a class="news-card reveal" href="news.html#n2">
-        <div class="cover c-red"><span class="big">140<br>週年</span><span class="badge">週年</span></div>
-        <div class="body"><span class="date">2026.10.31</span><h3>慶 140 週年：跟著馬偕遊中壢</h3><p>走讀與闖關活動，一起回憶與數算上帝的恩典。</p></div>
-      </a>
-      <a class="news-card reveal" href="news.html#n3">
-        <div class="cover c-ink"><span class="big">小組<br>訓練</span><span class="badge">課程</span></div>
-        <div class="body"><span class="date">2026.11 每週六</span><h3>小組型態轉變訓練課程</h3><p>成立原型聯繫小組計畫，共 16 堂課，由陳克安牧師授課。</p></div>
-      </a>
-    </div>
-    <p style="text-align:center;margin-top:48px"><a class="btn" href="news.html">所有消息 <span class="arr">→</span></a></p>
+    <!-- 由 js/home.js 依 js/news-data.js 產生：本週異動、近期活動、仍有效的公告 -->
+    <div class="news-grid" id="home-news"></div>
+    <p class="home-news-more"><a class="btn" href="news.html">所有消息與活動回顧 <span class="arr">→</span></a><a class="btn" href="news.html#calendar-sec">查看教會行事曆</a><a class="btn" href="bulletin.html#latest">閱讀本週週報</a></p>
   </div>
 </section>
 
@@ -264,6 +266,8 @@
 } }
 </script>
 <script src="js/main.js"></script>
+<script src="js/news-data.js"></script>
+<script src="js/home.js"></script>
 <script src="js/videos.js"></script>
 <script src="js/youtube.js"></script>
 <script type="module" src="js/hero3d.js"></script>

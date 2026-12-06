@@ -219,8 +219,16 @@ function initA11yToggle() {
   btn.type = 'button';
   btn.className = 'a11y-btn';
   btn.innerHTML = `${ICON_A11Y}<span>無障礙</span>`;
+  // 電腦：放右下角浮動按鈕；手機：放進頁首（選單按鈕旁），不擋內容又好找
   const stack = document.querySelector('.float-stack');
-  if (stack) stack.prepend(btn); else document.body.append(btn);
+  const navBar = document.querySelector('.nav-bar');
+  const phone = matchMedia('(max-width: 700px)');
+  const place = () => {
+    if (phone.matches && navBar) navBar.insertBefore(btn, navBar.querySelector('.menu-btn'));
+    else if (stack) stack.prepend(btn); else document.body.append(btn);
+  };
+  place();
+  phone.addEventListener('change', place);
   const all = [btn, ...document.querySelectorAll('[data-a11y-open]')];
 
   const isOn = () => root.classList.contains('a11y-contrast');
