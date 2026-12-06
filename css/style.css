@@ -1146,15 +1146,49 @@ p[style*="font-size:13"], p[style*="font-size:14px"], p > small, .site-footer sm
 .hist-roll li .y { grid-area: y; font-family: "Inter", sans-serif; font-weight: 600; font-size: 15px; color: var(--red); align-self: center; }
 .hist-roll li .r { grid-area: r; font-size: 15px; color: var(--ink-soft); }
 
-/* 選單 11 項：文字不折行，桌機窄於 1280 就改漢堡選單 */
-.nav-links a { white-space: nowrap; }
-@media (max-width: 1280px) { .nav-links { gap: 18px; } }
-@media (max-width: 1279px) and (min-width: 901px) {
-  .nav-links, .nav-cta { display: none; }
-  .menu-btn { display: block; }
-  .menu-open .nav-bar { flex-wrap: wrap; }
-  .menu-open .nav-links { display: flex; flex-direction: column; width: 100%; gap: 0; padding-top: 10px; order: 3; }
-  .menu-open .nav-links a { display: block; padding: 12px 0; border-top: 1px solid rgba(0,0,0,.1); font-size: 17px; }
+/* 選單分類：五項（三個下拉＋最新消息＋奉獻） */
+@media (min-width: 901px) { .nav-links { align-items: center; } }
+.menu-btn { flex: none; }
+.nav-links a, .nav-group { white-space: nowrap; }
+.has-sub { position: relative; }
+.nav-group {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: none; border: 0; padding: 4px 0; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 500; color: inherit; position: relative;
+}
+.nav-group::after {
+  content: ""; position: absolute; left: 0; right: 100%; bottom: -2px; height: 2px;
+  background: var(--red); transition: right .3s ease;
+}
+.has-sub.is-current > .nav-group::after, .nav-group:hover::after { right: 16px; }
+.nav-caret { width: 12px; height: 12px; transition: transform .2s; }
+.nav-group[aria-expanded="true"] .nav-caret { transform: rotate(180deg); }
+.nav-sub { list-style: none; }
+@media (min-width: 901px) {
+  .nav-sub {
+    position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%);
+    min-width: 150px; padding: 8px; display: none;
+    background: #fffaf4; border: 1px solid var(--line-soft, rgba(0,0,0,.08)); border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(0,0,0,.12);
+  }
+  .nav-sub::before { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px; } /* 滑鼠移過去不會斷掉 */
+  .nav-group[aria-expanded="true"] + .nav-sub { display: block; }
+  @media (hover: hover) { .has-sub:hover > .nav-sub { display: block; } }
+  .nav-sub a { display: block; padding: 9px 14px; border-radius: 9px; font-size: 15px; }
+  .nav-sub a::after { display: none; }
+  .nav-sub a:hover, .nav-sub a:focus-visible { background: #fff1e5; }
+  .nav-sub a[aria-current="page"] { color: var(--red-ink); font-weight: 700; background: #fff1e5; }
+}
+/* 手機：分組清單，每組標題＋兩欄連結 */
+@media (max-width: 900px) {
+  .menu-open .nav-links { padding-bottom: 6px; }
+  .menu-open .nav-links > li { border-top: 1px solid rgba(0,0,0,.1); }
+  .menu-open .nav-links > li > a { border-top: 0; }
+  .nav-group { width: 100%; padding: 14px 0 4px; font-size: 13px; letter-spacing: .08em; color: var(--ink-soft); cursor: default; pointer-events: none; }
+  .nav-group::after, .nav-caret, .nav-sub a::after { display: none; }
+  .nav-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; padding-bottom: 6px; }
+  .menu-open .nav-sub a { border-top: 0; padding: 9px 0; }
+  .nav-sub a[aria-current="page"] { color: var(--red-ink); font-weight: 700; }
 }
 
 /* 內頁開場區：精簡版（標題一行、留白縮小），所有頁面、手機與電腦都一樣 */

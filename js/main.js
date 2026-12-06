@@ -22,19 +22,28 @@ const LINKS = {
   giving:   'giving.html',
 };
 
-const NAV = [
-  { href: 'about.html',   label: '關於我們' },
-  { href: 'history.html', label: '教會歷史' },
-  { href: 'worship.html', label: '聚會資訊' },
-  { href: 'bulletin.html', label: '週報' },
-  { href: 'media.html',   label: '講道靈修' },
-  { href: 'groups.html',  label: '團契小組' },
-  { href: 'prayer.html',  label: '禱告 144' },
-  { href: 'rebuild.html', label: '建堂計劃' },
-  { href: 'photos.html',  label: '相簿' },
-  { href: 'news.html',    label: '最新消息' },
-  { href: 'giving.html',  label: '奉獻' },
+/* 選單：分成幾類，桌機是下拉、手機是分組清單 */
+const NAV_GROUPS = [
+  { label: '認識我們', items: [
+    { href: 'about.html',   label: '關於我們' },
+    { href: 'history.html', label: '教會歷史' },
+    { href: 'rebuild.html', label: '建堂計劃' },
+  ] },
+  { label: '聚會', items: [
+    { href: 'visit.html',   label: '第一次來' },
+    { href: 'worship.html', label: '聚會資訊' },
+    { href: 'groups.html',  label: '團契小組' },
+    { href: 'prayer.html',  label: '禱告 144' },
+  ] },
+  { label: '講道與資源', items: [
+    { href: 'media.html',    label: '講道靈修' },
+    { href: 'bulletin.html', label: '週報' },
+    { href: 'photos.html',   label: '相簿' },
+  ] },
+  { href: 'news.html',   label: '最新消息' },
+  { href: 'giving.html', label: '奉獻' },
 ];
+const NAV = NAV_GROUPS.flatMap(g => g.items || [g]);   // 頁尾「網站導覽」用
 
 /* 圖示（線條風格；社群為品牌標誌簡化版） */
 const svg = (d, fill = false) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'}>${d}</svg>`;
@@ -60,8 +69,14 @@ const PIXEL_CROSS = `
 
 function renderHeader() {
   const here = location.pathname.split('/').pop() || 'index.html';
-  const links = NAV.map(n =>
-    `<li><a href="${n.href}"${n.href === here ? ' aria-current="page"' : ''}>${n.label}</a></li>`
+  const cur = h => (h === here ? ' aria-current="page"' : '');
+  const caret = '<svg class="nav-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const links = NAV_GROUPS.map((g, i) => g.items
+    ? `<li class="has-sub${g.items.some(n => n.href === here) ? ' is-current' : ''}">
+        <button type="button" class="nav-group" aria-expanded="false" aria-controls="nav-sub-${i}">${g.label}${caret}</button>
+        <ul class="nav-sub" id="nav-sub-${i}">${g.items.map(n => `<li><a href="${n.href}"${cur(n.href)}>${n.label}</a></li>`).join('')}</ul>
+      </li>`
+    : `<li><a href="${g.href}"${cur(g.href)}>${g.label}</a></li>`
   ).join('');
   const el = document.createElement('header');
   el.className = 'site-header';
@@ -81,6 +96,22 @@ function renderHeader() {
     const open = el.classList.toggle('menu-open');
     btn.setAttribute('aria-expanded', open);
   });
+
+  // 下拉：點一下開／關，一次只開一個；點外面或按 Esc 收起
+  const groups = [...el.querySelectorAll('.nav-group')];
+  const closeAll = except => groups.forEach(b => b !== except && b.setAttribute('aria-expanded', 'false'));
+  groups.forEach(b => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    closeAll(b);
+    b.setAttribute('aria-expanded', String(open));
+  }));
+  document.addEventListener('click', e => { if (!e.target.closest('.has-sub')) closeAll(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const open = groups.find(b => b.getAttribute('aria-expanded') === 'true');
+    if (open) { closeAll(); open.focus(); }
+  });
+  el.addEventListener('focusout', e => { if (!el.contains(e.relatedTarget)) closeAll(); });
 }
 
 function renderFooter() {
