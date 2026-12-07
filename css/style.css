@@ -1886,3 +1886,7 @@ section.pad.on-white::after { right: max(12px, calc(50% - 620px)); top: 18px; wi
 .rm-gmap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: sepia(.18) saturate(.95); }
 .rm-gmap .rm-main { right: auto; left: 14px; top: auto; bottom: 14px; max-width: calc(100% - 28px); }
 @media (max-width: 520px) { .rm-gmap .rm-main { left: 10px; bottom: 10px; } .rm-gmap .rm-main small { display: block; } }
+/* 交通方式圖示 */
+.vt-trans dt { display: flex; align-items: flex-start; gap: 8px; }
+.vt-ico { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-top: -1px; border-radius: 50%; border: var(--stk-w) solid var(--stk); background: #fff; }
+.vt-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--red-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

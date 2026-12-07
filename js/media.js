@@ -116,6 +116,21 @@
       <span class="md-go" aria-hidden="true">▶</span></button>${x.tw ? `
       <button type="button" class="md-tw" data-play data-v="${x.tw}" data-title="${t}（台語）" aria-label="台語禮拜：${esc(x.title)}">台語</button>` : ''}</li>`;
   };
+  /* 舊網站／YouTube 封存只到 2025；之後的主日由直播清單＋週報講題補上 */
+  (() => {
+    const have = new Set(D.sermons.map(x => x.date));
+    const bul = Object.fromEntries((window.BULLETINS || []).map(b => [b.date, b]));
+    const add = Object.keys(live).filter(d => d <= today && !have.has(d)).flatMap(d => {
+      const w = live[d], b = bul[d] || {};
+      const main = w['華語'] || w['台語'] || Object.values(w).find(v => v && v.id);
+      if (!main) return [];
+      return [{
+        date: d, id: main.id, tw: w['華語'] && w['台語'] ? w['台語'].id : undefined,
+        title: b.title || main.title || '主日禮拜', who: b.speaker || '', verse: b.scripture || null,
+      }];
+    });
+    D.sermons = add.concat(D.sermons).sort((x, y) => y.date.localeCompare(x.date));
+  })();
   listing('sm', D.sermons, row);
   listing('dv', D.devotions, row);
 
