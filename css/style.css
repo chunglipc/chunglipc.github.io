@@ -2132,3 +2132,15 @@ details.hist-roll[open] > ol { animation: hr-open .3s ease both; }
 .team-list li { padding: 14px 18px; border-radius: 16px; background: #fff; border: 1.5px solid var(--line-soft); }
 .team-list .r { display: block; font-size: 14px; color: var(--ink-soft); }
 .team-list b { font-size: 18px; font-weight: 900; }
+/* 歷史照片牆（js/archive.js） */
+.ex-gal-h { font-size: 16px; font-weight: 900; margin: 30px 0 12px; color: var(--ink-soft); letter-spacing: .04em; }
+.ex-gal-h::before { content: "📷 "; }
+.archive.masonry { columns: 3 200px; column-gap: 12px; }
+.archive .ph { margin-bottom: 12px; border-radius: 12px; }
+.archive-wide.masonry { columns: 1; }
+.archive-portraits.masonry { columns: 5 150px; }
+.ex-acc .archive { padding: 0 22px 22px; }
+@media (max-width: 700px) { .archive.masonry { columns: 2; } .archive-wide.masonry { columns: 1; } .archive-portraits.masonry { columns: 3; } .ex-acc .archive { padding: 0 14px 14px; } }
+.archive-portraits .ph { background: #fff; }
+.archive-portraits .ph-cap { position: static; opacity: 1; transform: none; background: none; color: var(--ink); padding: 8px 10px 10px; font-size: 14px; line-height: 1.45; }
+@media (max-width: 700px) { .archive-portraits.masonry { columns: 2; } .archive-portraits .ph-cap { font-size: 13px; } }
