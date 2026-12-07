@@ -2090,3 +2090,12 @@ details.hist-roll[open] > ol { animation: hr-open .3s ease both; }
 .nc.is-waiting .nc-load { display: none; }
 .nc:not(.is-loading) .nc-load { visibility: hidden; }
 @media (max-width: 700px) { .nc-stage { height: 68svh; max-height: 560px; min-height: 360px; } }
+
+/* 交通方式：台鐵藍、機捷紫、開車橘 */
+.vt-trans dt.t-tra { --tc: #1f5fae; }
+.vt-trans dt.t-mrt { --tc: #8246af; }
+.vt-trans dt.t-car { --tc: #e07018; }
+.vt-trans dt[class^="t-"] { color: var(--tc); align-items: center; }
+.vt-trans dt[class^="t-"] .vt-ico { border-color: var(--tc); background: var(--tc); margin-top: 0; }
+.vt-trans dt[class^="t-"] .vt-ico svg { stroke: #fff; }
+.vt-trans dd { align-self: center; }
