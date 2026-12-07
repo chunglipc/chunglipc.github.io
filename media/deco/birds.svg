@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 80" fill="none" stroke="#2e2622" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 雲 -->
+  <path d="M86 66 H160 a14 14 0 0 0 -8 -26 a20 20 0 0 0 -36 -6 a14 14 0 0 0 -24 14 a10 10 0 0 0 -6 18 Z" fill="#fff9f1"/>
+  <!-- 飛鳥 -->
+  <path d="M14 30 q9 -10 18 0 q9 -10 18 0" stroke="#c94c0a"/>
+  <path d="M52 12 q6 -7 12 0 q6 -7 12 0"/>
+  <path d="M36 52 q5 -6 10 0 q5 -6 10 0" stroke-width="2.6"/>
+</svg>
