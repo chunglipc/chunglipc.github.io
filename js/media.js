@@ -11,6 +11,13 @@
       { list: 'PLL_HL6hbmoFhRZcnnKL5BjuBM_HTQK26T', v: 'y4krnEc2i78', t: '禱告的操練系列', who: '陳克安牧師', n: 10 },
       { list: 'PLL_HL6hbmoFgwp29KCqsaZ1cP77JRyyqy', v: 'FuUe7Jj5h7w', t: '認識神的聲音', who: '中壢教會', n: 4 },
     ],
+    /* 裝備課程（單支影片；資料來源：教會 Wix 網站「裝備課程」頁，標題取自 YouTube） */
+    training: [
+      { v: 'FLHZ610N9LA', t: '十個改變生命的屬靈操練', who: '長執同工訓練・陳克安牧師' },
+      { v: '2VJG7AJ3BqU', t: '司會訓練：如何作個稱職的司會？', who: '長執同工訓練・陳克安牧師' },
+      { v: 'jmpto9SZhM8', t: '5 指禱告法', who: 'RPG 禱告' },
+      { v: 'NB1g3yhrh8k', t: 'RPG 復興禱告小組示範影片', who: 'RPG 禱告' },
+    ],
     courses: [
       { list: 'PLL_HL6hbmoFjHqO8YnteAIRaC3g1tiA89', v: 'Yl1TwTTjk0k', t: '靈命更新課程', n: 3 },
       { list: 'PLL_HL6hbmoFihlnWrWBXFNV0vZ3iS_HzZ', v: 'o3Eeh7bY91o', t: '小組課程：屬靈家長', who: '陳克安牧師', n: 4 },
@@ -137,8 +144,8 @@
   /* ---------- 播放清單卡片 ---------- */
   document.querySelectorAll('[data-playlists]').forEach(g => {
     g.innerHTML = PLAYLISTS[g.dataset.playlists].map(p => `
-      <button type="button" class="md-card" data-play data-list="${p.list}" data-title="${esc(p.t)}">
-        <span class="md-thumb"><img src="${thumb(p.v)}" alt="" loading="lazy" width="320" height="180"><i>▶</i><em>${p.n} 集</em></span>
+      <button type="button" class="md-card" data-play ${p.list ? `data-list="${p.list}"` : `data-v="${p.v}"`} data-title="${esc(p.t)}">
+        <span class="md-thumb"><img src="${thumb(p.v)}" alt="" loading="lazy" width="320" height="180"><i>▶</i>${p.n ? `<em>${p.n} 集</em>` : ''}</span>
         <b>${esc(p.t)}</b>${p.who ? `<small>${esc(p.who)}</small>` : ''}
       </button>`).join('');
   });
