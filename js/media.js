@@ -45,15 +45,15 @@
     ],
     /* 影音專欄（videos.html）：新頻道 @clpc_church 的播放清單 */
     live: [
-      { list: 'PLbNPhdWaXbY_m5OQ-484iglhtPq2QKCwi', v: 'exh6STTt0vQ', t: '2026 主日禮拜', n: 100 },
-      { list: 'PLbNPhdWaXbY-Xb46r68JXlgOFpiPkNn01', v: 'i85wpkh8ngw', t: '2026 禱告會', n: 25 },
-      { list: 'PLbNPhdWaXbY9LpEUBIwjTF-cmoKprqb0R', v: 'NZKNalyYQ-o', t: '2025 主日禮拜', n: 96 },
-      { list: 'PLbNPhdWaXbY_21ZJQUagEYXpuKAT7ZWLA', v: 'TDcp-htQW2w', t: '2025 禱告會', n: 49 },
-      { list: 'PLbNPhdWaXbY-NM1GNJefmyziGvs3TbrZt', v: 'k42qOmI4NW4', t: '2024 主日禮拜', n: 99 },
-      { list: 'PLbNPhdWaXbY_jYjFWRn2g1OyXANw35dFT', v: 'VMnaENdZYzY', t: '2023 主日禮拜', n: 94 },
-      { list: 'PLbNPhdWaXbY8LXZbwbwSg6knWWjRbRMQY', v: 'ckzGn66Tf2U', t: '2022 主日禮拜', n: 59 },
-      { list: 'PLbNPhdWaXbY8SyLgA3AeeH5ulDycacKEr', v: 'zH3nEuw_3Qg', t: '2022 禱告會', n: 52 },
-      { list: 'PLbNPhdWaXbY97IKBYRhJwAIMatxLPGjrF', v: 'lUykEqZ8bRU', t: '2021 禱告會', n: 30 },
+      { list: 'PLbNPhdWaXbY_m5OQ-484iglhtPq2QKCwi', v: 'exh6STTt0vQ', t: '2026 主日禮拜' },
+      { list: 'PLbNPhdWaXbY-Xb46r68JXlgOFpiPkNn01', v: 'i85wpkh8ngw', t: '2026 禱告會' },
+      { list: 'PLbNPhdWaXbY9LpEUBIwjTF-cmoKprqb0R', v: 'NZKNalyYQ-o', t: '2025 主日禮拜' },
+      { list: 'PLbNPhdWaXbY_21ZJQUagEYXpuKAT7ZWLA', v: 'TDcp-htQW2w', t: '2025 禱告會' },
+      { list: 'PLbNPhdWaXbY-NM1GNJefmyziGvs3TbrZt', v: 'k42qOmI4NW4', t: '2024 主日禮拜' },
+      { list: 'PLbNPhdWaXbY_jYjFWRn2g1OyXANw35dFT', v: 'VMnaENdZYzY', t: '2023 主日禮拜' },
+      { list: 'PLbNPhdWaXbY8LXZbwbwSg6knWWjRbRMQY', v: 'ckzGn66Tf2U', t: '2022 主日禮拜' },
+      { list: 'PLbNPhdWaXbY8SyLgA3AeeH5ulDycacKEr', v: 'zH3nEuw_3Qg', t: '2022 禱告會' },
+      { list: 'PLbNPhdWaXbY97IKBYRhJwAIMatxLPGjrF', v: 'lUykEqZ8bRU', t: '2021 禱告會' },
     ],
     talk: [
       { list: 'PLbNPhdWaXbY9Nsr85SHunB6B5-Bw_JiyY', v: 'F-JFfbUOOwo', t: '牧師聊聊天', n: 25 },
@@ -150,7 +150,7 @@
     frame.classList.add('is-list');
     frame.innerHTML = `<ol class="md-eps">${items.map(([v, t], i) => `
       <li><button type="button" data-ep data-v="${v}" data-list="${list}" data-title="${esc(t)}">
-        <img src="${thumb(v)}" alt="" loading="lazy" width="160" height="90"><span><small>第 ${i + 1} 集</small>${esc(t)}</span></button></li>`).join('')}</ol>`;
+        <img src="${thumb(v)}" alt="" loading="lazy" width="160" height="90"><span><small>第 ${items.length - i} 集</small>${esc(t)}</span></button></li>`).join('')}</ol>`;
     frame.scrollTop = 0;
     document.getElementById('md-player-t').textContent = `${title}（${items.length} 集）`;
     document.getElementById('md-player-yt').href = `https://www.youtube.com/playlist?list=${list}`;
