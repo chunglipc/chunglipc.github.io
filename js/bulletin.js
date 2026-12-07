@@ -290,6 +290,18 @@
   const spread = rd.querySelector('.rd-spread');
   const thumbs = rd.querySelector('.rd-thumbs');
   let book = null, lastFocus = null, term = '', curPage = -1;
+  const tip = rd.querySelector('.rd-tip');
+  const jump = rd.querySelector('.rd-jump');
+  /* 捲動時浮出「第幾頁」，停下來一會兒就淡出 */
+  let tipT = 0;
+  stage.addEventListener('scroll', () => {
+    tip.classList.add('on'); clearTimeout(tipT);
+    tipT = setTimeout(() => tip.classList.remove('on'), 1200);
+  }, { passive: true });
+  jump.addEventListener('click', () => {
+    if (jump.dataset.to === 'last') goPage(book.pages.length - 1);
+    else stage.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
+  });
 
   /* ---------- 文字層：疊在圖片上的透明文字，可以選取、複製 ---------- */
   const textCache = {};
@@ -332,6 +344,10 @@
     if (k === curPage || !book) return;
     curPage = k;
     rd.querySelector('.rd-count').textContent = `第 ${k + 1} 張／共 ${book.pages.length} 張・原刊第 ${pno(book.pages[k])} 頁`;
+    tip.textContent = `${k + 1} / ${book.pages.length}　原刊 p.${pno(book.pages[k])}`;
+    const first = k === 0;
+    jump.dataset.to = first ? 'last' : 'top';
+    jump.innerHTML = first ? '到最後一頁 <span aria-hidden="true">↓</span>' : '回到第一頁 <span aria-hidden="true">↑</span>';
     thumbs.querySelectorAll('button').forEach((t, j) => {
       const on = j === k;
       t.classList.toggle('on', on); t.setAttribute('aria-selected', on);
@@ -350,11 +366,11 @@
     spread.innerHTML = book.pages.map(p =>
       `<div class="rd-page" data-p="${p}"><img alt="原刊第 ${pno(p)} 頁" decoding="async"><div class="rd-text"></div></div>`).join('');
     thumbs.innerHTML = book.pages.map((p, k) =>
-      `<button type="button" role="tab" data-k="${k}" aria-label="第 ${k + 1} 張，原刊第 ${pno(p)} 頁"><img src="${dir(book)}${p}" alt="" loading="lazy"><span>p.${pno(p)}</span></button>`).join('');
+      `<button type="button" role="tab" data-k="${k}" aria-label="第 ${k + 1} 張，原刊第 ${pno(p)} 頁">p.${pno(p)}</button>`).join('');
     const sk = skippedOf(book);
     const skip = document.getElementById('rd-skip');
     skip.hidden = !sk.length;
-    skip.textContent = sk.length ? `縮圖下方是原刊頁碼。第 ${sk.join('、')} 頁是奉獻報告或小組聯絡資料，不放上網站。` : '';
+    skip.textContent = sk.length ? `下方按鈕是原刊頁碼。第 ${sk.join('、')} 頁是奉獻報告或小組聯絡資料，不放上網站。` : '';
     lastFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     setView('img');
     rd.hidden = false;

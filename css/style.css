@@ -1928,3 +1928,21 @@ section.pad.on-white::after { right: max(12px, calc(50% - 620px)); top: 18px; wi
 .g-verse { margin-top: 6px; font-size: 13.5px; color: var(--ink-soft); font-style: normal; border-left: 3px solid var(--peach); padding-left: 10px; }
 .group:hover .g-more summary, .group:hover .g-more ul, .group:hover .g-verse { color: #fff; }
 .g-note { margin-top: 28px; text-align: center; font-size: 14px; color: var(--ink-soft); }
+
+/* 週報閱讀器：頁碼按鈕列（取代縮圖，省空間）＋浮動頁數與跳頁 */
+.rd-thumbs { gap: 6px; padding: 8px var(--gutter) 10px; border-top: 1px solid #fff2; scrollbar-width: none; }
+.rd-thumbs::-webkit-scrollbar { display: none; }
+.rd-thumbs button { width: auto; min-width: 44px; height: 34px; padding: 0 10px; border: 1.5px solid #fff4; border-radius: 999px; background: none; color: #fff; opacity: 1;
+  font-family: Inter, sans-serif; font-weight: 600; font-size: 14px; }
+.rd-thumbs button:hover { border-color: #fff; }
+.rd-thumbs button.on { background: var(--red-strong); border-color: var(--red-strong); color: #fff; }
+.rd-float { position: sticky; bottom: 4px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  width: min(860px, 100%); margin: 14px auto 0; pointer-events: none; }
+.rd-tip { padding: 6px 14px; border-radius: 999px; background: #000b; color: #fff; font-family: Inter, sans-serif; font-weight: 600; font-size: 14px;
+  opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }
+.rd-tip.on { opacity: 1; transform: none; }
+.rd-jump { pointer-events: auto; margin-left: auto; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid #1d1712;
+  background: #fff; color: #1d1712; font: inherit; font-weight: 800; font-size: 14.5px; cursor: pointer; box-shadow: 0 4px 0 #0009; }
+.rd-jump:hover { background: #ffe8d6; }
+.rd-stage { padding-bottom: 12px; }
+@media (prefers-reduced-motion: reduce) { .rd-tip { transition: none; } }
