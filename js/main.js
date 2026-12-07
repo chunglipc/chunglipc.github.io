@@ -24,6 +24,7 @@ const LINKS = {
 
 /* 選單：分成幾類，桌機是下拉、手機是分組清單 */
 const NAV_GROUPS = [
+  { href: 'news.html',   label: '最新消息' },
   { label: '認識我們', items: [
     { href: 'about.html',   label: '關於我們' },
     { href: 'history.html', label: '教會歷史' },
@@ -40,7 +41,6 @@ const NAV_GROUPS = [
     { href: 'bulletin.html', label: '週報' },
     { href: 'photos.html',   label: '相簿' },
   ] },
-  { href: 'news.html',   label: '最新消息' },
   { href: 'giving.html', label: '奉獻' },
 ];
 const NAV = NAV_GROUPS.flatMap(g => g.items || [g]);   // 頁尾「網站導覽」用
