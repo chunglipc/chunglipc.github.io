@@ -1768,3 +1768,9 @@ html.a11y-size-1 .hero3d-intro { zoom: 1.12; }
 
 /* 內頁標題下的英文副標，和中文標題留一點距離 */
 .page-hero .page-en { margin-top: 10px !important; line-height: 1.3; }
+
+/* 第一次來：交通方式 */
+.vt-trans{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:22px 0 4px;padding:18px 20px;border-radius:14px;background:rgba(0,0,0,.035)}
+.vt-trans dt{font-weight:700;white-space:nowrap;color:var(--red-ink)}
+.vt-trans dd{margin:0;line-height:1.75}
+@media (max-width:420px){.vt-trans{grid-template-columns:1fr;gap:2px}.vt-trans dd{margin-bottom:10px}}
