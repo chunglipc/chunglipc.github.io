@@ -1304,7 +1304,7 @@ a.chip { text-decoration: none; }
 .gv-card.build { background: linear-gradient(135deg, #2f5bd3 0%, #2649b8 55%, #1d3c9c 100%); box-shadow: 0 18px 40px -18px rgba(29, 60, 156, .55); }
 .gv-card::after { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,.12); pointer-events: none; }
 .gv-card-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; opacity: .9; }
-.gv-code { flex: none; padding: 1px 10px; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; }
+.gv-code { flex: none; align-self: flex-start; white-space: nowrap; padding: 1px 10px; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; }
 .gv-card-kind { font-size: 14px; opacity: .92; }
 .gv-card-kind b { display: block; font-size: 22px; font-weight: 900; opacity: 1; margin-bottom: 2px; }
 .gv-card-no { margin-top: auto; font-family: Inter, sans-serif; font-weight: 600; font-size: clamp(20px, 2.6vw, 30px); letter-spacing: .06em; white-space: nowrap; }
@@ -1890,3 +1890,14 @@ section.pad.on-white::after { right: max(12px, calc(50% - 620px)); top: 18px; wi
 .vt-trans dt { display: flex; align-items: flex-start; gap: 8px; }
 .vt-ico { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-top: -1px; border-radius: 50%; border: var(--stk-w) solid var(--stk); background: #fff; }
 .vt-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--red-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 窄版排版修正（2026-12 全站掃描） */
+.tilt-card.pastor .p-role { white-space: nowrap; }
+@media (max-width: 420px) {
+  /* 長按鈕在窄螢幕會折成兩行：改小圓角，看起來不會變成蛋形 */
+  .btn { border-radius: 20px; letter-spacing: .02em; padding: 12px 18px; justify-content: center; text-align: center; }
+}
+/* 行事曆月格：活動名稱可以換行，不要被切掉 */
+.fc .fc-daygrid-event { white-space: normal; align-items: flex-start; }
+.fc .fc-daygrid-event .fc-event-title { white-space: normal; overflow: visible; line-height: 1.3; }
+.fc .fc-daygrid-dot-event { flex-wrap: wrap; }
