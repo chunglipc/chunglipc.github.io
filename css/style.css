@@ -2030,3 +2030,35 @@ section.pad.on-white::after { right: max(12px, calc(50% - 620px)); top: 18px; wi
   .sec-title { margin-bottom: 32px; }
   .stack-title { font-size: clamp(26px, 7.6vw, 34px); }
 }
+
+/* 週報書架：可愛書本＋陰影（2026-12） */
+.shelf { padding-bottom: 0; box-shadow: 0 22px 26px -14px #3b2a2080, inset 0 -18px 22px -16px #3b2a2040; border-radius: 0 0 6px 6px; }
+.book::before { /* 書底下的接觸陰影 */
+  content: ""; position: absolute; left: 50%; bottom: -6px; width: calc(var(--D) * 1.25); height: 14px;
+  transform: translateX(calc(-50% + 3px)); border-radius: 50%;
+  background: radial-gradient(closest-side, #2a1d1666, #2a1d1600); pointer-events: none;
+  transition: opacity .3s, transform .3s;
+}
+.shelf:not(.dragging) .book:not(.open):hover::before { opacity: .55; transform: translateX(calc(-50% + 3px)) scale(.8); }
+.book.open::before { width: calc(var(--OW) * .9); left: calc(var(--OW) * .5); }
+.book .spine {
+  border-radius: 10px 10px 4px 4px;
+  background:
+    linear-gradient(180deg, #0000 22px, #fff6 22px, #fff6 26px, #0000 26px, #0000 calc(100% - 26px), #fff6 calc(100% - 26px), #fff6 calc(100% - 22px), #0000 calc(100% - 22px)),
+    linear-gradient(90deg, #0003, #fff4 16%, #fff0 42%, #0000 78%, #0003),
+    var(--bg);
+  box-shadow: inset 0 0 0 2px #2e262233, inset 0 -6px 0 #0000001a, 6px 8px 12px -4px #2a1d1659;
+  padding-top: 32px; padding-bottom: 30px; gap: 0;
+}
+.book .spine .sp-no { text-shadow: 0 2px 0 #ffffff55; }
+.book .spine .sp-title {
+  flex: 0 1 auto; min-height: 0; margin: 10px 0 auto; padding: 8px 3px; letter-spacing: .06em;
+  background: #fffaf0e6; color: #2e2622; border-radius: 99px;
+  box-shadow: 0 0 0 2px #2e262226, 0 2px 0 #2e26221f;
+}
+.book .spine .sp-who { margin-top: 8px; flex: none; letter-spacing: .06em; max-height: 34%; }
+.book .cover { border-radius: 3px 10px 10px 3px; overflow: hidden; box-shadow: 18px 16px 28px -10px #2a1d1666, 4px 4px 0 -1px #2e262233; }
+@media (max-width: 700px) {
+  .book .spine { padding-top: 28px; padding-bottom: 26px; }
+  .book .spine .sp-title { padding: 6px 2px; }
+}
