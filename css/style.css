@@ -2176,3 +2176,13 @@ html.a11y-motion .pm-line { stroke-dashoffset: 0; } html.a11y-motion .pm-pt { op
   .pm-scale text, .pm-n { font-size: 26px; }
   .pm-pt circle { r: 12px; }
 }
+/* 播放清單：集數清單 */
+.md-frame.is-list { aspect-ratio: auto; max-height: min(70vh, 640px); overflow-y: auto; background: #181818; }
+.md-eps { list-style: none; margin: 0; padding: 6px; }
+.md-eps button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border: 0; border-radius: 10px; background: none; color: #fff; text-align: left; font: inherit; font-size: 15px; line-height: 1.45; cursor: pointer; }
+.md-eps button:hover, .md-eps button:focus-visible { background: #ffffff1a; outline: none; }
+.md-eps img { flex: none; width: 128px; height: 72px; object-fit: cover; border-radius: 6px; background: #333; }
+.md-eps small { display: block; color: #ffd28a; font-size: 12.5px; }
+.md-back { flex: none; padding: 6px 12px; border: 1px solid #fff5; border-radius: 99px; background: none; color: #fff; font: inherit; font-size: 13.5px; cursor: pointer; }
+.md-back[hidden] { display: none; }
+@media (max-width: 600px) { .md-eps img { width: 104px; height: 58px; } .md-eps button { font-size: 14px; } }

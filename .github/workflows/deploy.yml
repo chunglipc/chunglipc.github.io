@@ -45,16 +45,17 @@ jobs:
           python -m pip install --quiet pymupdf pillow
           python tools/fetch-drive.py
           python tools/fetch-livestreams.py || echo "YouTube 直播清單暫時抓不到，沿用上一版"
+          python tools/fetch-playlists.py || echo "YouTube 播放清單暫時抓不到，沿用上一版"
           python tools/fetch-prayer.py || echo "禱告 144 的 Google 文件讀不到或格式不對，沿用上一版"
           # 建堂頁：月報文字直接用月初週報封底的文字；奉獻表格是圖片，有新的月初週報時才用 OCR 讀
           python tools/fetch-building-fund.py --report || echo "建堂月報整理失敗，沿用上一版"
           if python tools/fetch-building-fund.py --need; then
             sudo apt-get install -y -qq tesseract-ocr > /dev/null && python tools/fetch-building-fund.py || echo "建堂奉獻表格讀不到，沿用上一版"
           fi
-          if [ -n "$(git status --porcelain media/bulletin js/bulletins.js js/livestreams.js js/prayer-data.js rebuild.html)" ]; then
+          if [ -n "$(git status --porcelain media/bulletin js/bulletins.js js/livestreams.js js/playlist-items.js js/prayer-data.js rebuild.html)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add media/bulletin js/bulletins.js js/livestreams.js js/prayer-data.js rebuild.html
+            git add media/bulletin js/bulletins.js js/livestreams.js js/playlist-items.js js/prayer-data.js rebuild.html
             git commit -m "自動更新週報、直播、禱告 144、建堂月報與奉獻"
             git pull --rebase && git push
           fi

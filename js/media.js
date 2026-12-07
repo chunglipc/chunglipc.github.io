@@ -30,10 +30,10 @@
       { list: 'PLL_HL6hbmoFg3azzeLMxOOoyQCcZwCCxW', v: 'maMZWbm6U9Y', t: '主導文系列', who: '陳宏文牧師', n: 4 },
     ],
     series: [
-      { list: 'PLL_HL6hbmoFjsxOK7IOIiJoyBrPts-ug1', v: 'du0VhtZyErk', t: '申命記系列證道', n: 12 },
+      { list: 'PLL_HL6hbmoFjsxOK7IOIiJoyBrPts-ug1', v: 'du0VhtZyErk', t: '申命記系列證道', n: 9 },
       { list: 'PLL_HL6hbmoFgMquiGNfL7HyFse-3IJicz', v: 'fgouo7n_Woo', t: '十誡專題', n: 4 },
       { list: 'PLL_HL6hbmoFil8boIY3S9Km07MsL8j-B4', v: 'xFrf02D3WiY', t: '但以理書系列', n: 9 },
-      { list: 'PLL_HL6hbmoFhP1I2XEuUQo_FyS77shNpE', v: 'oPiQQnuHTM4', t: '啟示錄', n: 7 },
+      { list: 'PLL_HL6hbmoFhP1I2XEuUQo_FyS77shNpE', v: 'oPiQQnuHTM4', t: '啟示錄', n: 6 },
       { list: 'PLL_HL6hbmoFjnVSGrdbxPDO-EHtsvNNk7', v: 'MoiKST2C9vk', t: '尼希米系列', n: 13 },
       { list: 'PLL_HL6hbmoFgpMl8A8rpsxSN019yEmy8W', v: 'vb5ouTEftLE', t: '敬拜生活系列', who: '陳克安牧師', n: 3 },
     ],
@@ -50,21 +50,21 @@
       { list: 'PLbNPhdWaXbY9LpEUBIwjTF-cmoKprqb0R', v: 'NZKNalyYQ-o', t: '2025 主日禮拜', n: 96 },
       { list: 'PLbNPhdWaXbY_21ZJQUagEYXpuKAT7ZWLA', v: 'TDcp-htQW2w', t: '2025 禱告會', n: 49 },
       { list: 'PLbNPhdWaXbY-NM1GNJefmyziGvs3TbrZt', v: 'k42qOmI4NW4', t: '2024 主日禮拜', n: 99 },
-      { list: 'PLbNPhdWaXbY_jYjFWRn2g1OyXANw35dFT', v: 'VMnaENdZYzY', t: '2023 主日禮拜', n: 96 },
-      { list: 'PLbNPhdWaXbY8LXZbwbwSg6knWWjRbRMQY', v: 'ckzGn66Tf2U', t: '2022 主日禮拜', n: 145 },
-      { list: 'PLbNPhdWaXbY8SyLgA3AeeH5ulDycacKEr', v: 'zH3nEuw_3Qg', t: '2022 禱告會', n: 66 },
-      { list: 'PLbNPhdWaXbY97IKBYRhJwAIMatxLPGjrF', v: 'lUykEqZ8bRU', t: '2021 禱告會', n: 48 },
+      { list: 'PLbNPhdWaXbY_jYjFWRn2g1OyXANw35dFT', v: 'VMnaENdZYzY', t: '2023 主日禮拜', n: 94 },
+      { list: 'PLbNPhdWaXbY8LXZbwbwSg6knWWjRbRMQY', v: 'ckzGn66Tf2U', t: '2022 主日禮拜', n: 59 },
+      { list: 'PLbNPhdWaXbY8SyLgA3AeeH5ulDycacKEr', v: 'zH3nEuw_3Qg', t: '2022 禱告會', n: 52 },
+      { list: 'PLbNPhdWaXbY97IKBYRhJwAIMatxLPGjrF', v: 'lUykEqZ8bRU', t: '2021 禱告會', n: 30 },
     ],
     talk: [
       { list: 'PLbNPhdWaXbY9Nsr85SHunB6B5-Bw_JiyY', v: 'F-JFfbUOOwo', t: '牧師聊聊天', n: 25 },
       { list: 'PLbNPhdWaXbY_XdB-EOzRqQmTQheBoF1Av', v: 'ANPsRf9Fly0', t: 'Ya 牧師！', n: 2 },
+      { list: 'PLbNPhdWaXbY_7pa98sO4yuDlF0htPZDHl', v: 'Y5Vkf7zDrl8', t: '10 問安', n: 13 },
     ],
     review: [
       { list: 'PLbNPhdWaXbY87_pceBVUgcZ84E0tmKhJ9', v: 'vCPrAS7wuGs', t: '中壢教會影片集錦', n: 31 },
       { list: 'PLbNPhdWaXbY97MVGykAgUZ6R23_HFzXoz', v: 'dcJphHWN56g', t: '建堂', n: 6 },
       { list: 'PLbNPhdWaXbY-lo15RGYHdk9hJNarkn4z-', v: 'FjQTvLyrY-Q', t: '團契活動', n: 10 },
       { list: 'PLbNPhdWaXbY-bwlB7NqJrOGWoQdCKFb0p', v: 'hPepsIa_CEY', t: '兒童主日學', n: 11 },
-      { list: 'PLbNPhdWaXbY_7pa98sO4yuDlF0htPZDHl', v: 'Y5Vkf7zDrl8', t: '10 問安', n: 13 },
       { list: 'PLbNPhdWaXbY8VJ_YDrO9OLLUvmkrKYIRW', v: 'sq0F3g11_SQ', t: '新媒體小組訪談集', n: 6 },
       { list: 'PLbNPhdWaXbY-9_1TXWIAkqdOJrIGkYiFS', v: 'Lh80nPjd99Y', t: '2022 聖誕節', n: 5 },
       { list: 'PLbNPhdWaXbY9VQblSQ_dc6kvPrS9u5FM4', v: 'BP0Us4w1I3I', t: '2021 聖誕節活動', n: 12 },
@@ -99,17 +99,63 @@
   function close() {
     player.hidden = true;
     frame.innerHTML = '';
+    frame.classList.remove('is-list');
+    if (typeof back !== 'undefined') back.hidden = true;
     document.body.style.overflow = '';
     if (lastFocus) lastFocus.focus();
   }
   player.addEventListener('click', e => { if (e.target === player || e.target.closest('.md-x')) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !player.hidden) close(); });
   document.addEventListener('click', e => {
+    const ep = e.target.closest('[data-ep]');
+    if (ep) {                                   // 集數清單裡點一集
+      const { v, list } = ep.dataset;
+      frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v}?list=${list}&autoplay=1&rel=0" title="${esc(ep.dataset.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      frame.classList.remove('is-list');
+      document.getElementById('md-player-t').textContent = ep.dataset.title;
+      document.getElementById('md-player-yt').href = `https://www.youtube.com/watch?v=${v}&list=${list}`;
+      back.hidden = false;
+      return;
+    }
+    if (e.target.closest('.md-back')) { showList(curList); return; }
     const b = e.target.closest('[data-play]');
     if (!b) return;
     e.preventDefault();
-    play({ v: b.dataset.v, list: b.dataset.list, title: b.dataset.title });
+    if (b.dataset.list) openList(b); else play({ v: b.dataset.v, title: b.dataset.title });
   });
+
+  /* ---------- 播放清單：多集先列出每一集，只有一集就直接播 ---------- */
+  const back = Object.assign(document.createElement('button'), { type: 'button', className: 'md-back', textContent: '← 全部集數', hidden: true });
+  player.querySelector('.md-player-head').prepend(back);
+  let itemsReady, curList;
+  const loadItems = () => itemsReady ||= new Promise(res => {
+    if (window.PLAYLIST_ITEMS) return res();
+    const sc = Object.assign(document.createElement('script'), { src: 'js/playlist-items.js' });
+    sc.onload = sc.onerror = () => res();
+    document.head.append(sc);
+  });
+  async function openList(b) {
+    await loadItems();
+    const list = b.dataset.list, items = (window.PLAYLIST_ITEMS || {})[list] || [];
+    if (items.length === 1) return play({ v: items[0][0], title: b.dataset.title });
+    if (!items.length) return play({ list, title: b.dataset.title });   // 清單資料還沒抓到：整個清單直接播
+    curList = { list, title: b.dataset.title, items };
+    lastFocus = document.activeElement;
+    showList(curList);
+    player.hidden = false;
+    document.body.style.overflow = 'hidden';
+    player.querySelector('.md-x').focus();
+  }
+  function showList({ list, title, items }) {
+    frame.classList.add('is-list');
+    frame.innerHTML = `<ol class="md-eps">${items.map(([v, t], i) => `
+      <li><button type="button" data-ep data-v="${v}" data-list="${list}" data-title="${esc(t)}">
+        <img src="${thumb(v)}" alt="" loading="lazy" width="160" height="90"><span><small>第 ${i + 1} 集</small>${esc(t)}</span></button></li>`).join('')}</ol>`;
+    frame.scrollTop = 0;
+    document.getElementById('md-player-t').textContent = `${title}（${items.length} 集）`;
+    document.getElementById('md-player-yt').href = `https://www.youtube.com/playlist?list=${list}`;
+    back.hidden = true;
+  }
 
   /* ---------- 最新主日禮拜（直播） ---------- */
   const live = window.LIVESTREAMS || {};
