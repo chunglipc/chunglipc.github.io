@@ -55,7 +55,13 @@
 <!-- ===== HERO：3D 新堂導覽（拖曳旋轉、點 A–E 熱點） ===== -->
 <section class="hero3d" data-hero3d aria-label="新堂 3D 導覽">
   <div class="hero3d-view">
-  <div class="hero3d-stage"></div>
+  <div class="hero3d-stage">
+    <!-- 3D 載入前、或裝置不支援 3D 時顯示的靜態圖（由同一個 3D 場景輸出） -->
+    <picture class="hero3d-poster">
+      <source media="(max-width: 700px)" srcset="media/hero3d-poster-m.webp" width="750" height="880">
+      <img src="media/hero3d-poster.webp" width="1600" height="1012" alt="中壢長老教會舊堂 3D 模型" fetchpriority="high" decoding="async">
+    </picture>
+  </div>
   <div class="hero3d-pins"></div>
   <div class="hero3d-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 

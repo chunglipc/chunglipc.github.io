@@ -2,11 +2,19 @@
    首頁 3D 新堂模型（Three.js）
    - 拖曳旋轉視角、點選 A–E 熱點跳到對應介紹
    - 新堂：先顯示程式畫的示意模型，切到「新堂」時才下載建築師模型
-     （models/newchurch.glb，手機用 newchurch-m.glb），載好後自動替換。
-   - 模型載入共用 js/newchurch3d.js 的 loadNewChurch()。
+     （models/newchurch-m.glb，首頁顯示尺寸小，一律用輕量版），載好後自動替換。
+   - 模型載入共用 js/newchurch-model.js 的 loadNewChurch()。
+
+   效能（2026-12）：
+   - 先顯示靜態圖（media/hero3d-poster*.webp），頁面載完、瀏覽器閒置時才下載 Three.js
+   - 不支援 WebGL／省流量模式：只顯示靜態圖
+   - 街廓、舊堂、示意新堂各自合併成少數幾個網格（約 170 → 20 次繪製）
+   - 影子只在切換舊堂／新堂時重算；沒在動就不重畫；畫面外、背景分頁暫停
+   - 自動旋轉時手機限 30fps；太慢會自動降解析度
    ========================================================= */
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { webglOK, tier, reduceMotion, createLoop } from './three-perf.js';
+
+let THREE, OrbitControls, mergeGeometries;
 
 
 const COLORS = {
@@ -47,16 +55,22 @@ const place = pos => mode === 'old' ? oldPos(pos) : newPos(pos);
 
 
 async function init(root) {
+  [THREE, { OrbitControls }, { mergeGeometries }] = await Promise.all([
+    import('three'),
+    import('three/addons/controls/OrbitControls.js'),
+    import('three/addons/utils/BufferGeometryUtils.js'),
+  ]);
   const stage = root.querySelector('.hero3d-stage');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
+  const reduce = reduceMotion();
 
   /* ---------- 場景 ---------- */
   // 手機：降低解析度、關閉陰影，省電不發燙
-  const LITE = matchMedia('(max-width: 900px), (pointer: coarse)').matches || navigator.connection?.saveData;
+  const T = tier(), LITE = T < 2;
   const renderer = new THREE.WebGLRenderer({ antialias: !LITE, alpha: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
   renderer.shadowMap.enabled = !LITE;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;      // r185 的 PCFSoft 已停用，本來就會退回 PCF
+  renderer.shadowMap.autoUpdate = false;            // 場景不動，影子只在切換模型時重算
+  renderer.shadowMap.needsUpdate = true;
   stage.append(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -74,7 +88,10 @@ async function init(root) {
 
   const world = new THREE.Group();
   scene.add(world);
-  buildCity(world, LITE ? 3 : 4); // 手機少畫一圈街廓
+  const city = new THREE.Group();
+  buildCity(city, LITE ? 3 : 4); // 手機少畫一圈街廓
+  bake(city);
+  world.add(city);
 
   // 新堂外層群組：先放示意模型，之後換成建築師模型（同樣大小、位置，熱點不用改）
   const sketch = buildChurch();
@@ -84,15 +101,17 @@ async function init(root) {
   let realLoading = false;
   function loadReal() {
     if (realLoading) return; realLoading = true;
-    import('./newchurch3d.js').then(m => m.loadNewChurch()).then(model => {
+    import('./newchurch-model.js').then(m => m.loadNewChurch(m.MODEL_LITE)).then(model => {
       const b = new THREE.Box3().setFromObject(model), sz = b.getSize(new THREE.Vector3());
       const k = (sketchBox.max.y - sketchBox.min.y) / sz.y;
       model.scale.setScalar(k);
       const c = b.getCenter(new THREE.Vector3()), sc = sketchBox.getCenter(new THREE.Vector3());
       model.position.set(sc.x - c.x * k, sketchBox.min.y - b.min.y * k, sc.z - c.z * k);
-      model.traverse(o => { if (o.isMesh) { o.castShadow = !LITE; o.receiveShadow = !LITE; } });
+      model.traverse(o => { if (o.isMesh) { o.castShadow = !LITE && !o.userData.glass; o.receiveShadow = !LITE; } });
       newChurch.remove(sketch);
+      sketch.traverse(o => { o.geometry?.dispose(); });
       newChurch.add(model);
+      renderer.shadowMap.needsUpdate = true; dirty = true; loop.kick();
     }).catch(err => console.warn('新堂模型載入失敗，保留示意模型', err));
   }
   const oldChurch = buildOldChurch();
@@ -126,11 +145,12 @@ async function init(root) {
   renderer.domElement.style.touchAction = 'pan-y'; // 手機上下滑仍可捲動頁面，左右滑旋轉
 
   let userTouched = false;
+  let interacting = false;
   controls.addEventListener('start', () => {
-    userTouched = true; controls.autoRotate = false;
-    root.classList.add('is-dragging');
+    userTouched = true; controls.autoRotate = false; interacting = true;
+    root.classList.add('is-dragging'); loop.kick();
   });
-  controls.addEventListener('end', () => root.classList.remove('is-dragging'));
+  controls.addEventListener('end', () => { interacting = false; root.classList.remove('is-dragging'); loop.kick(); });
 
   /* ---------- 熱點 ---------- */
   const pinLayer = root.querySelector('.hero3d-pins');
@@ -170,10 +190,11 @@ async function init(root) {
     pinLayer.classList.add('hide');
     to.visible = true;
     grow = { from, to, t0: performance.now(), dur: reduce ? 1 : 1400 };
+    loop.kick();
   }));
   areaBtns.forEach(b => b.addEventListener('click', () => select(b.dataset.area)));
   root.querySelector('.hero3d-reset')?.addEventListener('click', () => {
-    select(null); turnTo(Math.PI / 4); controls.autoRotate = !reduce; userTouched = false;
+    select(null); turnTo(Math.PI / 4); controls.autoRotate = !reduce; userTouched = false; loop.kick();
   });
   card.querySelector('.close').addEventListener('click', () => select(null));
 
@@ -202,11 +223,14 @@ async function init(root) {
     let d = theta - sph.theta;
     d = Math.atan2(Math.sin(d), Math.cos(d)); // 走最短路徑
     tween = { from: sph.theta, to: sph.theta + d, t0: performance.now(), dur: reduce ? 1 : 900, sph };
+    loop.kick();
   }
 
   /* ---------- 尺寸 ---------- */
+  let dirty = true, loop = null;
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
     renderer.setSize(w, h, false);
     const aspect = w / h;
     const wide = aspect > 1.15;
@@ -218,27 +242,24 @@ async function init(root) {
     camera.left = -hw - sx; camera.right = hw - sx;
     camera.top = hh + sy; camera.bottom = -hh + sy;
     camera.updateProjectionMatrix();
+    dirty = true; loop?.kick();
   }
-  new ResizeObserver(resize).observe(stage);
-  resize();
 
-  /* ---------- 動畫 ---------- */
-  let visible = true;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) loop(); }).observe(root);
-
+  /* ---------- 動畫：只在需要時繪製 ---------- */
   const v = new THREE.Vector3();
-  let running = false;
-  function loop() {
-    if (running) return;
-    running = true;
-    const tick = now => {
-      if (!visible) { running = false; return; }
+  loop = createLoop({
+    renderer, el: root,
+    maxDpr: Math.min(devicePixelRatio, LITE ? 1.5 : 2), minDpr: LITE ? 0.85 : 1,
+    ambientFps: LITE ? 30 : 60,
+    frame(now, dt) {
+      let busy = 0;
       if (tween) {
         const k = Math.min(1, (now - tween.t0) / tween.dur);
         const e = 1 - Math.pow(1 - k, 3);
         tween.sph.theta = tween.from + (tween.to - tween.from) * e;
         camera.position.setFromSpherical(tween.sph).add(controls.target);
         if (k === 1) tween = null;
+        busy = 2;
       }
       if (grow) {
         const k = Math.min(1, (now - grow.t0) / grow.dur);
@@ -246,22 +267,33 @@ async function init(root) {
         grow.from.scale.y = Math.max(0.001, 1 - easeInOut(out));
         grow.to.scale.y = Math.max(0.001, easeOutBack(inn));
         marker.visible = k === 1;
+        renderer.shadowMap.needsUpdate = true;
         if (k === 1) { grow.from.visible = false; grow = null; pinLayer.classList.remove('hide'); }
+        busy = 2;
       }
-      if (!reduce) marker.position.y = place(MODES[mode].marker)[1] + Math.sin(now / 420) * 0.8;
-      controls.update();
+      // 橘色箭頭上下浮動：只在自動旋轉時（停下來就不必一直重畫）
+      if (!reduce && controls.autoRotate) marker.position.y = place(MODES[mode].marker)[1] + Math.sin(now / 420) * 0.8;
+      const moved = controls.update(dt / 1000);
+      if (!moved && !busy && !dirty) return 0;
       renderer.render(scene, camera);
+      dirty = false;
 
       const w = stage.clientWidth, h = stage.clientHeight;
       pins.forEach(p => {
         v.copy(p.v).project(camera);
         p.el.style.transform = `translate(${(v.x * .5 + .5) * w}px, ${(-v.y * .5 + .5) * h}px)`;
       });
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-  loop();
+      return busy || (interacting ? 2 : controls.autoRotate ? 1 : 2);
+    },
+  });
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  renderer.shadowMap.needsUpdate = true;
+  loop.kick();
+  renderer.domElement.addEventListener('webglcontextlost', e => {
+    e.preventDefault(); loop.stop(); root.classList.remove('is-ready'); root.classList.add('no-3d');
+  });
+  if (/debug3d/.test(location.search)) window.__hero = { renderer, scene, camera, controls, loop };
   root.classList.add('is-ready');
 }
 
@@ -346,6 +378,7 @@ function buildOldChurch() {
 
   // 行道樹
   [[19, -6], [20, -2.5], [18, -10], [-12, 11], [-4, 11], [4, 11]].forEach(([x, z]) => tree(g, x, z, .9));
+  bake(g);
   // 舊堂量體比新堂大，整體縮小並置中，外層 group 留給「長出來」動畫用
   g.scale.setScalar(OLD_SCALE);
   g.position.set(-1 * OLD_SCALE, 0, 3 * OLD_SCALE);
@@ -378,10 +411,14 @@ const matCache = {};
 function mat(color) {
   return matCache[color] ||= new THREE.MeshLambertMaterial({ color });
 }
-const lineMat = new THREE.LineBasicMaterial({ color: COLORS.line });
-const lineMatSoft = new THREE.LineBasicMaterial({ color: 0x9a9a9a });
+let lineMat, lineMatSoft;
+function lineMats() {
+  lineMat ||= new THREE.LineBasicMaterial({ color: COLORS.line });
+  lineMatSoft ||= new THREE.LineBasicMaterial({ color: 0x9a9a9a });
+}
 
 function block(parent, geo, color, pos, { edges = true, soft = false, shadow = true } = {}) {
+  lineMats();
   const m = new THREE.Mesh(geo, mat(color));
   m.position.set(...pos);
   m.castShadow = shadow; m.receiveShadow = true;
@@ -417,6 +454,7 @@ function buildChurch() {
   const upper = new THREE.Mesh(box(20.6, 22, 10.8), hatchMaterial());
   upper.position.set(0.3, 17.4 + 11, 0);
   upper.castShadow = upper.receiveShadow = true;
+  lineMats();
   upper.add(new THREE.LineSegments(new THREE.EdgesGeometry(upper.geometry), lineMat));
   g.add(upper);
   block(g, box(21, 0.5, 11.2), WHITE, [0.3, 17.2, 0]);                                   // 分段白帶
@@ -440,6 +478,7 @@ function buildChurch() {
 
   // 行道樹
   [[13, -4], [13, 4], [6, 8.5], [-2, 8.5], [-10, 8.5]].forEach(([x, z]) => tree(g, x, z));
+  bake(g);
 
   g.scale.setScalar(NEW_SCALE);
   const outer = new THREE.Group();
@@ -499,16 +538,67 @@ function buildCity(world, R = 4) {
   }
 }
 
-function fitTo(obj, size) {
-  const b = new THREE.Box3().setFromObject(obj);
-  const s = b.getSize(new THREE.Vector3());
-  const k = size / Math.max(s.x, s.z);
-  obj.scale.setScalar(k);
-  const b2 = new THREE.Box3().setFromObject(obj);
-  const c = b2.getCenter(new THREE.Vector3());
-  obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= b2.min.y;
+/* =========================================================
+   合併網格：同一種材質（且投影設定相同）的方塊合成一個網格，
+   描邊線也依顏色合成一組。外觀完全一樣，繪製次數大幅減少。
+   有貼圖的（紅字招牌、斜紋紅板）保留原樣。
+   ========================================================= */
+function bake(root) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const groups = new Map(), keep = [], m4 = new THREE.Matrix4();
+  root.traverse(o => {
+    if (o === root) return;
+    if (o.isLineSegments) {
+      const k = 'L' + o.material.uuid;
+      if (!groups.has(k)) groups.set(k, { line: true, mat: o.material, items: [] });
+      groups.get(k).items.push(o);
+    } else if (o.isMesh) {
+      if (o.material.map) { keep.push(o); return; }
+      const k = o.material.uuid + (o.castShadow ? '|s' : '|n');
+      if (!groups.has(k)) groups.set(k, { line: false, mat: o.material, cast: o.castShadow, items: [] });
+      groups.get(k).items.push(o);
+    }
+  });
+  const merged = [];
+  for (const g of groups.values()) {
+    const geos = g.items.map(o => {
+      const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      for (const name of Object.keys(src.attributes)) if (name !== 'position' && (g.line || name !== 'normal')) src.deleteAttribute(name);
+      src.applyMatrix4(m4.multiplyMatrices(inv, o.matrixWorld));
+      return src;
+    });
+    const geo = mergeGeometries(geos, false);
+    geos.forEach(x => x.dispose());
+    if (!geo) continue;
+    const obj = g.line ? new THREE.LineSegments(geo, g.mat) : new THREE.Mesh(geo, g.mat);
+    if (!g.line) { obj.castShadow = g.cast; obj.receiveShadow = true; }
+    merged.push(obj);
+  }
+  keep.forEach(o => { o.children.filter(c => c.isLineSegments).forEach(c => o.remove(c)); });
+  const old = [];
+  root.traverse(o => { if (o !== root && (o.isMesh || o.isLineSegments) && !keep.includes(o)) old.push(o); });
+  keep.forEach(o => root.attach(o));
+  [...root.children].forEach(c => { if (!keep.includes(c)) root.remove(c); });
+  old.forEach(o => o.geometry.dispose());
+  root.add(...merged);
 }
 
-/* 啟動（放在檔案最後，確保上面的常數都已宣告） */
+/* ---------- 啟動：先顯示靜態圖，頁面載完、閒置時才下載 3D ---------- */
 const hero = document.querySelector('[data-hero3d]');
-if (hero) init(hero).catch(err => { console.warn('3D 載入失敗，改用平面版', err); hero.classList.add('no-3d'); });
+if (hero) {
+  const fail = err => { console.warn('3D 載入失敗，改用靜態圖', err); hero.classList.add('no-3d'); };
+  if (!webglOK() || navigator.connection?.saveData) hero.classList.add('no-3d');
+  else {
+    const go = () => {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        init(hero).catch(fail);
+      });
+      io.observe(hero);
+    };
+    const idle = () => (window.requestIdleCallback || setTimeout)(go, { timeout: 1200 });
+    if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+  }
+}
