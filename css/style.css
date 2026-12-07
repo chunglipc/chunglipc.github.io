@@ -1946,3 +1946,24 @@ section.pad.on-white::after { right: max(12px, calc(50% - 620px)); top: 18px; wi
 .rd-jump:hover { background: #ffe8d6; }
 .rd-stage { padding-bottom: 12px; }
 @media (prefers-reduced-motion: reduce) { .rd-tip { transition: none; } }
+
+/* 週報閱讀器：工具列縮小，把空間留給週報 */
+.rd-thumbs { gap: 5px; padding: 6px var(--gutter) 6px; }
+.rd-thumbs button { min-width: 34px; height: 30px; padding: 0 8px; font-size: 13.5px; border-width: 1px; }
+.rd-top { padding: 6px var(--gutter); gap: 12px; }
+.rd-title { font-size: 14px; }
+.rd-modes button { min-height: 32px; padding: 4px 12px; font-size: 13.5px; }
+.rd-count { font-size: 13px; }
+.rd-close { width: 36px; height: 36px; font-size: 22px; }
+.rd-skip { padding: 0 var(--gutter) 6px; font-size: 12px; color: #fff9; }
+.rd-stage { padding-top: 4px; }
+.rd-spread { gap: 12px; }
+@media (max-width: 700px) {
+  .rd-top { padding: 6px 10px; gap: 6px 8px; flex-wrap: nowrap; }
+  .rd-title { flex: 1 1 auto; flex-basis: auto; min-width: 0; font-size: 13px; }
+  .rd-modes { order: 0; }
+  .rd-close { order: 1; }
+  /* 窄螢幕：頁數已由下方按鈕與捲動提示顯示，這行只留給螢幕報讀器 */
+  .rd-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rd-stage { padding-left: 6px; padding-right: 6px; }
+}

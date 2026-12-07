@@ -366,11 +366,11 @@
     spread.innerHTML = book.pages.map(p =>
       `<div class="rd-page" data-p="${p}"><img alt="原刊第 ${pno(p)} 頁" decoding="async"><div class="rd-text"></div></div>`).join('');
     thumbs.innerHTML = book.pages.map((p, k) =>
-      `<button type="button" role="tab" data-k="${k}" aria-label="第 ${k + 1} 張，原刊第 ${pno(p)} 頁">p.${pno(p)}</button>`).join('');
+      `<button type="button" role="tab" data-k="${k}" aria-label="第 ${k + 1} 張，原刊第 ${pno(p)} 頁">${pno(p)}</button>`).join('');
     const sk = skippedOf(book);
     const skip = document.getElementById('rd-skip');
     skip.hidden = !sk.length;
-    skip.textContent = sk.length ? `下方按鈕是原刊頁碼。第 ${sk.join('、')} 頁是奉獻報告或小組聯絡資料，不放上網站。` : '';
+    skip.textContent = sk.length ? `第 ${sk.join('、')} 頁是奉獻報告或小組聯絡資料，不放上網站。` : '';
     lastFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     setView('img');
     rd.hidden = false;
