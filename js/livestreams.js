@@ -33,7 +33,7 @@ window.LIVESTREAMS = {
   },
   "台語": {
    "id": "5cjw0TAV7yM",
-   "title": "愛的事奉"
+   "title": ""
   }
  },
  "2026-11-29": {
