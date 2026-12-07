@@ -28,7 +28,7 @@
     <p class="zh-heavy">講道與<br>靈修</p>
     <p class="lead">主日講道、每日靈修、禱告操練與課程影片。錯過的主日，或想再聽一次的信息，都可以在這裡找到。</p>
     <div class="chips">
-      <a class="chip on" href="#sermons">主日講道</a><a class="chip" href="#daily">每日靈修</a><a class="chip" href="#prayer">禱告會</a><a class="chip" href="#courses">課程與系列</a>
+      <a class="chip on" href="#sermons">主日講道</a><a class="chip" href="#prayer">禱告會</a><a class="chip" href="#courses">課程與系列</a><a class="chip" href="#daily">每日靈修</a>
     </div>
   </div>
 </section>
@@ -51,22 +51,8 @@
   </div>
 </section>
 
-<!-- 每日靈修 -->
-<section class="pad on-white" id="daily">
-  <div class="wrap">
-    <div class="sec-title reveal"><span class="en">Daily Devotion</span><span class="zh">每日靈修</span></div>
-    <p class="md-intro">大桃園與龍潭地區教會的牧師們輪流帶領，每天一段經文、十分鐘的分享（2018–2023）。</p>
-    <div class="md-tools">
-      <input type="search" id="dv-q" placeholder="搜尋經卷、牧師" aria-label="搜尋每日靈修">
-      <select id="dv-year" aria-label="年份"></select>
-    </div>
-    <ol class="md-list" id="dv-list"></ol>
-    <p class="md-more"><button type="button" class="btn" id="dv-more">看更多</button></p>
-  </div>
-</section>
-
 <!-- 禱告會 -->
-<section class="pad" id="prayer">
+<section class="pad on-white" id="prayer">
   <div class="wrap">
     <div class="sec-title reveal"><span class="en">Prayer Meeting</span><span class="zh">禱告會</span></div>
     <div class="md-pray">
@@ -86,7 +72,7 @@
 </section>
 
 <!-- 課程與系列 -->
-<section class="pad on-white" id="courses">
+<section class="pad" id="courses">
   <div class="wrap">
     <div class="sec-title reveal"><span class="en">Courses &amp; Series</span><span class="zh">課程與系列</span></div>
     <h3 class="md-h">裝備課程：同工訓練與禱告操練</h3>
@@ -99,6 +85,20 @@
     <div class="md-grid" data-playlists="series"></div>
     <h3 class="md-h">其他課程與詩歌</h3>
     <div class="md-grid" data-playlists="others"></div>
+  </div>
+</section>
+
+<!-- 每日靈修 -->
+<section class="pad on-white" id="daily">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Daily Devotion</span><span class="zh">每日靈修</span></div>
+    <p class="md-intro">大桃園與龍潭地區教會的牧師們輪流帶領，每天一段經文、十分鐘的分享（2018–2023）。</p>
+    <div class="md-tools">
+      <input type="search" id="dv-q" placeholder="搜尋經卷、牧師" aria-label="搜尋每日靈修">
+      <select id="dv-year" aria-label="年份"></select>
+    </div>
+    <ol class="md-list" id="dv-list"></ol>
+    <p class="md-more"><button type="button" class="btn" id="dv-more">看更多</button></p>
   </div>
 </section>
 
