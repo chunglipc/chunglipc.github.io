@@ -91,6 +91,17 @@ function renderHeader() {
     </nav>`;
   document.body.prepend(el);
 
+  // 平板、手機：往下捲收起頁首，往上捲再出現（選單開著或焦點在頁首時不收）
+  const small = matchMedia('(max-width: 1024px)');
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    const keep = !small.matches || el.classList.contains('menu-open') || el.contains(document.activeElement) || y < 120;
+    if (keep || y < lastY - 6) el.classList.remove('nav-hidden');
+    else if (y > lastY + 6) el.classList.add('nav-hidden');
+    if (Math.abs(y - lastY) > 6 || keep) lastY = y;
+  }, { passive: true });
+
   const btn = el.querySelector('.menu-btn');
   btn.addEventListener('click', () => {
     const open = el.classList.toggle('menu-open');
