@@ -344,7 +344,7 @@
     if (k === curPage || !book) return;
     curPage = k;
     rd.querySelector('.rd-count').textContent = `第 ${k + 1} 張／共 ${book.pages.length} 張・原刊第 ${pno(book.pages[k])} 頁`;
-    tip.textContent = `${k + 1} / ${book.pages.length}　原刊 p.${pno(book.pages[k])}`;
+    tip.textContent = `${pno(book.pages[k])} / ${totalOf(book)}`;
     const first = k === 0;
     jump.dataset.to = first ? 'last' : 'top';
     jump.innerHTML = first ? '到最後一頁 <span aria-hidden="true">↓</span>' : '回到第一頁 <span aria-hidden="true">↑</span>';
