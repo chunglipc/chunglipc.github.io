@@ -19,6 +19,9 @@
       { v: 'NB1g3yhrh8k', t: 'RPG 復興禱告小組示範影片', who: 'RPG 禱告' },
     ],
     courses: [
+      { list: 'PLbNPhdWaXbY-0MYVW3n2uqe3KItiQZ5Xk', v: 'HiYdx8Dv-sU', t: '在敬拜中與上帝相遇', who: '陳琇玟老師・2024', n: 2 },
+      { list: 'PLbNPhdWaXbY-Oyi5QbLUiOCMXpIKxPQ9c', v: '8MZrzrSLLCQ', t: '職場見證 & RPG 復興禱告小組見證分享會', who: '2024.5.26' },
+      { list: 'PLbNPhdWaXbY_f5Bysfl7LrfHILT0D2mMT', v: 'FCSVP0nzAFM', t: '備課靈修大補貼', who: '郭春吟傳道師・沈傳家弟兄', n: 12 },
       { list: 'PLL_HL6hbmoFjHqO8YnteAIRaC3g1tiA89', v: 'Yl1TwTTjk0k', t: '靈命更新課程', n: 3 },
       { list: 'PLL_HL6hbmoFihlnWrWBXFNV0vZ3iS_HzZ', v: 'o3Eeh7bY91o', t: '小組課程：屬靈家長', who: '陳克安牧師', n: 4 },
       { list: 'PLL_HL6hbmoFh4xA2tJZv0PBfwCfjBcEjI', v: '7g75EnG_kKM', t: '小組課程：開放式小組訓練', who: '陳克安牧師', n: 7 },
