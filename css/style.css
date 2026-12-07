@@ -1988,3 +1988,45 @@ section.pad.on-white::after { right: max(12px, calc(50% - 620px)); top: 18px; wi
 .rm-l b svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rm-mrt b { background: #7b3fa0; }
 .rm-tra b { background: #1f4e9c; }
+
+/* =========================================================
+   手機字級整理（2026-12 全站檢查）
+   - 閱讀用文字至少 15px，標籤／出處等輔助文字至少 13px
+   - 區塊大標在手機上收小一點，避免一個字掉到下一行
+   ========================================================= */
+@media (max-width: 600px) {
+  /* 閱讀文字 */
+  .news-card p, .news-card .news-meta { font-size: 15px; }
+  .news-card .news-src { font-size: 13.5px; }
+  .fc .fc-list-event-time, .fc .fc-list-event-title, .fc .fc-list-event-title a { font-size: 15px; }
+  .md-main small { font-size: 14.5px; }
+  .md-card b { font-size: 15.5px; }
+  .md-card small { font-size: 14px; }
+  .md-date { font-size: 13.5px; }
+  .gv-card-kind { font-size: 15px; }
+  .gv-note, .pr-note, .g-note, .album-fb { font-size: 15px; }
+  .g-more ul { font-size: 15.5px; }
+  .g-more summary { font-size: 15px; min-height: 40px; }
+  .g-verse { font-size: 14.5px; }
+  .group .g-desc { font-size: 15.5px; }
+  .hist-cards p { font-size: 15.5px; }
+  .hist-cards h3 { font-size: 19px; }
+  .prose, .prose p { font-size: 16px; }
+  .vt-trans dd, .vt-faq details p { font-size: 16px; }
+  .rm-legend { font-size: 15px; }
+
+  /* 輔助文字 */
+  .eyebrow, .hero3d-intro .eyebrow { font-size: 13px; }
+  .hero3d-years { font-size: 13px; }
+  .hi-k { font-size: 13.5px; }
+  .hc-y, .hist-src, .news-status { font-size: 13.5px; }
+  .gv-card-foot, .gv-card-top { font-size: 13.5px; }
+  .pr-chip { font-size: 14px; }
+  .rm-pin { font-size: 13.5px; }
+  .rm-pin small { font-size: 12.5px; } .rm-legend b { font-size: 13px; }
+
+  /* 大標 */
+  .sec-title .zh { font-size: clamp(28px, 8.4vw, 38px); letter-spacing: .06em; padding-left: .06em; }
+  .sec-title { margin-bottom: 32px; }
+  .stack-title { font-size: clamp(26px, 7.6vw, 34px); }
+}
