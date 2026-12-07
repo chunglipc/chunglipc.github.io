@@ -1967,3 +1967,10 @@ section.pad.on-white::after { right: max(12px, calc(50% - 620px)); top: 18px; wi
   .rd-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .rd-stage { padding-left: 6px; padding-right: 6px; }
 }
+/* 窄版：週報說明改短句、字小一點，維持一行 */
+.rd-skip .sk-short { display: none; }
+@media (max-width: 480px) {
+  .rd-skip { font-size: 11px; padding: 0 12px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-skip .sk-long { display: none; }
+  .rd-skip .sk-short { display: inline; }
+}

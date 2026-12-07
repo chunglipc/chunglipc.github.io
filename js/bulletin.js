@@ -370,7 +370,7 @@
     const sk = skippedOf(book);
     const skip = document.getElementById('rd-skip');
     skip.hidden = !sk.length;
-    skip.textContent = sk.length ? `第 ${sk.join('、')} 頁是奉獻報告或小組聯絡資料，不放上網站。` : '';
+    skip.innerHTML = sk.length ? `<span class="sk-long">第 ${sk.join('、')} 頁是奉獻報告或小組聯絡資料，不放上網站。</span><span class="sk-short">第 ${sk.join('、')} 頁含個資，未放上網站</span>` : '';
     lastFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     setView('img');
     rd.hidden = false;
