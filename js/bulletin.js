@@ -103,8 +103,14 @@
       el.style.setProperty('--o', o);
       el.style.setProperty('--lift', (o * (1 - o) * 80).toFixed(1) + 'px');   // 轉開途中稍微抽高
       el.classList.toggle('open', o > .5);
-      if (o > 0 && !el._eager) { el._eager = 1; el.querySelector('.cover img').loading = 'eager'; }
+      el.classList.toggle('shut', o === 0);          // 完全闔上時封面是側面、看不到，不用畫
     });
+    // 提早載入附近幾本的封面，拖到時才不會卡一下
+    const near = Math.round(f);
+    for (let k = Math.max(0, near - 3); k <= Math.min(books.length - 1, near + 3); k++) {
+      const el = books[k];
+      if (!el._eager) { el._eager = 1; const img = el.querySelector('.cover img'); img.loading = 'eager'; img.decode?.().catch(() => {}); }
+    }
     const c = centers(), n = c.length;
     const k0 = Math.max(0, Math.min(n - 1, Math.floor(f))), k1 = Math.min(n - 1, k0 + 1);
     shelf.scrollLeft = c[k0] + (c[k1] - c[k0]) * (f - k0) - shelf.clientWidth / 2;
@@ -132,7 +138,7 @@
       O[k] += (g - O[k]) * (1 - Math.exp(-dt / tau));
       if (Math.abs(g - O[k]) < 0.002) O[k] = g; else busy = true;
     }
-    if (mode !== 'jump') fillInfo(+books[Math.max(0, Math.min(n - 1, Math.round(f)))].dataset.i, false);
+    if (mode !== 'jump') fillInfo(+books[Math.max(0, Math.min(n - 1, Math.round(f)))].dataset.i, false, true);
     paint();
     if (!busy && (mode === 'snap' || mode === 'jump')) { mode = null; settle(ft); }
     if (busy) run();
@@ -158,13 +164,17 @@
   }
 
   /* 下方的資訊：日期、講題、經文、講員、金句、主日直播 */
-  let shown = -1;
-  function fillInfo(i, animate) {
-    if (i === shown) return;
-    shown = i;
+  let shown = -1, shownFull = -1;
+  function fillInfo(i, animate, light = false) {
+    if (i === shownFull || (light && i === shown)) return;
     const b = DATA[i];
-    info.querySelector('.bk-date').textContent = `${ymd(b.date)}　第 ${b.week} 週`;
-    info.querySelector('.bk-title').textContent = b.title || '主日週報';
+    if (i !== shown) {
+      info.querySelector('.bk-date').textContent = `${ymd(b.date)}　第 ${b.week} 週`;
+      info.querySelector('.bk-title').textContent = b.title || '主日週報';
+    }
+    shown = i;
+    if (light) return;                                // 拖曳中只換日期與講題，停下來再補完整資訊
+    shownFull = i;
     info.querySelector('.bk-meta').innerHTML =
       (b.scripture ? `<div><dt>經文</dt><dd>${esc(b.scripture)}</dd></div>` : '') +
       (b.speaker ? `<div><dt>講員</dt><dd>${esc(b.speaker)}</dd></div>` : '') +
