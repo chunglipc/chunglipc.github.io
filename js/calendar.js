@@ -32,7 +32,7 @@ const WEEKLY = [
 
 const EVENTS = [
   { title: '慶 140 週年：跟著馬偕遊中壢', start: '2026-10-31T14:30', cat: 'special', place: '新勢公園出發', url: 'news.html#n2' },
-  { title: '舊堂拆除動土禮拜（台華語合場）', start: '2026-11-01T09:00', end: '2026-11-01T11:30', cat: 'special', place: '禮拜後移往舊堂廣場', url: 'rebuild.html' },
+  { title: '舊堂拆除動土禮拜（合場）', start: '2026-11-01T09:00', end: '2026-11-01T11:30', cat: 'special', place: '禮拜後移往舊堂廣場', url: 'rebuild.html' },
   { title: '長執同工退修／事工研討會', start: '2026-11-07T09:00', end: '2026-11-07T16:00', cat: 'special', place: '教會大堂' },
   ...['2026-11-07', '2026-11-14', '2026-11-21', '2026-11-28', '2026-12-12', '2026-12-19', '2026-12-26'].map(d => ({ title: '小組型態轉變訓練課程', start: `${d}T19:00`, end: `${d}T21:00`, cat: 'group', place: '副堂' })),
 ];
