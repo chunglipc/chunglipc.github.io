@@ -1974,3 +1974,8 @@ section.pad.on-white::after { right: max(12px, calc(50% - 620px)); top: 18px; wi
   .rd-skip .sk-long { display: none; }
   .rd-skip .sk-short { display: inline; }
 }
+/* 關閉鈕不可被擠扁 */
+.rd-close { flex: none; width: 36px; min-width: 36px; padding: 0; display: grid; place-items: center; }
+.rd-modes { flex: none; }
+.rd-title { min-width: 0; }
+@media (max-width: 360px) { .rd-modes button { padding: 4px 9px; font-size: 13px; } .rd-top { gap: 6px; } }
