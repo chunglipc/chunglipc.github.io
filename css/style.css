@@ -2144,3 +2144,35 @@ details.hist-roll[open] > ol { animation: hr-open .3s ease both; }
 .archive-portraits .ph { background: #fff; }
 .archive-portraits .ph-cap { position: static; opacity: 1; transform: none; background: none; color: var(--ink); padding: 8px 10px 10px; font-size: 14px; line-height: 1.45; }
 @media (max-width: 700px) { .archive-portraits.masonry { columns: 2; } .archive-portraits .ph-cap { font-size: 13px; } }
+/* 壢歷在目：開拓地圖 */
+.plant-map { margin: 0 0 34px; padding: 14px; background: #fffaf3; border: 1px solid #0001; border-radius: 18px; }
+.plant-map svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.pm-sea { fill: #e3eef3; }
+.pm-sea-t { fill: #6b8a99; font-size: 24px; font-weight: 700; letter-spacing: .3em; }
+.pm-line { fill: none; stroke: var(--red); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .75; }
+.plant-map.is-in .pm-line { stroke-dashoffset: 0; transition: stroke-dashoffset 1s ease calc(.3s + var(--i) * .25s); }
+.pm-pt { opacity: 0; }
+.plant-map.is-in .pm-pt { opacity: 1; transition: opacity .4s ease calc(1.1s + var(--i) * .25s); }
+.pm-pt circle { fill: #fff; stroke: var(--red); stroke-width: 5; }
+.pm-pt text { fill: var(--ink); font-size: 26px; font-weight: 900; paint-order: stroke; stroke: #fffaf3; stroke-width: 6px; stroke-linejoin: round; }
+.pm-pt tspan { fill: var(--red-ink); font-size: 20px; font-weight: 700; }
+.pm-link { cursor: pointer; }
+.pm-link:hover circle, .pm-link:focus-visible circle { fill: var(--red); }
+.pm-link:focus-visible { outline: none; }
+.pm-home circle:first-child { fill: var(--red); opacity: .18; }
+.pm-home circle:last-of-type { fill: var(--red); stroke: #fff; stroke-width: 4; }
+.pm-home text { fill: var(--ink); font-size: 30px; font-weight: 900; paint-order: stroke; stroke: #fffaf3; stroke-width: 7px; stroke-linejoin: round; }
+.pm-scale path { stroke: var(--ink-soft); stroke-width: 3; }
+.pm-scale text, .pm-n { fill: var(--ink-soft); font-size: 18px; font-weight: 700; }
+.plant-map figcaption { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) { .pm-line { stroke-dashoffset: 0; } .pm-pt { opacity: 1; } }
+html.a11y-motion .pm-line { stroke-dashoffset: 0; } html.a11y-motion .pm-pt { opacity: 1; }
+@media (max-width: 700px) {
+  .plant-map { padding: 6px; margin-left: -8px; margin-right: -8px; }
+  .pm-pt text { font-size: 36px; stroke-width: 8px; }
+  .pm-pt tspan { font-size: 28px; }
+  .pm-home text { font-size: 40px; stroke-width: 9px; }
+  .pm-sea-t { font-size: 32px; }
+  .pm-scale text, .pm-n { font-size: 26px; }
+  .pm-pt circle { r: 12px; }
+}
