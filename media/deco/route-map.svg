@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none" stroke="#2e2622" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 底色與草地 -->
+  <rect x="0" y="0" width="800" height="500" fill="#fbf5ec" stroke="none"/>
+  <path d="M0 430 C120 400 210 446 330 424 C460 400 560 452 800 418 V500 H0 Z" fill="#f4eadb" stroke="none"/>
+  <path d="M520 0 C560 40 640 56 800 40 V0 Z" fill="#fde7d4" stroke="none"/>
+
+  <!-- 鐵路 -->
+  <path d="M-10 118 H810" stroke-width="14" stroke="#6e6058"/>
+  <path d="M-10 118 H810" stroke-width="8" stroke="#fbf5ec" stroke-dasharray="16 12" stroke-linecap="butt"/>
+
+  <!-- 中壢車站 -->
+  <path d="M110 150 V96 H270 V150 Z" fill="#fff9f1"/>
+  <path d="M96 98 L190 52 L284 98 Z" fill="#8fc8f0"/>
+  <path d="M168 150 V122 H212 V150" fill="#ffc59c"/>
+  <path d="M128 112 h22 M230 112 h22" stroke-width="2.6"/>
+
+  <!-- 中平路 -->
+  <path d="M190 160 C220 250 330 300 470 318 C540 327 590 340 620 360" stroke-width="44" stroke="#2e2622"/>
+  <path d="M190 160 C220 250 330 300 470 318 C540 327 590 340 620 360" stroke-width="38" stroke="#ffffff"/>
+  <!-- 步行路線（腳印虛線） -->
+  <path d="M190 166 C220 250 330 300 470 318 C540 327 590 340 616 356" stroke="#c94c0a" stroke-width="5" stroke-dasharray="2 14"/>
+
+  <!-- 臨時會堂（第一銀行大樓） -->
+  <path d="M600 410 V196 H700 V410 Z" fill="#fff9f1"/>
+  <path d="M600 226 H700 V196 H600 Z" fill="#f26b1d"/>
+  <g stroke-width="2.4">
+    <path d="M614 246 h16 M642 246 h16 M670 246 h16"/>
+    <path d="M614 270 h16 M642 270 h16 M670 270 h16"/>
+    <path d="M614 294 h16 M642 294 h16 M670 294 h16"/>
+    <path d="M614 318 h16 M642 318 h16 M670 318 h16"/>
+    <path d="M614 342 h16 M642 342 h16 M670 342 h16"/>
+  </g>
+  <path d="M636 410 V372 H664 V410" fill="#ffc59c"/>
+  <path d="M650 196 V172 M641 181 H659" stroke="#c94c0a"/>
+
+  <!-- 點綴：樹、雲、鳥 -->
+  <path d="M60 440 V412"/><circle cx="60" cy="398" r="18" fill="#ffc59c"/>
+  <path d="M100 446 V424"/><path d="M100 370 L120 424 H80 Z" fill="#f26b1d"/>
+  <path d="M380 470 V446"/><circle cx="380" cy="432" r="15" fill="#f6873d"/>
+  <path d="M740 438 V414"/><circle cx="740" cy="400" r="16" fill="#ffc59c"/>
+  <path d="M410 50 H490 a13 13 0 0 0 -8 -24 a18 18 0 0 0 -33 -5 a13 13 0 0 0 -22 12 a9 9 0 0 0 -17 17 Z" fill="#fff9f1"/>
+  <path d="M330 40 q7 -8 14 0 q7 -8 14 0 M356 64 q5 -6 10 0 q5 -6 10 0" stroke-width="2.6"/>
+</svg>
