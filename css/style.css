@@ -2030,3 +2030,30 @@ section.pad.on-white::after { right: max(12px, calc(50% - 620px)); top: 18px; wi
   .sec-title { margin-bottom: 32px; }
   .stack-title { font-size: clamp(26px, 7.6vw, 34px); }
 }
+
+/* 歷任牧者：可伸縮清單 */
+details.hist-roll > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px;
+  padding-bottom: 10px; border-bottom: 2px solid var(--ink); margin-bottom: 6px; min-height: 44px;
+}
+details.hist-roll > summary::-webkit-details-marker { display: none; }
+details.hist-roll > summary h3 { border: 0; padding: 0; margin: 0; flex: 1; min-width: 0; }
+details.hist-roll .hr-n { font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+details.hist-roll .hr-tog {
+  flex: none; position: relative; width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid var(--ink); background: #fff; box-shadow: 0 3px 0 var(--ink); transition: transform .15s, box-shadow .15s;
+}
+details.hist-roll .hr-tog::before, details.hist-roll .hr-tog::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px;
+  background: var(--ink); border-radius: 2px; transition: transform .25s;
+}
+details.hist-roll .hr-tog::after { transform: rotate(90deg); }
+details.hist-roll[open] .hr-tog::after { transform: rotate(0deg); }
+details.hist-roll[open] .hr-tog { background: var(--peach); }
+details.hist-roll > summary:hover .hr-tog { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
+details.hist-roll > summary:active .hr-tog { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+details.hist-roll > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
+details.hist-roll:not([open]) { margin-bottom: 18px; }
+details.hist-roll[open] > ol { animation: hr-open .3s ease both; }
+@keyframes hr-open { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { details.hist-roll[open] > ol { animation: none; } }
