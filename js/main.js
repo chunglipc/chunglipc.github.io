@@ -39,6 +39,7 @@ const NAV_GROUPS = [
   ] },
   { label: '講道與資源', items: [
     { href: 'media.html',    label: '講道靈修' },
+    { href: 'videos.html',   label: '影音專欄' },
     { href: 'bulletin.html', label: '週報' },
     { href: 'photos.html',   label: '相簿' },
   ] },

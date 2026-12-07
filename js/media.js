@@ -40,6 +40,36 @@
       { list: 'PLL_HL6hbmoFijexjLVYpOcHlW96pQmMyv', v: 'LvN7Q-mgovo', t: '2022 聖歌隊聖誕讚美禮拜獻詩', n: 6 },
       { list: 'PLL_HL6hbmoFjyVzJ-G0YxFpLxPnNQ9Nv3', v: 'VAcZOzFLMBk', t: '2021 聖誕讚美禮拜', n: 5 },
     ],
+    /* 影音專欄（videos.html）：新頻道 @clpc_church 的播放清單 */
+    live: [
+      { list: 'PLbNPhdWaXbY_m5OQ-484iglhtPq2QKCwi', v: 'exh6STTt0vQ', t: '2026 主日禮拜', n: 100 },
+      { list: 'PLbNPhdWaXbY-Xb46r68JXlgOFpiPkNn01', v: 'i85wpkh8ngw', t: '2026 禱告會', n: 25 },
+      { list: 'PLbNPhdWaXbY9LpEUBIwjTF-cmoKprqb0R', v: 'NZKNalyYQ-o', t: '2025 主日禮拜', n: 96 },
+      { list: 'PLbNPhdWaXbY_21ZJQUagEYXpuKAT7ZWLA', v: 'TDcp-htQW2w', t: '2025 禱告會', n: 49 },
+      { list: 'PLbNPhdWaXbY-NM1GNJefmyziGvs3TbrZt', v: 'k42qOmI4NW4', t: '2024 主日禮拜', n: 99 },
+      { list: 'PLbNPhdWaXbY_jYjFWRn2g1OyXANw35dFT', v: 'VMnaENdZYzY', t: '2023 主日禮拜', n: 96 },
+      { list: 'PLbNPhdWaXbY8LXZbwbwSg6knWWjRbRMQY', v: 'ckzGn66Tf2U', t: '2022 主日禮拜', n: 145 },
+      { list: 'PLbNPhdWaXbY8SyLgA3AeeH5ulDycacKEr', v: 'zH3nEuw_3Qg', t: '2022 禱告會', n: 66 },
+      { list: 'PLbNPhdWaXbY97IKBYRhJwAIMatxLPGjrF', v: 'lUykEqZ8bRU', t: '2021 禱告會', n: 48 },
+    ],
+    talk: [
+      { list: 'PLbNPhdWaXbY9Nsr85SHunB6B5-Bw_JiyY', v: 'F-JFfbUOOwo', t: '牧師聊聊天', n: 25 },
+      { list: 'PLbNPhdWaXbY_XdB-EOzRqQmTQheBoF1Av', v: 'ANPsRf9Fly0', t: 'Ya 牧師！', n: 2 },
+    ],
+    review: [
+      { list: 'PLbNPhdWaXbY87_pceBVUgcZ84E0tmKhJ9', v: 'vCPrAS7wuGs', t: '中壢教會影片集錦', n: 31 },
+      { list: 'PLbNPhdWaXbY97MVGykAgUZ6R23_HFzXoz', v: 'dcJphHWN56g', t: '建堂', n: 6 },
+      { list: 'PLbNPhdWaXbY-lo15RGYHdk9hJNarkn4z-', v: 'FjQTvLyrY-Q', t: '團契活動', n: 10 },
+      { list: 'PLbNPhdWaXbY-bwlB7NqJrOGWoQdCKFb0p', v: 'hPepsIa_CEY', t: '兒童主日學', n: 11 },
+      { list: 'PLbNPhdWaXbY_7pa98sO4yuDlF0htPZDHl', v: 'Y5Vkf7zDrl8', t: '10 問安', n: 13 },
+      { list: 'PLbNPhdWaXbY8VJ_YDrO9OLLUvmkrKYIRW', v: 'sq0F3g11_SQ', t: '新媒體小組訪談集', n: 6 },
+      { list: 'PLbNPhdWaXbY-9_1TXWIAkqdOJrIGkYiFS', v: 'Lh80nPjd99Y', t: '2022 聖誕節', n: 5 },
+      { list: 'PLbNPhdWaXbY9VQblSQ_dc6kvPrS9u5FM4', v: 'BP0Us4w1I3I', t: '2021 聖誕節活動', n: 12 },
+      { list: 'PLbNPhdWaXbY-XgeoFcoO0r5FKtTfL96Nv', v: 'jIqi6g6h57s', t: '每日靈修．七週年特輯', n: 3 },
+      { list: 'PLbNPhdWaXbY8AzpC2RBpLuboylD8ceywh', v: '7gUF40Dkq8o', t: '【傳說對決】營會', n: 2 },
+      { list: 'PLbNPhdWaXbY8G6gIi6dnU1_dMnA4X0shZ', v: 'Q7PhL37mgfg', t: '感恩禮拜', n: 1 },
+      { list: 'PLbNPhdWaXbY-aNLEz71pxYua_c8JnC0AM', v: 'g5K5AeL5c3A', t: '彩虹雲集', n: 64 },
+    ],
   };
 
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -82,7 +112,8 @@
   const live = window.LIVESTREAMS || {};
   const today = new Date().toISOString().slice(0, 10);
   const weeks = Object.keys(live).filter(d => d <= today).sort().reverse().slice(0, 6);
-  document.getElementById('md-latest').innerHTML = weeks.map(d => {
+  const latest = document.getElementById('md-latest');
+  if (latest) latest.innerHTML = weeks.map(d => {
     const w = live[d];
     const [y, m, dd] = d.split('-').map(Number);
     return ['華語', '台語'].filter(k => w[k]).map(k => `
@@ -98,6 +129,7 @@
     const sel = document.getElementById(prefix + '-year');
     const ol = document.getElementById(prefix + '-list');
     const more = document.getElementById(prefix + '-more');
+    if (!ol) return;                            // 影音專欄頁沒有清單
     const years = [...new Set(items.map(x => x.date.slice(0, 4)))].sort().reverse();
     sel.innerHTML = '<option value="">全部年份</option>' + years.map(y => `<option>${y}</option>`).join('');
     let shown = 20;
@@ -143,7 +175,7 @@
 
   /* ---------- 播放清單卡片 ---------- */
   document.querySelectorAll('[data-playlists]').forEach(g => {
-    g.innerHTML = PLAYLISTS[g.dataset.playlists].map(p => `
+    g.innerHTML = (PLAYLISTS[g.dataset.playlists] || []).map(p => `
       <button type="button" class="md-card" data-play ${p.list ? `data-list="${p.list}"` : `data-v="${p.v}"`} data-title="${esc(p.t)}">
         <span class="md-thumb"><img src="${thumb(p.v)}" alt="" loading="lazy" width="320" height="180"><i>▶</i>${p.n ? `<em>${p.n} 集</em>` : ''}</span>
         <b>${esc(p.t)}</b>${p.who ? `<small>${esc(p.who)}</small>` : ''}

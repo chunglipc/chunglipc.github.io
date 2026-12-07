@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>影音專欄｜中壢長老教會</title>
+  <meta name="description" content="中壢教會影音專欄：主日禮拜與禱告會直播、牧師聊聊天，以及建堂、團契、聖誕節等活動回顧影片。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="影音專欄｜中壢長老教會">
+  <meta property="og:description" content="直播、牧師聊聊天與活動回顧影片。">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f26b1d">
+  <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;500;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>try{var a=localStorage.getItem('clpc-a11y');if(a)document.documentElement.className+=' '+a}catch(e){}</script>
+</head>
+<body>
+
+<section class="page-hero sky">
+  <div class="wrap">
+    <p class="eyebrow">VIDEOS</p>
+    <h1 class="display" style="margin-top:14px">Watch &amp; Remember</h1>
+    <p class="zh-heavy">影音<br>專欄</p>
+    <p class="lead">主日禮拜與禱告會直播、牧師聊聊天，還有建堂、團契與節期活動的回顧影片。</p>
+    <div class="chips">
+      <a class="chip on" href="#live">直播</a><a class="chip" href="#talk">牧師聊聊天</a><a class="chip" href="#review">回顧影片</a>
+    </div>
+  </div>
+</section>
+
+<!-- 直播 -->
+<section class="pad" id="live">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Live</span><span class="zh">直播</span></div>
+    <h3 class="md-h">最新主日禮拜</h3>
+    <div class="md-latest" id="md-latest"></div>
+    <p class="md-note">每主日 08:30 台語禮拜、10:15 華語禮拜同步直播。所有直播都在 <a href="https://www.youtube.com/@clpc_church/streams" target="_blank" rel="noopener">YouTube 頻道 ↗</a>；講道依講題搜尋請到<a href="media.html#sermons">講道靈修</a>。</p>
+    <h3 class="md-h">歷年禮拜與禱告會</h3>
+    <div class="md-grid" data-playlists="live"></div>
+  </div>
+</section>
+
+<!-- 牧師聊聊天 -->
+<section class="pad on-white" id="talk">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Pastor Talks</span><span class="zh">牧師聊聊天</span></div>
+    <div class="md-grid" data-playlists="talk"></div>
+  </div>
+</section>
+
+<!-- 回顧影片 -->
+<section class="pad" id="review">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Look Back</span><span class="zh">回顧影片</span></div>
+    <div class="md-grid" data-playlists="review"></div>
+  </div>
+</section>
+
+<!-- 播放視窗 -->
+<div class="md-player" id="md-player" hidden>
+  <div class="md-player-in" role="dialog" aria-modal="true" aria-labelledby="md-player-t">
+    <div class="md-player-head"><b id="md-player-t"></b><button type="button" class="md-x" aria-label="關閉">×</button></div>
+    <div class="md-frame"></div>
+    <p class="md-player-foot"><a id="md-player-yt" target="_blank" rel="noopener">在 YouTube 開啟 ↗</a></p>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script src="js/livestreams.js"></script>
+<script src="js/media.js"></script>
+</body>
+</html>
