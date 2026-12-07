@@ -28,6 +28,7 @@ const NAV_GROUPS = [
   { label: '認識我們', items: [
     { href: 'about.html',   label: '關於我們' },
     { href: 'history.html', label: '教會歷史' },
+    { href: 'exhibition.html', label: '壢歷在目' },
     { href: 'rebuild.html', label: '建堂計劃' },
   ] },
   { label: '聚會', items: [

@@ -2099,3 +2099,36 @@ details.hist-roll[open] > ol { animation: hr-open .3s ease both; }
 .vt-trans dt[class^="t-"] .vt-ico { border-color: var(--tc); background: var(--tc); margin-top: 0; }
 .vt-trans dt[class^="t-"] .vt-ico svg { stroke: #fff; }
 .vt-trans dd { align-self: center; }
+
+/* ===== 壢歷在目（exhibition.html） ===== */
+.ex-narrow { max-width: 820px; }
+.ex-verse { margin: -12px auto 34px; padding: 18px 22px; border-left: 4px solid var(--red); background: #fff6ec; border-radius: 0 14px 14px 0; font-size: 17px; line-height: 1.9; color: var(--ink); }
+.ex-verse cite { display: block; margin-top: 6px; font-style: normal; font-size: 14px; color: var(--ink-soft); }
+.ex-h { font-size: 21px; font-weight: 900; margin: 38px 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.ex-text p { line-height: 1.95; text-align: justify; }
+.ex-sign { text-align: right; margin-top: 1.4em; }
+.ex-note { margin-top: 22px; font-size: 15px; color: var(--ink-soft); }
+.ex-note a { color: var(--red-ink); text-decoration: underline; }
+.ex-list { list-style: none; margin: 0 0 30px; padding: 0; }
+.ex-list li { padding: 10px 0; border-bottom: 1px dashed #0002; line-height: 1.7; }
+.ex-list b { color: var(--red-ink); margin-right: 8px; }
+.ex-acc { display: grid; gap: 14px; }
+.ex-acc details { border-radius: 18px; background: #fff; border: 1.5px solid var(--line-soft); }
+.ex-acc details[open] { border-color: var(--ink); }
+.ex-acc summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 18px 22px; font-size: 18px; font-weight: 700; line-height: 1.5; }
+.ex-acc summary::-webkit-details-marker { display: none; }
+.ex-acc summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid currentColor; font-family: Inter, sans-serif; font-weight: 500; font-size: 20px; line-height: 1; transition: transform .2s; }
+.ex-acc details[open] summary::after { content: "−"; }
+.ex-acc .prose { padding: 0 22px 22px; }
+.ex-acc .prose p { line-height: 1.95; }
+.ex-cards { display: grid; gap: 16px; }
+.ex-cards > div { padding: 20px 22px; border-radius: 18px; background: #fff; border: 1.5px solid var(--line-soft); }
+.ex-cards h3 { font-size: 19px; font-weight: 900; margin-bottom: 8px; color: var(--red-ink); }
+.ex-cards p { line-height: 1.9; color: var(--ink-soft); }
+.ex-cards p + p { margin-top: .8em; }
+#now .hist-now { margin: 0 0 30px; }
+/* 教會團隊（about.html） */
+.team-list { max-width: 860px; margin: 40px auto 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; list-style: none; padding: 0; }
+.team-list li { padding: 14px 18px; border-radius: 16px; background: #fff; border: 1.5px solid var(--line-soft); }
+.team-list .r { display: block; font-size: 14px; color: var(--ink-soft); }
+.team-list b { font-size: 18px; font-weight: 900; }
