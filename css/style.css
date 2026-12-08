@@ -2186,3 +2186,16 @@ html.a11y-motion .pm-line { stroke-dashoffset: 0; } html.a11y-motion .pm-pt { op
 .md-back { flex: none; padding: 6px 12px; border: 1px solid #fff5; border-radius: 99px; background: none; color: #fff; font: inherit; font-size: 13.5px; cursor: pointer; }
 .md-back[hidden] { display: none; }
 @media (max-width: 600px) { .md-eps img { width: 104px; height: 58px; } .md-eps button { font-size: 14px; } }
+
+/* 各代建築切換：四段時間軸（第一代製作中先停用） */
+.hero3d .mode-switch { width: max-content; }
+.hero3d .mode-switch button { align-items: center; text-align: center; white-space: nowrap; flex: none; }
+.hero3d .mode-switch button:not([data-mode="new"]).on { background-color: var(--red-strong); }
+.hero3d .mode-switch button.soon { cursor: default; opacity: .45; }
+.hero3d .mode-switch button.soon:hover { background: transparent; }
+@media (max-width: 700px) {
+  .hero3d .mode-switch { max-width: calc(100% - 24px); }
+  .hero3d .mode-switch button { padding: 7px 11px; }
+  .hero3d .mode-switch b { font-size: 13.5px; }
+  .hero3d .mode-switch small { font-size: 10.5px; letter-spacing: .04em; }
+}

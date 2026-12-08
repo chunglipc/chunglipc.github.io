@@ -25,12 +25,23 @@ const COLORS = {
 /* 兩個模式：舊堂（依 2026 空拍影像建模）／新堂（示意）
    每個模式有自己的熱點位置、說明卡內容、橘色箭頭位置 */
 const MODES = {
+  gen2: {
+    note: '第二代禮拜堂・依 1972 年建築圖面建模',
+    marker: [11.2, 18, 0.25],
+    spots: [
+      { id: 'A', pos: [-3, 11.5, 0.25], en: 'SANCTUARY', zh: '三層樓禮拜堂', desc: '1970 年成立建堂委員會，1972 年拆除舊禮拜堂在原地重建；1974 年 10 月 27 日新禮拜堂獻堂，面積是舊堂五倍以上。', href: 'history.html', cta: '教會歷史' },
+      { id: 'B', pos: [-9, 9.5, 8], en: 'WINDOWS', zh: '折板凸窗', desc: '依 1972 年的建築圖面建模：禮拜堂長約 26 公尺、三層樓，兩側二、三樓是一排排折板凸窗。', href: 'history.html', cta: '教會歷史' },
+      { id: 'C', pos: [11.2, 15.5, 0.25], en: 'GABLE', zh: '山形牆・十字架', desc: '正面中央凸出的量體是聖壇，山形頂端立著十字架。', href: 'about.html', cta: '關於我們' },
+      { id: 'D', pos: [7.6, 11.5, 2.5], en: 'SKYLIGHT', zh: '聖壇採光', desc: '圖面上聖壇上方的屋頂有三個圓形採光罩，讓光從上方灑進聖壇。', href: 'history.html', cta: '教會歷史' },
+      { id: 'E', pos: [18, 2, 5], en: 'VISIT', zh: '臨時會堂・來教會', desc: '重建期間在中平路 155 號 6 樓（第一銀行大樓）的臨時會堂聚會，歡迎你來。', href: 'visit.html', cta: '第一次來看這裡' },
+    ],
+  },
   old: {
-    note: '舊堂模型・依 2026 年空拍影像建模',
+    note: '第三代（改建外觀）・依 2026 年空拍影像建模',
     marker: [11.3, 26.5, 3.6],
     spots: [
       { id: 'A', pos: [-3, 12, -1], en: 'SANCTUARY', zh: '禮拜堂', desc: '1974 年 10 月 27 日落成獻堂的三層樓禮拜堂，承載了半世紀受洗、婚禮與主日敬拜的記憶。', href: 'history.html', cta: '教會歷史' },
-      { id: 'B', pos: [-11, 19.5, -13], en: 'EDUCATION', zh: '教育館', desc: '1978 年興建、1986 年百週年增建的教育館，陪伴了許多主日學、團契與小組的時光。', href: 'photos.html', cta: '看舊堂照片' },
+      { id: 'B', pos: [-13.3, 19.5, -10.5], en: 'EDUCATION', zh: '教育館', desc: '1978 年興建、1986 年百週年增建的教育館，陪伴了許多主日學、團契與小組的時光。', href: 'photos.html', cta: '看舊堂照片' },
       { id: 'C', pos: [11.3, 23.5, 3.6], en: '140 YEARS', zh: '白色鐘塔・十字架', desc: '中平路上的白色鐘塔，是許多中壢人熟悉的地標。1886 年至今，福音在中壢扎根 140 年。', href: 'about.html', cta: '關於我們' },
       { id: 'D', pos: [-9, 9, 8], en: 'FAREWELL', zh: '告別舊堂', desc: '2025 年 10 月 26 日惜別感恩禮拜，11 月 2 日起改在臨時會堂聚會。來看舊堂的空拍影像。', href: 'photos.html#aerial', cta: '看空拍照片' },
       { id: 'E', pos: [18, 2, 5], en: 'VISIT', zh: '臨時會堂・來教會', desc: '重建期間在中平路 155 號 6 樓（第一銀行大樓）的臨時會堂聚會，歡迎你來。', href: 'visit.html', cta: '第一次來看這裡' },
@@ -51,7 +62,7 @@ const MODES = {
 let mode = 'old';
 const spots = () => MODES[mode].spots;
 // 熱點座標轉成場景座標（舊堂有縮放）
-const place = pos => mode === 'old' ? oldPos(pos) : newPos(pos);
+const place = pos => mode === 'new' ? newPos(pos) : oldPos(pos);
 
 
 async function init(root) {
@@ -115,10 +126,10 @@ async function init(root) {
     }).catch(err => console.warn('新堂模型載入失敗，保留示意模型', err));
   }
   const oldChurch = buildOldChurch();
-  const models = { old: oldChurch, new: newChurch };
-  newChurch.visible = false;
-  newChurch.scale.y = 0.001;
-  world.add(oldChurch, newChurch);
+  const gen2 = buildGen2();
+  const models = { gen2, old: oldChurch, new: newChurch };
+  [gen2, newChurch].forEach(m => { m.visible = false; m.scale.y = 0.001; });
+  world.add(gen2, oldChurch, newChurch);
 
   /* 橘色指標箭頭（adidas arena 的定位箭頭） */
   const marker = new THREE.Group();
@@ -176,7 +187,7 @@ async function init(root) {
   }
   syncPins();
 
-  /* ---------- 舊堂／新堂切換：一棟往下收、另一棟從地面長出來 ---------- */
+  /* ---------- 各代切換：一棟往下收、另一棟從地面長出來 ---------- */
   let grow = null;
   root.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
     const next = btn.dataset.mode;
@@ -301,6 +312,93 @@ const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 const easeOutBack = t => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 
 /* =========================================================
+   第二代禮拜堂（1974 年獻堂）：依 1972 年建築圖面建模（1 單位＝1 公尺）
+   - 長 26.31（端跨 3.31＋4.60×5）、深約 13.5；樓高 3.6＋3.0＋3.0，女兒牆 0.9
+   - 洗石子外牆，頂部斬假石壓頂
+   - 兩側長向立面：每跨兩扇折板凸窗（二、三樓），一樓開窗
+   - 正面（+x）中央 7 公尺寬的聖壇量體凸出，山形頂＋十字架；屋頂三個圓形採光罩
+   - 背側（-z）靠正面一端有樓梯間凸出
+   ========================================================= */
+function buildGen2() {
+  const g = new THREE.Group();
+  const WASH = 0xe2dccf, COPING = 0xcfc7b6, GLASS = 0xb7c7cf, DARK = 0x6f6d68, ROOF = 0xd3cab5;
+  const X0 = -16.31, X1 = 10, Z0 = -6.5, Z1 = 7, H = 10.5;
+  const L = X1 - X0, D = Z1 - Z0, cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2;
+
+  // 本體（屋頂高 9.6）＋屋面＋女兒牆（斬假石壓頂，略外凸）
+  const RF = 9.6;
+  block(g, box(L, RF, D), WASH, [cx, RF / 2, cz]);
+  block(g, box(L - 0.6, 0.1, D - 0.6), ROOF, [cx, RF + 0.05, cz], { soft: true, shadow: false });
+  block(g, box(L + 0.3, H - RF, 0.45), COPING, [cx, (RF + H) / 2, Z1 - 0.07]);
+  block(g, box(L + 0.3, H - RF, 0.45), COPING, [cx, (RF + H) / 2, Z0 + 0.07]);
+  block(g, box(0.45, H - RF, D), COPING, [X0 + 0.07, (RF + H) / 2, cz]);
+  block(g, box(0.45, H - RF, D), COPING, [X1 - 0.07, (RF + H) / 2, cz]);
+
+  // 柱線（從正面端算：3.31，再每 4.60 一跨）
+  const lines = [X1, X1 - 3.31];
+  while (lines.at(-1) - 4.6 > X0 - 0.01) lines.push(lines.at(-1) - 4.6);
+  // 折板凸窗：平面是外凸的梯形，往上擠出（二樓地板 3.6 → 三樓頂 9.3）
+  const fold = (() => {
+    const s = new THREE.Shape();
+    s.moveTo(-1, 0); s.lineTo(-0.55, -0.5); s.lineTo(0.55, -0.5); s.lineTo(1, 0); s.closePath();
+    const geo = new THREE.ExtrudeGeometry(s, { depth: 5.5, bevelEnabled: false });
+    geo.rotateX(-Math.PI / 2);                     // 擠出方向朝上，外凸朝 +z
+    return geo;
+  })();
+  [1, -1].forEach(side => {
+    const zf = side > 0 ? Z1 : Z0;
+    lines.forEach(x => block(g, box(0.5, H - 0.45, 0.4), WASH, [x, (H - 0.45) / 2, zf + side * 0.2], { soft: true }));
+    for (let i = 1; i < lines.length; i++) {
+      const a = lines[i], b = lines[i - 1], w = b - a;
+      if (w < 4) continue;                         // 正面那一跨不開折板窗
+      const end = i === lines.length - 1;          // 最後一跨（樓梯端）：小窗
+      [a + w * 0.27, a + w * 0.73].forEach(x => {
+        if (end) {
+          [5, 7.8].forEach(y => block(g, box(1.1, 1.3, 0.1), DARK, [x, y, zf + side * 0.05], { edges: false, shadow: false }));
+        } else {
+          const geo = fold.clone();
+          if (side < 0) geo.rotateY(Math.PI);
+          block(g, geo, GLASS, [x, 3.7, zf], { soft: true });
+          block(g, box(2.1, 0.12, 0.1), COPING, [x, 6.6, zf + side * 0.55], { soft: true, shadow: false }); // 樓層橫框
+        }
+        block(g, box(1.4, 1.5, 0.1), DARK, [x, 1.9, zf + side * 0.05], { edges: false, shadow: false });     // 一樓窗
+      });
+    }
+  });
+
+  // 正面：中央聖壇量體凸出，山形頂（牆頂 11.6、頂點 12.8）＋十字架
+  const tz = cz, CW = 7, PX = 1.2;
+  const s = new THREE.Shape();
+  s.moveTo(-CW / 2, 0); s.lineTo(CW / 2, 0); s.lineTo(CW / 2, 11.6); s.lineTo(0, 12.8); s.lineTo(-CW / 2, 11.6); s.closePath();
+  const front = new THREE.ExtrudeGeometry(s, { depth: PX + 1, bevelEnabled: false });
+  front.rotateY(Math.PI / 2);                      // 擠出朝 +x，寬度沿 z
+  block(g, front, WASH, [X1 - 1, 0, tz]);
+  const FX = X1 + PX + 0.02;
+  block(g, box(0.4, 2, 0.4), 0xffffff, [X1 + PX / 2, 12.8 + 0.9, tz]);
+  block(g, box(0.4, 0.4, 1.3), 0xffffff, [X1 + PX / 2, 13.3, tz]);
+  // 正面入口與兩側開口
+  block(g, box(0.1, 3.4, 5.6), DARK, [FX, 1.7, tz], { edges: false, shadow: false });
+  [-1, 1].forEach(k => block(g, box(0.1, 3, 2.2), DARK, [X1 + 0.02, 1.5, tz + k * (CW / 2 + 1.6)], { edges: false, shadow: false }));
+  // 斬假石邊帶
+  [-1, 1].forEach(k => block(g, box(0.2, 11.6, 0.35), COPING, [FX - 0.05, 5.8, tz + k * (CW / 2 - 0.17)], { soft: true, shadow: false }));
+
+  // 屋頂三個圓形採光罩（聖壇上方）
+  [-1.9, 0, 1.9].forEach(dz => block(g, new THREE.CylinderGeometry(0.6, 0.7, 0.35, 16), 0xdfe8ec, [X1 - 2.4, RF + 0.2, tz + dz], { soft: true }));
+
+  // 背側樓梯間
+  block(g, box(2.6, H - 0.3, 2.2), WASH, [X1 - 3.31 - 1.3, (H - 0.3) / 2, Z0 - 1.1]);
+  block(g, box(0.1, 6, 0.6), DARK, [X1 - 3.31 - 1.3, 5.5, Z0 - 2.25], { edges: false, shadow: false });
+
+  [[15.5, -3], [16, -7.5]].forEach(([x, z]) => tree(g, x, z, 1.3));
+  bake(g);
+  g.scale.setScalar(OLD_SCALE);
+  g.position.set(-1 * OLD_SCALE, 0, 3 * OLD_SCALE);
+  const outer = new THREE.Group();
+  outer.add(g);
+  return outer;
+}
+
+/* =========================================================
    舊堂：依 2026 年空拍影片與正上方空拍照建模（1 單位約 1 公尺）
    - 長向三層禮拜堂（x：-14 → 10，z：-9 → 7），沿街面（+z）
      上兩層是一排細長灰色鰭板＋頂部飾帶，一樓退縮成店面
@@ -314,7 +412,7 @@ function buildOldChurch() {
   const g = new THREE.Group();
   const GRAY = 0xd9d8d3, FIN = 0xc9c8c2, CREAM = 0xf2ebdd, ROOF = 0xd6c7ab, DARK = 0x6f6d68,
     CONCRETE = 0xbdbab2, GREEN = 0x9fc9a6;
-  const X0 = -14, X1 = 10, Z0 = -9, Z1 = 7, H = 10.5, GF = 3.6;   // 量體範圍、總高、一樓高
+  const X0 = -16.31, X1 = 10, Z0 = -6.5, Z1 = 7, H = 10.5, GF = 3.6;   // 長 26.31、深 13.5（同第二代圖面）   // 量體範圍、總高、一樓高
   const L = X1 - X0, D = Z1 - Z0, cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2;
 
   // 禮拜堂本體（一樓沿街退縮 1 單位做店面）
@@ -343,8 +441,8 @@ function buildOldChurch() {
   block(g, box(X1 - RX, 0.1, D - 1.2), 0xa9a8a3, [(RX + X1) / 2, LH + 0.05, cz], { soft: true, shadow: false });   // 低屋頂
   block(g, box(0.4, 1.2, D - 1.2), GRAY, [RX, H + 0.1, cz], { soft: true });
   // 水塔
-  block(g, new THREE.CylinderGeometry(0.9, 0.9, 1.4, 12), 0xb8b8b4, [-6, H + 0.4, -6.5], { soft: true });
-  block(g, new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xb8b8b4, [-6, H + 1.1, -6.5], { soft: true });
+  block(g, new THREE.CylinderGeometry(0.9, 0.9, 1.4, 12), 0xb8b8b4, [-6, H + 0.4, -3.5], { soft: true });
+  block(g, new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xb8b8b4, [-6, H + 1.1, -3.5], { soft: true });
 
   // ---------- 鐘塔 ----------
   const TX0 = X1, TX1 = X1 + 2.6, tz = Z1 - 3.4, tx = (TX0 + TX1) / 2;   // 塔身厚 2.6，中心 z
