@@ -12,7 +12,9 @@
   const box = document.getElementById('hi-change');
   const ch = N.activeChanges();
   if (box && ch.length) {
-    box.innerHTML = ch.map(c => `<b>${md(c.date)} ${c.time}</b> ${c.text}`).join('<br>');
+    // 「・」分開的詞組各自不拆行（例如「聖誕暨 140 週年讚美禮拜」不會斷成「讚／美禮拜」）
+    const keep = t => String(t).split('・').map((x, i, a) => `<span class="keep">${x}${i < a.length - 1 ? '・' : ''}</span>`).join('');
+    box.innerHTML = ch.map(c => `<b class="keep">${md(c.date)} ${c.time}</b> ${keep(c.text)}`).join('<br>');
     box.hidden = false;
   }
 

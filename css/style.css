@@ -2143,7 +2143,7 @@ details.hist-roll[open] > ol { animation: hr-open .3s ease both; }
 @media (max-width: 700px) { .archive.masonry { columns: 2; } .archive-wide.masonry { columns: 1; } .archive-portraits.masonry { columns: 3; } .ex-acc .archive { padding: 0 14px 14px; } }
 .archive-portraits .ph { background: #fff; }
 .archive-portraits .ph-cap { position: static; opacity: 1; transform: none; background: none; color: var(--ink); padding: 8px 10px 10px; font-size: 14px; line-height: 1.45; }
-@media (max-width: 700px) { .archive-portraits.masonry { columns: 2; } .archive-portraits .ph-cap { font-size: 13px; } }
+@media (max-width: 700px) { .archive-portraits.masonry { columns: 2; } .archive-portraits .ph-cap { font-size: 0.875rem; } }
 /* 壢歷在目：開拓地圖 */
 .plant-map { margin: 0 0 34px; padding: 14px; background: #fffaf3; border: 1px solid #0001; border-radius: 18px; }
 .plant-map svg { display: block; width: 100%; height: auto; overflow: hidden; }
@@ -2204,3 +2204,41 @@ html.a11y-motion .pm-line { stroke-dashoffset: 0; } html.a11y-motion .pm-pt { op
 .hi-actions .btn { gap: 8px; }
 .hi-actions .btn .bi { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .hi-actions .btn .bi .fill { fill: currentColor; }
+
+/* =========================================================
+   響應式排版整理（2026-12）
+   - 內文以 1rem 為基準，跟著瀏覽器字級設定放大
+   - 短詞組不拆行：.keep（太長時仍會在詞組內換行，不會撐破版面）
+   - 長網址、連續英數字只在放不下時才斷開
+   ========================================================= */
+body { font-size: 1rem; }
+.keep { display: inline-block; max-width: 100%; }
+main :is(p, li, dd, td, figcaption, blockquote), .site-footer li { overflow-wrap: break-word; }
+main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
+
+/* 手機：閱讀用文字至少 1rem，行高 1.7；說明、日期類至少 0.875rem */
+@media (max-width: 700px) {
+  :root :is(.hero3d-sub, .hi-row, .hi-change, .sp-title, .g-verse,
+  .news-card p, .news-card .news-meta, .tl-body p, .info p, .info li,
+  .gv-note, .pr-note, .g-note, .ex-note, .album-fb, .gv-extra, .vt-slot small,
+  .hist-photo figcaption, .hist-gallery figcaption, .hist-roll li .r,
+  .page-hero .lead, .zh-sub) { font-size: 1rem; line-height: 1.7; }
+  :root :is(.hi-row, .hi-change) { line-height: 1.6; }
+  :root :is(.hi-k, .hero3d-note, .news-src, .rp-hint, .hist-src, .sp-date, .sp-who, .hc-y,
+  .md-date, .pr-hour, .bk-latest-k, .news-status, .md-thumb) { font-size: 0.875rem; }
+  .hero3d .mode-switch small { font-size: 0.75rem; }
+}
+/* 很窄的手機（≤380px）：副標題不強迫在逗號後換行，讓瀏覽器自然排 */
+@media (max-width: 380px) {
+  .hero3d-sub br { display: none; }
+}
+/* 點擊目標至少 44px：選單按鈕外觀不變，只把可點範圍加大；Logo 連結也一樣 */
+.menu-btn { width: 44px; height: 44px; padding: 5px 4px; margin: -4px -4px -4px 0; }
+.site-header .brand { min-height: 44px; margin-block: -7px; }
+/* Grid／Flex 子元素可縮小：日期、帳號等連續英數字在字放大時才不會撐破版面 */
+.yt-feature > *, .news-grid > *, .yt-grid > * { min-width: 0; }
+.yt-info .when, .yt-info .who { overflow-wrap: anywhere; }
+/* 桌面：3D 說明文字避開右下角浮動按鈕（加入 LINE／來教會） */
+@media (min-width: 701px) { .hero3d .hero3d-note { right: calc(var(--gutter) + 150px); } }
+/* 手機選單展開時改用不透明底色、關掉毛玻璃：WebKit 測試時毛玻璃底下會透出頁面文字，選單也比較好讀 */
+.menu-open .nav-bar { background: #fff9f1; backdrop-filter: none; -webkit-backdrop-filter: none; }

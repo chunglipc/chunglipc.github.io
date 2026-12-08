@@ -557,7 +557,14 @@
   const lb = document.getElementById('bk-latest');
   if (lb) {
     document.getElementById('bk-latest-date').textContent = `${ymd(latest.date)}　第 ${latest.week} 週`;
-    document.getElementById('bk-latest-title').textContent = [latest.title, latest.speaker].filter(Boolean).join('・');
+    // 講題與講員各自不拆行（避免「洪／以琳牧師」）
+    const lt = document.getElementById('bk-latest-title');
+    lt.textContent = '';
+    const parts = [latest.title, latest.speaker].filter(Boolean);
+    parts.forEach((t, i) => {             // 「・」放在前一段尾，換行時不會出現在行首
+      const s = document.createElement('span'); s.className = 'keep';
+      s.textContent = t + (i < parts.length - 1 ? '・' : ''); lt.append(s);
+    });
     lb.hidden = false;
     document.getElementById('bk-latest-btn').addEventListener('click', () => {
       showYear(latest.date.slice(0, 4), 0); select(0, 'instant'); openReader(0);

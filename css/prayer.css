@@ -212,7 +212,7 @@ html.pr-lock { overflow: hidden; }
   .pr-hero-in { grid-template-columns: 1fr; }
   .pr-clock { margin: 8px auto 0; width: min(340px, 86vw); }
   .pr-watch-grid { grid-template-columns: 1fr; }
-  .pr-mine-card { position: static; }
+  .pr-mine-card { position: relative; top: auto; }   /* 不黏住，但仍是光暈的定位框，否則光暈會撐出橫向捲動 */
   .pr-stats { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 480px) {
