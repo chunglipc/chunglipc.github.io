@@ -308,7 +308,7 @@ const easeOutBack = t => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow
    - 街角鐘塔（正面朝 +x）是一片薄的米白色牆面：
      下段較寬、兩側各一支細尖塔＋白十字；中央高塔山形頂＋大十字架
      由下往上：入口、五扇尖拱彩繪玻璃、紅色直書「中壢教會」、三條鏤空飾板
-   - 鐘塔後方綠色屋頂附屬建物；左後方灰色清水模多層樓
+   - 鐘塔後方綠色屋頂附屬建物；左後方灰色清水模多層樓是教育館
    ========================================================= */
 function buildOldChurch() {
   const g = new THREE.Group();
@@ -393,7 +393,7 @@ function buildOldChurch() {
   rg.rotateY(-Math.PI / 2); rg.translate(AX1 + 0.3, 0, 0);
   block(g, rg, GREEN, [0, 7, (Z0 + AZ1) / 2], { soft: true });
 
-  // 左後方灰色清水模多層樓（階梯狀）
+  // 左後方教育館：灰色清水模多層樓（階梯狀）
   block(g, box(7, 16, 9), CONCRETE, [X0 + 3, 8, Z0 - 4]);
   block(g, box(4, 2.2, 4), CONCRETE, [X0 + 2.5, 17.1, Z0 - 5]);
   block(g, box(3, 12.5, 4), CONCRETE, [X0 + 8, 6.25, Z0 - 2], { soft: true });
