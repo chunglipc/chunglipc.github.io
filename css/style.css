@@ -2199,3 +2199,8 @@ html.a11y-motion .pm-line { stroke-dashoffset: 0; } html.a11y-motion .pm-pt { op
   .hero3d .mode-switch b { font-size: 13.5px; }
   .hero3d .mode-switch small { font-size: 10.5px; letter-spacing: .04em; }
 }
+
+/* 首頁快速按鈕的小圖示 */
+.hi-actions .btn { gap: 8px; }
+.hi-actions .btn .bi { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hi-actions .btn .bi .fill { fill: currentColor; }
