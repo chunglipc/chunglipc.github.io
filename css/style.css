@@ -2128,10 +2128,6 @@ details.hist-roll[open] > ol { animation: hr-open .3s ease both; }
 .ex-cards p + p { margin-top: .8em; }
 #now .hist-now { margin: 0 0 30px; }
 /* 教會團隊（about.html） */
-.team-list { max-width: 860px; margin: 40px auto 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; list-style: none; padding: 0; }
-.team-list li { padding: 14px 18px; border-radius: 16px; background: #fff; border: 1.5px solid var(--line-soft); }
-.team-list .r { display: block; font-size: 14px; color: var(--ink-soft); }
-.team-list b { font-size: 18px; font-weight: 900; }
 /* 歷史照片牆（js/archive.js） */
 .ex-gal-h { font-size: 16px; font-weight: 900; margin: 30px 0 12px; color: var(--ink-soft); letter-spacing: .04em; }
 .ex-gal-h::before { content: "📷 "; }
@@ -2242,3 +2238,5 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 @media (min-width: 701px) { .hero3d .hero3d-note { right: calc(var(--gutter) + 150px); } }
 /* 手機選單展開時改用不透明底色、關掉毛玻璃：WebKit 測試時毛玻璃底下會透出頁面文字，選單也比較好讀 */
 .menu-open .nav-bar { background: #fff9f1; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* 牧者卡片姓名：只在姓名與「牧師」之間的空格換行，不拆成「牧／師」 */
+.tilt-card .zh { word-break: keep-all; }
