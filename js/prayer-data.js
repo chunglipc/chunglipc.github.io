@@ -1,13 +1,13 @@
-/* 由 tools/fetch-prayer.py 從 Google 文件「禱告 144 每週內容」自動產生，請改 Google 文件，不要直接改這個檔 */
+/* 由 tools/fetch-prayer.py 從教會禱告 144 網站（https://chunglipc.wixsite.com/clpcprayer144）自動產生，請改來源，不要直接改這個檔 */
 window.PRAYER144 = {
   "updated": "2026-12-09",
   "claimUrl": "https://calendar.app.google/ucBDtbNRn6obGo749",
   "calendar": "https://calendar.google.com/calendar/embed?src=chunglipc%40gmail.com&ctz=Asia%2FTaipei",
   "songs": [
     {
-      "id": "EhjmdNwg9Zg",
-      "title": "禱告144",
-      "by": "中壢長老教會"
+      "id": "33faZAnFYOs",
+      "title": "親愛聖靈，我真愛祢 Holy Spirit, How I Love You",
+      "by": ""
     }
   ],
   "verse": {

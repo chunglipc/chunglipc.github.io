@@ -147,17 +147,24 @@ def wix_lines(page):
     return lines
 
 
-def wix_video(page):
-    """影片網址不在網頁本文，在 Wix 的頁面資料檔（siteassets.parastorage.com）裡"""
-    import html as H
+def wix_videos(page):
+    """影片網址不在網頁本文，在 Wix 的頁面資料檔（siteassets.parastorage.com）裡；依出現順序回傳所有影片 id"""
+    ids = []
     for u in dict.fromkeys(u.replace('&amp;', '&') for u in re.findall(r'https://siteassets\.parastorage\.com/pages/pages/thunderbolt[^"\s]+', page)):
         try:
-            m = YT.search(get(u))
+            ids += YT.findall(get(u))
         except Exception:
             continue
-        if m:
-            return m.group(1)
-    return None
+    return list(dict.fromkeys(ids))
+
+
+PROMO = re.compile(r'禱告\s*144')   # Wix 頁首的「禱告144」宣傳影片不是敬拜詩歌
+
+
+def wix_songs(page):
+    """「敬拜歌頌祈求主（詩歌）」的影片：排除禱告 144 宣傳片；都排除光了就全部保留"""
+    vids = [{'id': v, 'title': re.sub(r'^【(.*)】$', r'\1', yt_title(v).strip()), 'by': ''} for v in wix_videos(page)]
+    return [v for v in vids if not PROMO.search(v['title'])] or vids
 
 
 def join_sents(parts):
@@ -190,8 +197,7 @@ def parse_wix(page, video=None):
     end = find('想一同守望', ii) or len(L)
     data = {'claimUrl': CLAIM_URL, 'calendar': CALENDAR}
 
-    vid = video or wix_video(page)
-    data['songs'] = [{'id': vid, 'title': yt_title(vid), 'by': ''}] if vid else []
+    data['songs'] = [{'id': video, 'title': yt_title(video), 'by': ''}] if video else wix_songs(page)
 
     head, body = (L[iv + 1] if iv + 1 < ii else ''), L[iv + 2:ii]
     m = re.match(r'^(\D+?)\s*(\d+)\s*(?:章|:|：)\s*(\d+)(?:\s*[-–~～至]\s*(\d+))?\s*節?\s*(.*)$', head)
@@ -226,7 +232,7 @@ def parse_wix(page, video=None):
 
 
 def same_content(a, b):
-    key = lambda d: (d.get('songs', [{}])[:1] and d['songs'][0].get('id'), d['verse']['ref'], d['verse']['lines'],
+    key = lambda d: ([x.get('id') for x in d.get('songs', [])], d['verse']['ref'], d['verse']['lines'],
                      [(i['title'], i['text']) for i in d['items']])
     return key(a) == key(b)
 
