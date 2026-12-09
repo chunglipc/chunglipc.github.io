@@ -758,9 +758,9 @@ function buildGen2() {
   // 凹口裡的大十字架（斜 45° 朝路口，在二、三樓牆面範圍內）＋背後放射狀光芒圈（老照片）
   {
     const cr = new THREE.Group();
-    const CY = H - 2.8, R = 2.5, T = 0.6;                     // 橫臂高度＝光芒圈中心；十字架粗一點、橫臂伸到光芒圈邊
+    const CY = H - 2.0, R = 2.2, T = 0.6;                     // 橫臂高度＝光芒圈中心；十字架粗一點、橫臂伸到光芒圈邊
     block(cr, box(T, H - 0.2 - (GF + 0.4), T), 0xffffff, [0, (GF + 0.4 + H - 0.2) / 2, 0]);
-    block(cr, box(T, T, 2 * R - 0.3), 0xffffff, [0, CY, 0]);
+    block(cr, box(T, T, 4.4), 0xffffff, [0, CY, 0]);
     for (let i = 0; i < 16; i++) {
       const a = i / 16 * Math.PI * 2;
       if (Math.abs(Math.cos(a)) > 0.98 || Math.abs(Math.sin(a)) > 0.98) continue;   // 跟十字架重疊的四條不畫
