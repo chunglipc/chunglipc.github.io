@@ -245,11 +245,12 @@ async function init(root) {
   });
   controls.addEventListener('end', () => { interacting = false; root.classList.remove('is-dragging'); loop.kick(); });
 
-  /* ---------- 熱點 ---------- */
+  /* ---------- 熱點（A～E 先暫停顯示；內容準備好後把 SHOW_SPOTS 改回 true，並拿掉 index.html 的 Area 按鈕 hidden） ---------- */
+  const SHOW_SPOTS = false;
   const pinLayer = root.querySelector('.hero3d-pins');
   const card = root.querySelector('.hero3d-card');
   const areaBtns = root.querySelectorAll('[data-area]');
-  const pins = spots().map(s => {
+  const pins = (SHOW_SPOTS ? spots() : []).map(s => {
     const el = document.createElement('button');
     el.className = 'pin';
     el.type = 'button';
