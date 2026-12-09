@@ -67,7 +67,7 @@ const MODES = {
     view: 86, ty: 6, tall: 1.45,                   // tall：直式螢幕再拉遠（長條大樓要整個放得下）
     // 臨時會堂座標是 OSM 公尺：[往東, 高度, 往北]（原點＝延平路與中平路中心線交點，見 osmScene()）
     tc: 'mid',                                      // 取景中心：原址與第一銀行大樓中間
-    marker: [-77.1, 30, -4.1],
+    marker: [-71.9, 30, 0.2],
     spots: [
       { id: 'A', pos: [-59, 18, 15], en: 'TEMPORARY HALL', zh: '臨時會堂', desc: '重建期間，主日禮拜在第一銀行大樓 6 樓的臨時會堂舉行。', href: 'worship.html', cta: '聚會資訊' },
       { id: 'B', pos: [-62, 2, 21], en: 'ADDRESS', zh: '中平路 155 號', desc: '桃園市中壢區中平路 155 號 6 樓（第一銀行大樓）。', href: 'visit.html', cta: '交通資訊' },
@@ -319,7 +319,7 @@ async function init(root) {
     updateFx();
     syncPins();
     pinLayer.classList.add('hide');
-    const tm = tempPos([-77.1, 0, -4.1]);
+    const tm = tempPos([-71.9, 0, 0.2]);
     const tc0 = [controls.target.x, controls.target.z], tc1 = MODES[next].tc === 'mid' ? [tm[0] / 2, tm[2] / 2] : [0, 0];
     grow = { outs, ins, fade, tc0, tc1, t0: performance.now(), dur: reduce ? 1 : 1400,
       v0: camView, v1: MODES[next].view, y0: camTy, y1: MODES[next].ty, k0: camTall, k1: MODES[next].tall || 1 };
@@ -633,8 +633,27 @@ const OSM_XC = LOT_X1 + 2.5 * SITE_S + 10 * SITE_S / 2, OSM_ZC = LOT_Z1 + 2.5 * 
 const osmScene = (e, n) => [OSM_XC + SITE_S * (-0.401 * e - 0.916 * n), OSM_ZC + SITE_S * (-0.916 * e + 0.401 * n)];
 const tempPos = ([e, y, n]) => { const [x, z] = osmScene(e, n); return [x, y * SITE_S, z]; };
 
-/* 臨時會堂：第一銀行大樓。平面取自 OSM 建物輪廓：中平路臨街的一段（約 14 公尺寬、20 公尺深），
-   在西側接一條約 8 公尺寬的長條一路通到中正路，整體像倒 L（「7」字形）。
+// 跟 buildCity 一樣：切掉伸進延平路、中平路（含人行道）的部分，臨街面才會跟左右建築切齊
+function clipStreets(p, pad = 0) {
+  const SW = 2.5 * SITE_S;
+  const zNear = LOT_Z1 + pad, zFar = LOT_Z1 + 2 * SW + 20 * SITE_S - pad, xNear = LOT_X1 + pad, xFar = LOT_X1 + 2 * SW + 10 * SITE_S - pad;
+  const clip = (pts, k, c, keepBelow) => {
+    const inside = q => keepBelow ? q[k] <= c : q[k] >= c, out = [];
+    pts.forEach((a, i) => {
+      const b = pts[(i + 1) % pts.length], ia = inside(a), ib = inside(b);
+      if (ia) out.push(a);
+      if (ia !== ib) { const t = (c - a[k]) / (b[k] - a[k]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    });
+    return out;
+  };
+  const mx = p.reduce((s, v) => s + v[0], 0) / p.length, mz = p.reduce((s, v) => s + v[1], 0) / p.length;
+  p = mz < (zNear + zFar) / 2 ? clip(p, 1, zNear, true) : clip(p, 1, zFar, false);
+  if (p.length < 3) return p;
+  return mx < (xNear + xFar) / 2 ? clip(p, 0, xNear, true) : clip(p, 0, xFar, false);
+}
+
+/* 臨時會堂：第一銀行大樓。平面依衛星俯視比例（以 OSM 街廓深度 61 公尺當比例尺）：
+   中平路臨街一段約 27 公尺寬、16 公尺深，西端接一條約 9 公尺寬的長條通到中正路，靠中正路那段再寬一條，整體像「7」字形。
    暖色是教會使用的空間（只標位置，對外地址寫「中平路 155 號 6 樓」）；高度畫 7 層示意 */
 function buildTempHall() {
   const g = new THREE.Group();
@@ -644,13 +663,15 @@ function buildTempHall() {
   const F1 = [A[0] + u[0] * t, A[1] + u[1] * t];                      // 中平路 155 號門牌點投影到臨街線
   const at = (a, d) => osmScene(F1[0] + u[0] * a + nIn[0] * d, F1[1] + u[1] * a + nIn[1] * d);
   // 平面 [沿街 a, 往內 d]（公尺），取自 OSM 輪廓
-  const HEAD = [[0, 0.8], [10, 0.8], [10, 3], [13, 3], [14, 28], [7, 28], [7, 23], [5, 24], [5, 20], [0, 20]];   // 中平路這一段
-  const STEM = [[7, 28], [15, 28], [15, 60.5], [7, 60.5]];                                                         // 通到中正路的長條
-  const BOTH = [[0, 0.8], [10, 0.8], [10, 3], [13, 3], [14, 28], [15, 28], [15, 60.5], [7, 60.5], [7, 23], [5, 24], [5, 20], [0, 20]];
+  // 臨街前緣先畫到 −8（伸進中平路），再用 clipStreets 切齊左右建築
+  const HEAD = [[-12, -8], [15, -8], [15, 16], [-12, 16]];                                   // 中平路這一段（約 27 × 16 公尺）
+  const STEM = [[6, 16], [15, 16], [15, 30], [21, 30], [21, 60.5], [6, 60.5]];               // 通到中正路（靠中正路一段再加西側一條）
+  const BOTH = [[-12, -8], [15, -8], [15, 30], [21, 30], [21, 60.5], [6, 60.5], [6, 16], [-12, 16]];
   const GROW = 0.15;                                                  // 稍微外擴，蓋住同一塊地上的城市白色量體
   const vol = (poly, y0, h, color) => {
     const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
-    const pts = poly.map(([a, d]) => { const k = 1 + GROW / Math.max(1, Math.hypot(a - cx, d - cy)); return at(cx + (a - cx) * k, cy + (d - cy) * k); });
+    const pts = clipStreets(poly.map(([a, d]) => { const k = 1 + GROW / Math.max(1, Math.hypot(a - cx, d - cy)); return at(cx + (a - cx) * k, cy + (d - cy) * k); }), -0.08);
+    if (pts.length < 3) return;
     const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
     const geo = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false });
     geo.rotateX(-Math.PI / 2);
@@ -668,8 +689,11 @@ function buildTempHall() {
     const w = block(g, box((a1 - a0) * SITE_S - 0.8, 1.1 * SITE_S, 0.12), 0xfff1c9, [x, Y(f) + 1.2 * SITE_S, z], { edges: false, shadow: false });
     w.rotation.y = Math.atan2(-(z1 - z), x1 - x) + (flip ? Math.PI : 0);
   });
-  band(0, 10, 0.4, [6]);
-  band(7, 15, 60.9, [6, 7], true);
+  // 中平路臨街面切齊後的位置：從街上往內找第一個不被切掉的點
+  const ok = d => { const [x, z] = at(0, d); return clipStreets([[x - 0.01, z - 0.01], [x + 0.01, z - 0.01], [x, z + 0.01]], -0.08).length >= 3; };
+  let dF = -8; while (dF < 10 && !ok(dF + 0.3)) dF += 0.1;
+  band(-12, 15, dF - 0.1, [6]);
+  band(6, 21, 60.9, [6, 7], true);
   return g;
 }
 
