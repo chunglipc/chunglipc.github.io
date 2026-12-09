@@ -38,9 +38,9 @@ const NAV_GROUPS = [
     { href: 'prayer.html',  label: '禱告 144' },
   ] },
   { label: '講道與資源', items: [
+    { href: 'bulletin.html', label: '週報' },
     { href: 'media.html',    label: '講道靈修' },
     { href: 'videos.html',   label: '影音專欄' },
-    { href: 'bulletin.html', label: '週報' },
     { href: 'photos.html',   label: '相簿' },
   ] },
   { href: 'giving.html', label: '奉獻' },
