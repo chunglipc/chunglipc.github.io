@@ -28,12 +28,12 @@ const MODES = {
   gen2: {
     note: '第二代禮拜堂・依 1972 年建築圖面建模',
     view: 44, ty: 7,
-    marker: [10.2, 16.5, 0.42],
+    marker: [10.2, 20, 0.25],
     spots: [
-      { id: 'A', pos: [-3, 11.5, 0.25], en: 'SANCTUARY', zh: '三層樓禮拜堂', desc: '1970 年成立建堂委員會，1972 年拆除舊禮拜堂在原地重建；1974 年 10 月 27 日新禮拜堂獻堂，面積是舊堂五倍以上。', href: 'history.html', cta: '教會歷史' },
-      { id: 'B', pos: [-9, 9.5, 8], en: 'WINDOWS', zh: '折板凸窗', desc: '依 1972 年的建築圖面建模：禮拜堂長約 26 公尺、三層樓，兩側二、三樓是一排排折板凸窗。', href: 'history.html', cta: '教會歷史' },
-      { id: 'C', pos: [10.3, 13.5, 0.42], en: 'GABLE', zh: '山形牆・十字架', desc: '正面中央凸出的量體是聖壇，山形頂端立著十字架。', href: 'about.html', cta: '關於我們' },
-      { id: 'D', pos: [7.6, 11.5, 2.5], en: 'SKYLIGHT', zh: '聖壇採光', desc: '圖面上聖壇上方的屋頂有三個圓形採光罩，讓光從上方灑進聖壇。', href: 'history.html', cta: '教會歷史' },
+      { id: 'A', pos: [-3, 13.5, 0.25], en: 'SANCTUARY', zh: '三層樓禮拜堂', desc: '1970 年成立建堂委員會，1972 年拆除舊禮拜堂在原地重建；1974 年 10 月 27 日新禮拜堂獻堂，面積是舊堂五倍以上。', href: 'history.html', cta: '教會歷史' },
+      { id: 'B', pos: [-9, 8, -7.4], en: 'WINDOWS', zh: '折板凸窗', desc: '依 1972 年的建築圖面建模：禮拜堂長約 26 公尺、三層樓，兩側二、三樓是一排排折板凸窗。', href: 'history.html', cta: '教會歷史' },
+      { id: 'C', pos: [10.4, 13.5, 3.4], en: 'GABLE', zh: '山形牆・十字架', desc: '正面中央凸出的量體是聖壇，山形頂端立著十字架。', href: 'about.html', cta: '關於我們' },
+      { id: 'D', pos: [6, 13.6, 0.25], en: 'SKYLIGHT', zh: '聖壇採光', desc: '圖面上聖壇上方的屋頂有三個圓形採光罩，讓光從上方灑進聖壇。', href: 'history.html', cta: '教會歷史' },
       { id: 'E', pos: [12, 1, 9], en: 'VISIT', zh: '臨時會堂・來教會', desc: '重建期間在中平路 155 號 6 樓（第一銀行大樓）的臨時會堂聚會，歡迎你來。', href: 'visit.html', cta: '第一次來看這裡' },
     ],
   },
@@ -417,88 +417,148 @@ function buildNeighbours(world) {
 }
 
 /* =========================================================
-   第二代禮拜堂（1974 年獻堂）：依 1972 年建築圖面建模（1 單位＝1 公尺）
-   - 長 26.31（端跨 3.31＋4.60×5）、深約 13.5；樓高 3.6＋3.0＋3.0，女兒牆 0.9
-   - 洗石子外牆，頂部斬假石壓頂
-   - 兩側長向立面：每跨兩扇折板凸窗（二、三樓），一樓開窗
-   - 正面（+x）中央 7 公尺寬的聖壇量體凸出，山形頂＋十字架；屋頂三個圓形採光罩
-   - 背側（-z）靠正面一端有樓梯間凸出
+   第二代禮拜堂（1974 年獻堂）：量體依 1972 年建築圖面，外觀依「第二重建後原外觀」老照片（1 單位＝1 公尺）
+   - 長 26.31、深 13.5、三層樓；白色外牆，長向立面頂端一道深色壓頂，後面是斜屋頂
+   - 正面（+x，中平路）整面山形牆，頂點立小十字架；
+     牆面偏延平路側一個大十字架，後面放射狀的框架，下方藍色「禮拜堂」招牌；右側紅色直書「中壢基督長老教會」
+   - 一樓沿兩條街是店面，凸出的直立招牌；背側（-z）保留圖面上的折板凸窗與樓梯間
    ========================================================= */
 function buildGen2() {
   const g = new THREE.Group();
-  const WASH = 0xe2dccf, COPING = 0xcfc7b6, GLASS = 0xb7c7cf, DARK = 0x6f6d68, ROOF = 0xd3cab5;
-  const X0 = -16.31, X1 = 10, Z0 = -6.5, Z1 = 7, H = 10.5;
+  const WHITE = 0xf3f1ec, COPING = 0x5f5249, GLASS = 0xb7c7cf, DARK = 0x56524d, ROOF = 0xb9b4aa;
+  const X0 = -16.31, X1 = 10, Z0 = -6.5, Z1 = 7, H = 10.5, GF = 3.6, RIDGE = 14.6, APEX = 15.2;
   const L = X1 - X0, D = Z1 - Z0, cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2;
 
-  // 本體（屋頂高 9.6）＋屋面＋女兒牆（斬假石壓頂，略外凸）
-  const RF = 9.6;
-  block(g, box(L, RF, D), WASH, [cx, RF / 2, cz]);
-  block(g, box(L - 0.6, 0.1, D - 0.6), ROOF, [cx, RF + 0.05, cz], { soft: true, shadow: false });
-  block(g, box(L + 0.3, H - RF, 0.45), COPING, [cx, (RF + H) / 2, Z1 - 0.07]);
-  block(g, box(L + 0.3, H - RF, 0.45), COPING, [cx, (RF + H) / 2, Z0 + 0.07]);
-  block(g, box(0.45, H - RF, D), COPING, [X0 + 0.07, (RF + H) / 2, cz]);
-  block(g, box(0.45, H - RF, D), COPING, [X1 - 0.07, (RF + H) / 2, cz]);
+  // 本體＋長向立面頂端深色壓頂
+  block(g, box(L, H, D), WHITE, [cx, H / 2, cz]);
+  [Z1, Z0].forEach(z => block(g, box(L - 0.6, 0.55, 0.35), COPING, [cx - 0.3, H - 0.1, z + Math.sign(z) * 0.12], { soft: true }));
+  block(g, box(0.35, 0.55, D), COPING, [X0 - 0.12, H - 0.1, cz], { soft: true });
+  // 斜屋頂（屋脊沿長向）
+  {
+    const s = new THREE.Shape();
+    s.moveTo(-D / 2 + 0.3, 0); s.lineTo(0, RIDGE - H); s.lineTo(D / 2 - 0.3, 0); s.closePath();
+    const geo = new THREE.ExtrudeGeometry(s, { depth: L - 1.2, bevelEnabled: false });
+    geo.rotateY(Math.PI / 2);
+    block(g, geo, ROOF, [X0 + 0.3, H - 0.2, cz], { soft: true });
+  }
+  // 正面山形牆（略高出屋頂）＋頂點小十字架
+  {
+    const s = new THREE.Shape();
+    s.moveTo(-D / 2, 0); s.lineTo(D / 2, 0); s.lineTo(D / 2, H + 0.3); s.lineTo(0, APEX); s.lineTo(-D / 2, H + 0.3); s.closePath();
+    const geo = new THREE.ExtrudeGeometry(s, { depth: 0.8, bevelEnabled: false });
+    geo.rotateY(Math.PI / 2);
+    block(g, geo, WHITE, [X1 - 0.6, 0, cz]);
+    block(g, box(0.3, 2.2, 0.3), 0xffffff, [X1 - 0.2, APEX + 1.1, cz]);
+    block(g, box(0.3, 0.3, 1.3), 0xffffff, [X1 - 0.2, APEX + 1.5, cz]);
+  }
+  const FX = X1 + 0.2;                                         // 正面外側
+  // 大十字架（浮凸）＋放射框架、招牌、直書畫在貼圖上
+  const CZ = 3.4;
+  block(g, box(0.3, 7.4, 0.6), 0xffffff, [FX + 0.1, 6 + 3.7, CZ]);
+  block(g, box(0.3, 0.6, 3.8), 0xffffff, [FX + 0.1, 11.2, CZ]);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(D, 10.4), new THREE.MeshLambertMaterial({ map: gen2FaceTexture(D, CZ, cz), transparent: true }));
+  face.rotation.y = Math.PI / 2;
+  face.position.set(FX + 0.01, 3.8 + 5.2, cz);
+  g.add(face);
 
-  // 柱線（從正面端算：3.31，再每 4.60 一跨）
+  // 一樓店面：深色開口、白色雨遮帶、直立招牌（沿延平路 +z、中平路 +x）
+  const SIGN = [0xe9c13b, 0x2f4f9a, 0xffffff, 0x2f6b4a, 0xc0392b, 0xf2e6c8];
+  block(g, box(L - 1.2, GF - 0.7, 0.1), DARK, [cx - 0.4, (GF - 0.7) / 2, Z1 + 0.05], { edges: false, shadow: false });
+  block(g, box(0.1, GF - 0.7, D - 1), DARK, [FX + 0.05, (GF - 0.7) / 2, cz], { edges: false, shadow: false });
+  block(g, box(L, 0.5, 0.5), 0xffffff, [cx, GF - 0.3, Z1 + 0.25], { soft: true });
+  block(g, box(0.5, 0.5, D), 0xffffff, [FX + 0.25, GF - 0.3, cz], { soft: true });
+  block(g, box(0.15, 0.7, 4.2), 0x2f4f9a, [FX + 0.3, 4.6, CZ], { soft: true, shadow: false });   // 招牌底座（貼圖上有字）
+  for (let x = X0 + 1.5, i = 0; x < X1 - 2; x += 2.3, i++) {
+    if (i % 3 === 2) continue;
+    const h = 1.6 + (i * 7 % 5) * 0.35;
+    block(g, box(0.18, h, 0.9), SIGN[i % SIGN.length], [x, GF + 0.2 + h / 2, Z1 + 0.6], { soft: true });
+  }
+  [-4.5, -1].forEach((z, i) => block(g, box(0.9, 2.2, 0.18), SIGN[(i + 2) % 6], [FX + 0.6, GF + 1.3, z], { soft: true }));
+  // 柱線（淡）＋左端兩欄窗
   const lines = [X1, X1 - 3.31];
   while (lines.at(-1) - 4.6 > X0 - 0.01) lines.push(lines.at(-1) - 4.6);
-  // 折板凸窗：平面是外凸的梯形，往上擠出（二樓地板 3.6 → 三樓頂 9.3）
+  lines.slice(1, -1).forEach(x => block(g, box(0.3, H - GF - 0.6, 0.12), 0xe6e2da, [x, GF + (H - GF - 0.6) / 2, Z1 + 0.06], { soft: true, shadow: false }));
+  [5.4, 8].forEach(y => [X0 + 1.2, X0 + 2.8].forEach(x => block(g, box(1, 1.4, 0.1), DARK, [x, y, Z1 + 0.05], { edges: false, shadow: false })));
+
+  // 背側：圖面上的折板凸窗（二、三樓）＋樓梯間
   const fold = (() => {
     const s = new THREE.Shape();
     s.moveTo(-1, 0); s.lineTo(-0.55, -0.5); s.lineTo(0.55, -0.5); s.lineTo(1, 0); s.closePath();
     const geo = new THREE.ExtrudeGeometry(s, { depth: 5.5, bevelEnabled: false });
-    geo.rotateX(-Math.PI / 2);                     // 擠出方向朝上，外凸朝 +z
+    geo.rotateX(-Math.PI / 2); geo.rotateY(Math.PI);
     return geo;
   })();
-  [1, -1].forEach(side => {
-    const zf = side > 0 ? Z1 : Z0;
-    lines.forEach(x => block(g, box(0.5, H - 0.45, 0.4), WASH, [x, (H - 0.45) / 2, zf + side * 0.2], { soft: true }));
-    for (let i = 1; i < lines.length; i++) {
-      const a = lines[i], b = lines[i - 1], w = b - a;
-      if (w < 4) continue;                         // 正面那一跨不開折板窗
-      const end = i === lines.length - 1;          // 最後一跨（樓梯端）：小窗
-      [a + w * 0.27, a + w * 0.73].forEach(x => {
-        if (end) {
-          [5, 7.8].forEach(y => block(g, box(1.1, 1.3, 0.1), DARK, [x, y, zf + side * 0.05], { edges: false, shadow: false }));
-        } else {
-          const geo = fold.clone();
-          if (side < 0) geo.rotateY(Math.PI);
-          block(g, geo, GLASS, [x, 3.7, zf], { soft: true });
-          block(g, box(2.1, 0.12, 0.1), COPING, [x, 6.6, zf + side * 0.55], { soft: true, shadow: false }); // 樓層橫框
-        }
-        block(g, box(1.4, 1.5, 0.1), DARK, [x, 1.9, zf + side * 0.05], { edges: false, shadow: false });     // 一樓窗
-      });
-    }
-  });
+  for (let i = 2; i < lines.length - 1; i++) {
+    const a = lines[i], b = lines[i - 1], w = b - a;
+    [a + w * 0.27, a + w * 0.73].forEach(x => block(g, fold.clone(), GLASS, [x, 3.7, Z0], { soft: true }));
+  }
+  block(g, box(2.6, H - 0.3, 2.2), WHITE, [X1 - 3.31 - 1.3, (H - 0.3) / 2, Z0 - 1.1]);
 
-  // 正面：聖壇量體（拆除平面圖：寬約 7.3、中心略偏延平路側），山形頂（牆頂 11.6、頂點 12.8）＋十字架
-  const tz = 0.42, CW = 7, PX = 0.25;
-  const s = new THREE.Shape();
-  s.moveTo(-CW / 2, 0); s.lineTo(CW / 2, 0); s.lineTo(CW / 2, 11.6); s.lineTo(0, 12.8); s.lineTo(-CW / 2, 11.6); s.closePath();
-  const front = new THREE.ExtrudeGeometry(s, { depth: PX + 1, bevelEnabled: false });
-  front.rotateY(Math.PI / 2);                      // 擠出朝 +x，寬度沿 z
-  block(g, front, WASH, [X1 - 1, 0, tz]);
-  const FX = X1 + PX + 0.02;
-  block(g, box(0.4, 2, 0.4), 0xffffff, [X1 + PX / 2, 12.8 + 0.9, tz]);
-  block(g, box(0.4, 0.4, 1.3), 0xffffff, [X1 + PX / 2, 13.3, tz]);
-  // 正面入口與兩側開口
-  block(g, box(0.1, 3.4, 5.6), DARK, [FX, 1.7, tz], { edges: false, shadow: false });
-  [-1, 1].forEach(k => block(g, box(0.1, 3, 2.2), DARK, [X1 + 0.02, 1.5, tz + k * (CW / 2 + 1.6)], { edges: false, shadow: false }));
-  // 斬假石邊帶
-  [-1, 1].forEach(k => block(g, box(0.2, 11.6, 0.35), COPING, [FX - 0.05, 5.8, tz + k * (CW / 2 - 0.17)], { soft: true, shadow: false }));
-
-  // 屋頂三個圓形採光罩（聖壇上方）
-  [-1.9, 0, 1.9].forEach(dz => block(g, new THREE.CylinderGeometry(0.6, 0.7, 0.35, 16), 0xdfe8ec, [X1 - 2.4, RF + 0.2, tz + dz], { soft: true }));
-
-  // 背側樓梯間
-  block(g, box(2.6, H - 0.3, 2.2), WASH, [X1 - 3.31 - 1.3, (H - 0.3) / 2, Z0 - 1.1]);
-  block(g, box(0.1, 6, 0.6), DARK, [X1 - 3.31 - 1.3, 5.5, Z0 - 2.25], { edges: false, shadow: false });
-
+  campus(g);
   bake(g);
   placeOld(g);
   const outer = new THREE.Group();
   outer.add(g);
   return outer;
+}
+
+/* 第二代正面貼圖（寬 D × 高 10.4，從地面 3.8 起；貼圖左邊＝延平路側 +z）：
+   十字架後的放射框架、藍色「禮拜堂」招牌字、紅色直書「中壢基督長老教會」 */
+function gen2FaceTexture(D, crossZ, cz) {
+  const S = 48, c = document.createElement('canvas');
+  c.width = D * S; c.height = 10.4 * S;
+  const ctx = c.getContext('2d');
+  const U = z => (cz + D / 2 - z) * S, Y = y => c.height - (y - 3.8) * S;   // 場景 z、y → canvas
+  // 放射框架
+  const ux = U(crossZ), uy = Y(11.2);
+  ctx.strokeStyle = 'rgba(120,124,130,.85)'; ctx.lineWidth = 2;
+  ctx.strokeRect(U(crossZ + 2.4), Y(13.6), 4.8 * S, 7.4 * S);
+  for (let i = 0; i <= 12; i++) {
+    const a = Math.PI * (0.1 + 0.8 * i / 12) + Math.PI;               // 往上、往兩側放射
+    ctx.beginPath(); ctx.moveTo(ux, uy); ctx.lineTo(ux + Math.cos(a) * 3.2 * S, uy + Math.sin(a) * 3.2 * S); ctx.stroke();
+  }
+  [1.4, 2.4].forEach(r => { ctx.beginPath(); ctx.arc(ux, uy, r * S, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); });
+  // 招牌字
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `900 ${0.5 * S}px "Noto Serif TC", "Noto Sans TC", serif`;
+  ctx.fillText('禮 拜 堂', ux, Y(4.6));
+  // 直書
+  ctx.fillStyle = '#c4572f';
+  ctx.font = `700 ${0.62 * S}px "Noto Serif TC", "Noto Sans TC", serif`;
+  [...'中壢基督長老教會'].forEach((ch, i) => ctx.fillText(ch, U(-2.6), Y(12.8 - i * 0.78)));
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+
+/* 第二、三代共用：教育館（B、C 棟）、電梯間、中平路側兩層樓附屬建物（拆除平面圖） */
+function campus(g) {
+  const DARK = 0x6f6d68, CONCRETE = 0xbdbab2, GREEN = 0x9fc9a6;
+  // 中平路側的兩層樓附屬建物（綠色屋頂，屋頂 +7.56）
+  {
+    const r = oldRect(31.3, 41.5, 16, 27.3), w = r.z1 - r.z0, H2 = 7.56;
+    block(g, box(r.x1 - r.x0, H2, w), 0xf3f2ee, [(r.x0 + r.x1) / 2, H2 / 2, (r.z0 + r.z1) / 2]);
+    const rs = new THREE.Shape();
+    rs.moveTo(-w / 2 - 0.3, 0); rs.lineTo(0, 1.4); rs.lineTo(w / 2 + 0.3, 0); rs.closePath();
+    const rg = new THREE.ExtrudeGeometry(rs, { depth: r.x1 - r.x0 + 0.6, bevelEnabled: false });
+    rg.rotateY(-Math.PI / 2); rg.translate(r.x1 + 0.3, 0, 0);
+    block(g, rg, GREEN, [0, H2, (r.z0 + r.z1) / 2], { soft: true });
+    for (let x = r.x0 + 1.5; x < r.x1 - 1; x += 2.4) [1.6, 5].forEach(y =>
+      block(g, box(1.2, 1.2, 0.1), DARK, [x, y, r.z1 + 0.05], { edges: false, shadow: false }));
+  }
+
+  // 教育館：灰色清水模四層樓（拆除平面圖 B、C 棟，屋頂 +12.47），廣場邊的電梯間突出屋頂（+14.8）
+  const HB = 12.47;
+  [oldRect(14.1, 31.3, 0.2, 9.9), oldRect(31.3, 41.6, 1.9, 16.6), oldRect(41.6, 43.7, 1.9, 9.3)].forEach(r =>
+    block(g, box(r.x1 - r.x0, HB, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, HB / 2, (r.z0 + r.z1) / 2]));
+  { const r = oldRect(14.1, 17.1, 9.9, 12.9);
+    block(g, box(r.x1 - r.x0, 14.8, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, 7.4, (r.z0 + r.z1) / 2]); }
+  { const b = oldRect(14.1, 31.3, 0.2, 9.9), c = oldRect(31.3, 41.6, 1.9, 16.6);   // 面向廣場的窗帶
+    for (let f = 0; f < 4; f++) {
+      const y = 1.8 + f * 3.1;
+      block(g, box(0.1, 1.1, b.z1 - b.z0 - 4.5), DARK, [b.x1 + 0.05, y, (b.z0 + b.z1) / 2 - 1.5], { edges: false, shadow: false });
+      block(g, box(c.x1 - c.x0 - 6, 1.1, 0.1), DARK, [(c.x0 + c.x1) / 2 - 2, y, c.z1 + 0.05], { edges: false, shadow: false });
+    } }
 }
 
 /* =========================================================
@@ -591,31 +651,7 @@ function buildOldChurch() {
   tw.position.set(8.49 - TD / 2 / Math.SQRT2, 0, 6.01 - TD / 2 / Math.SQRT2);
   g.add(tw);
 
-  // 中平路側的兩層樓附屬建物（綠色屋頂，屋頂 +7.56）
-  {
-    const r = oldRect(31.3, 41.5, 16, 27.3), w = r.z1 - r.z0, H2 = 7.56;
-    block(g, box(r.x1 - r.x0, H2, w), 0xf3f2ee, [(r.x0 + r.x1) / 2, H2 / 2, (r.z0 + r.z1) / 2]);
-    const rs = new THREE.Shape();
-    rs.moveTo(-w / 2 - 0.3, 0); rs.lineTo(0, 1.4); rs.lineTo(w / 2 + 0.3, 0); rs.closePath();
-    const rg = new THREE.ExtrudeGeometry(rs, { depth: r.x1 - r.x0 + 0.6, bevelEnabled: false });
-    rg.rotateY(-Math.PI / 2); rg.translate(r.x1 + 0.3, 0, 0);
-    block(g, rg, GREEN, [0, H2, (r.z0 + r.z1) / 2], { soft: true });
-    for (let x = r.x0 + 1.5; x < r.x1 - 1; x += 2.4) [1.6, 5].forEach(y =>
-      block(g, box(1.2, 1.2, 0.1), DARK, [x, y, r.z1 + 0.05], { edges: false, shadow: false }));
-  }
-
-  // 教育館：灰色清水模四層樓（拆除平面圖 B、C 棟，屋頂 +12.47），廣場邊的電梯間突出屋頂（+14.8）
-  const HB = 12.47;
-  [oldRect(14.1, 31.3, 0.2, 9.9), oldRect(31.3, 41.6, 1.9, 16.6), oldRect(41.6, 43.7, 1.9, 9.3)].forEach(r =>
-    block(g, box(r.x1 - r.x0, HB, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, HB / 2, (r.z0 + r.z1) / 2]));
-  { const r = oldRect(14.1, 17.1, 9.9, 12.9);
-    block(g, box(r.x1 - r.x0, 14.8, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, 7.4, (r.z0 + r.z1) / 2]); }
-  { const b = oldRect(14.1, 31.3, 0.2, 9.9), c = oldRect(31.3, 41.6, 1.9, 16.6);   // 面向廣場的窗帶
-    for (let f = 0; f < 4; f++) {
-      const y = 1.8 + f * 3.1;
-      block(g, box(0.1, 1.1, b.z1 - b.z0 - 4.5), DARK, [b.x1 + 0.05, y, (b.z0 + b.z1) / 2 - 1.5], { edges: false, shadow: false });
-      block(g, box(c.x1 - c.x0 - 6, 1.1, 0.1), DARK, [(c.x0 + c.x1) / 2 - 2, y, c.z1 + 0.05], { edges: false, shadow: false });
-    } }
+  campus(g);
   bake(g);
   placeOld(g);   // 外層 group 留給「長出來」動畫用
   const outer = new THREE.Group();
