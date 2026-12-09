@@ -63,14 +63,14 @@ const MODES = {
     ],
   },
   temp: {
-    note: '重建期間臨時會堂・中平路 155 號 第一銀行大樓 6、7 樓',
+    note: '重建期間臨時會堂・中平路 155 號 6 樓',
     view: 86, ty: 6,
     // 臨時會堂座標是 OSM 公尺：[往東, 高度, 往北]（原點＝延平路與中平路中心線交點，見 osmScene()）
     tc: 'mid',                                      // 取景中心：原址與第一銀行大樓中間
-    marker: [-59, 27, 15],
+    marker: [-72, 30, -4],
     spots: [
-      { id: 'A', pos: [-59, 18, 15], en: 'TEMPORARY HALL', zh: '臨時會堂', desc: '重建期間，主日禮拜在第一銀行大樓 6、7 樓的臨時會堂舉行。', href: 'worship.html', cta: '聚會資訊' },
-      { id: 'B', pos: [-62, 2, 21], en: 'ADDRESS', zh: '中平路 155 號', desc: '桃園市中壢區中平路 155 號，第一銀行大樓 6 樓。', href: 'visit.html', cta: '交通資訊' },
+      { id: 'A', pos: [-59, 18, 15], en: 'TEMPORARY HALL', zh: '臨時會堂', desc: '重建期間，主日禮拜在第一銀行大樓 6 樓的臨時會堂舉行。', href: 'worship.html', cta: '聚會資訊' },
+      { id: 'B', pos: [-62, 2, 21], en: 'ADDRESS', zh: '中平路 155 號', desc: '桃園市中壢區中平路 155 號 6 樓（第一銀行大樓）。', href: 'visit.html', cta: '交通資訊' },
       { id: 'C', pos: [-8, 2, -12], en: 'REBUILD', zh: '原址重建中', desc: '舊堂原址正在重建新堂。邀請你一同為建堂禱告、奉獻與參與。', href: 'rebuild.html', cta: '建堂計劃' },
       { id: 'D', pos: [-25, 2, 10], en: 'SINCE 2025.11', zh: '2025 年 11 月起', desc: '2025 年 10 月 26 日惜別感恩禮拜，11 月 2 日起改在臨時會堂聚會。', href: 'news.html', cta: '最新消息' },
       { id: 'E', pos: [-50, 1, 22], en: 'VISIT', zh: '來教會', desc: '第一次來？從中平路 155 號第一銀行大樓上 6 樓，歡迎你來。', href: 'visit.html', cta: '第一次來看這裡' },
@@ -319,7 +319,7 @@ async function init(root) {
     updateFx();
     syncPins();
     pinLayer.classList.add('hide');
-    const tm = tempPos([-59, 0, 15]);
+    const tm = tempPos([-72, 0, -4]);
     const tc0 = [controls.target.x, controls.target.z], tc1 = MODES[next].tc === 'mid' ? [tm[0] / 2, tm[2] / 2] : [0, 0];
     grow = { outs, ins, fade, tc0, tc1, t0: performance.now(), dur: reduce ? 1 : 1400,
       v0: camView, v1: MODES[next].view, y0: camTy, y1: MODES[next].ty };
@@ -633,38 +633,46 @@ const OSM_XC = LOT_X1 + 2.5 * SITE_S + 10 * SITE_S / 2, OSM_ZC = LOT_Z1 + 2.5 * 
 const osmScene = (e, n) => [OSM_XC + SITE_S * (-0.401 * e - 0.916 * n), OSM_ZC + SITE_S * (-0.916 * e + 0.401 * n)];
 const tempPos = ([e, y, n]) => { const [x, z] = osmScene(e, n); return [x, y * SITE_S, z]; };
 
-/* 臨時會堂：中平路 155 號第一銀行大樓（OSM 門牌點 −59, 15.1；沿中平路的臨街線取自 OSM 建物輪廓）。
-   大樓本身在 OSM 沒有單獨輪廓：用臨街線上、門牌點前後各 9 公尺、往內 16 公尺的量體示意，
-   畫 7 層（臨時會堂在 6、7 樓，這兩層用暖色標出） */
+/* 臨時會堂：第一銀行大樓（OSM 門牌點；沿街臨街線取自 OSM 建物輪廓）。
+   大樓從中平路穿到後面的中正路，教會承租的樓層兩側不同：
+   中平路側標 6 樓、中正路側標 6、7 樓（只標位置，畫面文字只寫對外地址「中平路 155 號 6 樓」）。
+   大樓在 OSM 沒有單獨輪廓：兩側各用沿街寬 18 公尺的量體示意，往內在街廓中間接起來；高度畫 7 層 */
 function buildTempHall() {
   const g = new THREE.Group();
-  const A = [-26.2, 6.7], B = [-66.4, 24.0];                         // 臨街線兩點（OSM 公尺）
-  const L = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], nIn = [-u[1], u[0]];
-  const P = [-59, 15.1], t = (P[0] - A[0]) * u[0] + (P[1] - A[1]) * u[1];
-  const F = [A[0] + u[0] * t, A[1] + u[1] * t];                       // 門牌點投影到臨街線
-  const W = 9, D = 16, FL = 3.3, N = 7;
-  const corner = (a, d) => osmScene(F[0] + u[0] * a + nIn[0] * d, F[1] + u[1] * a + nIn[1] * d);
-  const foot = [corner(-W, 3), corner(W, 3), corner(W, D + 3), corner(-W, D + 3)];   // 前緣退到人行道外
-  const prism = (y0, h, color, grow = 0) => {
-    const c = foot.map(([x, z]) => [x, z]);
-    if (grow) { const mx = c.reduce((s, p) => s + p[0], 0) / 4, mz = c.reduce((s, p) => s + p[1], 0) / 4;
-      c.forEach(p => { const dx = p[0] - mx, dz = p[1] - mz, k = 1 + grow / Math.hypot(dx, dz); p[0] = mx + dx * k; p[1] = mz + dz * k; }); }
-    const s = new THREE.Shape(c.map(([x, z]) => new THREE.Vector2(x, -z)));
-    const geo = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false });
+  const A = [-26.2, 6.7], B = [-66.4, 24.0];                         // 中平路臨街線兩點（OSM 公尺）
+  const L = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], nIn = [-u[1], u[0]];   // nIn：往中正路
+  const proj = P => { const t = (P[0] - A[0]) * u[0] + (P[1] - A[1]) * u[1]; return [A[0] + u[0] * t, A[1] + u[1] * t]; };
+  const F1 = proj([-59, 15.1]);                                       // 中平路側門牌點投影到臨街線
+  const P2 = [-89.2, -26.7];                                          // 中正路側門牌點
+  const dP2 = (P2[0] - F1[0]) * nIn[0] + (P2[1] - F1[1]) * nIn[1];    // 往內的距離
+  const DT = dP2 + 5;                                                 // 中正路臨街線（門牌點再往街側 5 公尺）
+  const a2 = (P2[0] - F1[0]) * u[0] + (P2[1] - F1[1]) * u[1];         // 中正路側沿街的位移
+  const W = 9, FL = 3.3, N = 7, MID = DT / 2;
+  const at = (a, d) => osmScene(F1[0] + u[0] * a + nIn[0] * d, F1[1] + u[1] * a + nIn[1] * d);
+  const vol = (a0, d0, d1, y0, h, color, grow = 0) => {
+    const c = [at(a0 - W - grow, d0 - grow), at(a0 + W + grow, d0 - grow), at(a0 + W + grow, d1 + grow), at(a0 - W - grow, d1 + grow)];
+    const sh = new THREE.Shape(c.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false });
     geo.rotateX(-Math.PI / 2);
     block(g, geo, color, [0, y0, 0], { soft: true });
   };
-  prism(0, 5 * FL * SITE_S, 0xf1dcc4);                                // 1–5 樓
-  prism(5 * FL * SITE_S, 2 * FL * SITE_S, 0xffb27a, 0.15);            // 6、7 樓：臨時會堂
-  prism(N * FL * SITE_S, 0.5 * SITE_S, 0xf1dcc4);                     // 屋頂女兒牆帶
-  // 6、7 樓窗帶（面中平路）
-  const fx = corner(0, 0), ang = Math.atan2(-(corner(1, 0)[1] - fx[1]), corner(1, 0)[0] - fx[0]);
-  [5.5, 6.5].forEach(f => {
-    const w = block(g, box(2 * W * SITE_S - 1.2, 1.1 * SITE_S, 0.12), 0xfff1c9, [fx[0], (f * FL + 0.2) * SITE_S, fx[1]], { edges: false, shadow: false });
-    w.rotation.y = ang;
-    const off = osmScene(F[0] + nIn[0] * 2.75, F[1] + nIn[1] * 2.75);   // 貼在正面外側
-    w.position.x = off[0]; w.position.z = off[1];
+  const BODY = 0xf1dcc4, HALL = 0xffb27a, Y = f => (f - 1) * FL * SITE_S, H1 = FL * SITE_S;
+  // 中平路側：1–5 樓、6 樓（教會）、7 樓
+  vol(0, 3, MID, 0, Y(6), BODY);
+  vol(0, 3, MID, Y(6), H1, HALL, 0.2);
+  vol(0, 3, MID, Y(7), H1 + 0.5 * SITE_S, BODY);
+  // 中正路側：1–5 樓、6、7 樓（教會）
+  vol(a2, MID, DT - 3, 0, Y(6), BODY);
+  vol(a2, MID, DT - 3, Y(6), 2 * H1, HALL, 0.2);
+  vol(a2, MID, DT - 3, Y(8), 0.5 * SITE_S, BODY);
+  // 教會樓層的窗帶（兩側臨街面）
+  const band = (a0, d, floors, flip) => floors.forEach(f => {
+    const [x, z] = at(a0, d), [x1, z1] = at(a0 + 1, d);
+    const w = block(g, box(2 * W * SITE_S - 1.2, 1.1 * SITE_S, 0.12), 0xfff1c9, [x, Y(f) + 1.2 * SITE_S, z], { edges: false, shadow: false });
+    w.rotation.y = Math.atan2(-(z1 - z), x1 - x) + (flip ? Math.PI : 0);
   });
+  band(0, 2.75, [6]);
+  band(a2, DT - 2.75, [6, 7], true);
   return g;
 }
 
