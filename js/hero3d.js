@@ -26,7 +26,7 @@ const COLORS = {
    每個模式有自己的熱點位置、說明卡內容、橘色箭頭位置 */
 const MODES = {
   first: {
-    note: '第一代禮拜堂・V0.4 重建示意，細節待史料確認',
+    note: '第一代禮拜堂・依口述與老照片復刻示意',
     view: 44, ty: 4,
     // 第一代座標是 Blender 模型座標（U）：[x, y, 高]，見 firstPos()
     marker: [-2.5, 5.3, 13],
@@ -51,7 +51,7 @@ const MODES = {
     ],
   },
   old: {
-    note: '第二代禮拜堂改建外觀・2026 年記錄',
+    note: '第二代禮拜堂改建外觀・2024 年記錄',
     view: 44, ty: 7,
     marker: [7.6, 26, 5.1],
     spots: [
