@@ -423,7 +423,7 @@ function buildNeighbours(world) {
    - 街角：一樓 45° 斜面，二、三樓往內凹成直角，凹處立十字架；
      一樓斜面上三行由右往左的字：「禮拜堂」「台灣基督長老教會」「中壢教會」
    - 中平路正面中央一道白色直條，紅色直書「中壢基督長老教會」
-   - 一樓沿兩條街是店面，凸出的直立招牌；背側（-z）保留圖面上的折板凸窗與樓梯間
+   - 一樓沿兩條街退到騎樓線（3.64 m）是店面，外緣柱子，二樓凸出直立招牌；背側（-z）保留圖面上的折板凸窗與樓梯間
    ========================================================= */
 function buildGen2() {
   const g = new THREE.Group();
@@ -442,7 +442,10 @@ function buildGen2() {
     geo.rotateX(-Math.PI / 2);
     block(g, geo, color, [0, y0, 0], opt);
   };
-  prism([[X0, Z0], [X1, Z0], RT, LT, [X0, Z1]], 0, GF, WHITE);
+  // 一樓沿兩條街退到平面圖騎樓線（ARC_X、ARC_Z），外緣留柱子；街角斜面牆留在地界上
+  prism([[X0, Z0], [ARC_X, Z0], [ARC_X, ARC_Z], [X0, ARC_Z]], 0, GF, WHITE);
+  for (let x = X0 + 0.3; x < LT[0] - 0.8; x += 4.6) block(g, box(0.4, GF, 0.4), WHITE, [x, GF / 2, Z1 - 0.2]);
+  for (let z = Z0 + 0.25; z < RT[1] - 0.8; z += 3.3) block(g, box(0.4, GF, 0.4), WHITE, [X1 - 0.2, GF / 2, z]);
   prism([[X0, Z0], [X1, Z0], RT, [LT[0], RT[1]], LT, [X0, Z1]], GF, H - GF, WHITE);
 
   // 平屋頂（同第三代）：米褐色屋面、四周女兒牆（後側較高）、深色壓頂、水塔
@@ -466,7 +469,7 @@ function buildGen2() {
   // 一樓斜面（區域座標：+x 朝外）：入口＋往上到 PH 的招牌牆，三行由右往左的字
   {
     const cf = new THREE.Group();
-    block(cf, box(0.3, PH - GF, CW), WHITE, [-0.15, (GF + PH) / 2, 0]);
+    block(cf, box(0.3, PH, CW), WHITE, [-0.15, PH / 2, 0]);
     block(cf, box(0.4, 0.22, CW + 0.1), COPING, [-0.15, PH + 0.11, 0], { soft: true });
     const SH = PH - 2.4;
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(CW - 0.4, SH), new THREE.MeshLambertMaterial({ map: gen2SignTexture(CW - 0.4, SH) }));
@@ -501,8 +504,8 @@ function buildGen2() {
   // 一樓店面：深色開口、白色雨遮帶、直立招牌（沿延平路 +z、中平路 +x），到街角斜面前為止
   const SIGN = [0xe9c13b, 0x2f4f9a, 0xffffff, 0x2f6b4a, 0xc0392b, 0xf2e6c8];
   const sx = LT[0] - 0.4, sz = RT[1] - 0.4;
-  block(g, box(sx - X0 - 0.4, GF - 0.7, 0.1), DARK, [(X0 + 0.4 + sx) / 2, (GF - 0.7) / 2, Z1 + 0.05], { edges: false, shadow: false });
-  block(g, box(0.1, GF - 0.7, sz - Z0 - 0.5), DARK, [FX + 0.05, (GF - 0.7) / 2, (Z0 + 0.5 + sz) / 2], { edges: false, shadow: false });
+  block(g, box(ARC_X - X0 - 0.8, GF - 0.7, 0.1), DARK, [(X0 + ARC_X) / 2, (GF - 0.7) / 2, ARC_Z + 0.05], { edges: false, shadow: false });
+  block(g, box(0.1, GF - 0.7, ARC_Z - Z0 - 0.9), DARK, [ARC_X + 0.05, (GF - 0.7) / 2, (Z0 + ARC_Z) / 2], { edges: false, shadow: false });
   block(g, box(sx + 0.2 - X0, 0.5, 0.5), 0xffffff, [(X0 + sx + 0.2) / 2, GF - 0.3, Z1 + 0.25], { soft: true });
   block(g, box(0.5, 0.5, sz + 0.2 - Z0), 0xffffff, [FX + 0.25, GF - 0.3, (Z0 + sz + 0.2) / 2], { soft: true });
   for (let x = X0 + 1.5, i = 0; x < sx - 0.8; x += 2.3, i++) {
