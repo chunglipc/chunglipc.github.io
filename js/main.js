@@ -7,7 +7,7 @@ const CHURCH = {
   name: '中壢長老教會',
   en: 'CHUNGLI PRESBYTERIAN CHURCH',
   address: '桃園市中壢區中平路155號6樓',
-  addressNote: '重建期間臨時會堂（第一銀行大樓 6、7 樓）',
+  addressNote: '重建期間臨時會堂（第一銀行大樓 6 樓）',
   phone: '(03) 422-4354',
   email: 'chungli.pc@msa.hinet.net',
 };
