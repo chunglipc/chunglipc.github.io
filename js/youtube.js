@@ -45,9 +45,33 @@
     </button>`;
   const bind = root => root.querySelectorAll('.yt-lite').forEach(b => b.addEventListener('click', () => play(b, b.dataset.id)));
 
+  /* 最新一場禮拜直播：來自 js/livestreams.js（GitHub Actions 每次部署自動更新）
+     取今天以前（含今天）最新的主日；主日當天 10:00 前放台語、之後放華語 */
+  const latestLive = () => {
+    const ls = window.LIVESTREAMS;
+    if (!ls) return null;
+    const now = new Date();
+    const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const todayKey = key(now);
+    const day = Object.keys(ls).filter(k => k <= todayKey).sort().pop();
+    if (!day) return null;
+    const s = ls[day];
+    const order = day === todayKey && now.getHours() >= 10 ? ['華語', '台語'] : ['台語', '華語'];
+    const lang = [...order, ...Object.keys(s)].find(l => s[l] && s[l].id);
+    if (!lang) return null;
+    const known = all.find(x => x.id === s[lang].id);
+    if (known) return known;
+    const [y, m, d] = day.split('-').map(Number);
+    return {
+      id: s[lang].id, title: `${lang}禮拜`, isService: true, lang: lang === '聯合' ? '合場' : lang,
+      topic: s[lang].title || `${lang}禮拜`, speaker: '',
+      dateText: day.replace(/-/g, '.'), dateObj: new Date(y, m - 1, d),
+    };
+  };
+
   /* 最新一場講道 */
   document.querySelectorAll('[data-yt="feature"]').forEach(el => {
-    const v = services[0] ? [...services].sort((a, b) => b.dateObj - a.dateObj)[0] : all[0];
+    const v = latestLive() || (services[0] ? [...services].sort((a, b) => b.dateObj - a.dateObj)[0] : all[0]);
     if (!v) { el.innerHTML = `<p><a class="btn" href="${CH_URL}" target="_blank" rel="noopener">前往 YouTube 頻道 ↗</a></p>`; return; }
     el.innerHTML = `
       <div class="yt-feature">
