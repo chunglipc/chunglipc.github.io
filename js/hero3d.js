@@ -634,8 +634,7 @@ const osmScene = (e, n) => [OSM_XC + SITE_S * (-0.401 * e - 0.916 * n), OSM_ZC +
 const tempPos = ([e, y, n]) => { const [x, z] = osmScene(e, n); return [x, y * SITE_S, z]; };
 
 /* 臨時會堂：第一銀行大樓（OSM 門牌點；沿街臨街線取自 OSM 建物輪廓）。
-   大樓從中平路穿到後面的中正路，教會承租的樓層兩側不同：
-   中平路側標 6 樓、中正路側標 6、7 樓（只標位置，畫面文字只寫對外地址「中平路 155 號 6 樓」）。
+   大樓從中平路穿到後面的中正路，暖色是教會使用的空間（只標位置，對外地址寫「中平路 155 號 6 樓」）。
    大樓在 OSM 沒有單獨輪廓：兩側各用沿街寬 18 公尺的量體示意，往內在街廓中間接起來；高度畫 7 層 */
 function buildTempHall() {
   const g = new THREE.Group();
@@ -643,7 +642,7 @@ function buildTempHall() {
   const L = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], nIn = [-u[1], u[0]];   // nIn：往中正路
   const proj = P => { const t = (P[0] - A[0]) * u[0] + (P[1] - A[1]) * u[1]; return [A[0] + u[0] * t, A[1] + u[1] * t]; };
   const F1 = proj([-59, 15.1]);                                       // 中平路側門牌點投影到臨街線
-  const P2 = [-89.2, -26.7];                                          // 中正路側門牌點
+  const P2 = [-89.2, -26.7];                                          // 中正路側臨街點
   const dP2 = (P2[0] - F1[0]) * nIn[0] + (P2[1] - F1[1]) * nIn[1];    // 往內的距離
   const DT = dP2 + 5;                                                 // 中正路臨街線（門牌點再往街側 5 公尺）
   const a2 = (P2[0] - F1[0]) * u[0] + (P2[1] - F1[1]) * u[1];         // 中正路側沿街的位移
@@ -661,8 +660,8 @@ function buildTempHall() {
   const AC = a2 / 2, D0 = 3, D1 = DT - 3;
   vol(AC, D0, D1, 0, Y(6), BODY);                                     // 1–5 樓
   vol(AC, D0, D1, Y(6), H1, HALL);                                    // 6 樓（教會，整層）
-  vol(AC, D0, MID, Y(7), H1, BODY);                                   // 7 樓：中平路這一半
-  vol(AC, MID, D1, Y(7), H1, HALL);                                   // 7 樓：中正路這一半（教會）
+  vol(AC, D0, MID, Y(7), H1, BODY);                                   // 上層：中平路這一半
+  vol(AC, MID, D1, Y(7), H1, HALL);                                   // 上層：中正路這一半
   vol(AC, D0, D1, Y(8), 0.5 * SITE_S, BODY);                          // 女兒牆帶
   // 教會樓層的窗帶（兩側臨街面）
   const band = (a0, d, floors, flip) => floors.forEach(f => {
