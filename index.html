@@ -67,10 +67,16 @@
   <div class="hero3d-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
   <div class="mode-switch" role="group" aria-label="切換教會各代建築模型">
-    <button type="button" class="soon" disabled title="第一代禮拜堂模型製作中"><b>第一代</b><small>製作中</small></button>
+    <button type="button" data-mode="first"><b>第一代</b><small>重建示意</small></button>
     <button type="button" data-mode="gen2"><b>第二代</b><small>1974</small></button>
     <button type="button" data-mode="old" class="on"><b>第三代</b><small>改建外觀</small></button>
     <button type="button" data-mode="new"><b>新堂</b><small>規劃中</small></button>
+  </div>
+
+  <!-- 夜景（第三代、新堂）／聖誕點燈（聖誕季的第三代） -->
+  <div class="hero3d-fx">
+    <button type="button" class="fx-night" aria-pressed="false" hidden><span aria-hidden="true">☾</span> 夜景</button>
+    <button type="button" class="fx-light" aria-pressed="false" hidden><span aria-hidden="true">✦</span> 點燈</button>
   </div>
 
   <div class="hero3d-card" role="dialog" aria-live="polite">

@@ -25,6 +25,19 @@ const COLORS = {
 /* 兩個模式：舊堂（依 2026 空拍影像建模）／新堂（示意）
    每個模式有自己的熱點位置、說明卡內容、橘色箭頭位置 */
 const MODES = {
+  first: {
+    note: '第一代禮拜堂・V0.4 重建示意，細節待史料確認',
+    view: 44, ty: 4,
+    // 第一代座標是 Blender 模型座標（U）：[x, y, 高]，見 firstPos()
+    marker: [-2.5, 5.3, 13],
+    spots: [
+      { id: 'A', pos: [-2.5, 5.3, 9.5], en: 'FIRST CHAPEL', zh: '第一代禮拜堂', desc: '依老照片比例重建的示意模型：雙坡屋頂、山牆正面朝大水溝。屋瓦、柱色與細部工法為暫估，仍待史料確認。', href: 'history.html', cta: '教會歷史' },
+      { id: 'B', pos: [-14.9, 20.7, 3.5], en: 'GATE', zh: '院門與石路', desc: '院門的鐵拱面向石頭路，門旁掛著布告欄；牆外有窄水溝，以石板跨過。位置與尺寸為示意。', href: 'history.html', cta: '教會歷史' },
+      { id: 'C', pos: [-10.6, 4.8, 9.5], en: 'BANYAN', zh: '院內榕樹', desc: '禮拜堂側窗旁的榕樹，經同工確認約與禮拜堂同高。', href: 'history.html', cta: '教會歷史' },
+      { id: 'D', pos: [-21.7, 12.5, 3], en: 'LIGHT RAIL', zh: '輕便車', desc: '石頭路上的窄軌輕便車，有人坐車、有人在後面推。教會前實際的軌道位置與年代，仍待中壢地方史料確認。', href: 'history.html', cta: '教會歷史' },
+      { id: 'E', pos: [-2.5, 16.5, 1], en: 'VISIT', zh: '臨時會堂・來教會', desc: '重建期間在中平路 155 號 6 樓（第一銀行大樓）的臨時會堂聚會，歡迎你來。', href: 'visit.html', cta: '第一次來看這裡' },
+    ],
+  },
   gen2: {
     note: '第二代禮拜堂・依 1972 年建築圖面建模',
     view: 44, ty: 7,
@@ -66,7 +79,7 @@ const MODES = {
 let mode = 'old';
 const spots = () => MODES[mode].spots;
 // 熱點座標轉成場景座標（舊堂用模型座標，新堂用基地公尺）
-const place = pos => mode === 'new' ? newPos(pos) : oldPos(pos);
+const place = pos => mode === 'new' ? newPos(pos) : mode === 'first' ? firstPos(pos) : oldPos(pos);
 
 
 async function init(root) {
@@ -95,7 +108,8 @@ async function init(root) {
   const target = new THREE.Vector3(0, 7, 0);
   camera.position.set(60, 52, 60);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe6ff, 2.2));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xdfe6ff, 2.2);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
   sun.position.set(-30, 50, 25);
   sun.castShadow = true;
@@ -127,14 +141,84 @@ async function init(root) {
       newChurch.remove(sketch);
       sketch.traverse(o => { o.geometry?.dispose(); });
       newChurch.add(model);
+      if (night) setNight(true);                     // 夜景中才載好：玻璃也要亮
       renderer.shadowMap.needsUpdate = true; dirty = true; loop.kick();
     }).catch(err => console.warn('新堂模型載入失敗，保留示意模型', err));
   }
+  // 第一代：點到才載入（約 1.3 MB）
+  const first = new THREE.Group();
+  let firstLoading = false;
+  function loadFirst() {
+    if (firstLoading) return; firstLoading = true;
+    import('./newchurch-model.js').then(m => m.loadNewChurch(FIRST_GLB)).then(model => {
+      placeFirst(model);
+      model.traverse(o => { if (o.isMesh) { o.castShadow = !LITE && !o.userData.glass; o.receiveShadow = !LITE; } });
+      first.add(model);
+      renderer.shadowMap.needsUpdate = true; dirty = true; loop.kick();
+    }).catch(err => { console.warn('第一代模型載入失敗', err); firstLoading = false; });
+  }
   const oldChurch = buildOldChurch();
   const gen2 = buildGen2();
-  const models = { gen2, old: oldChurch, new: newChurch };
-  [gen2, newChurch].forEach(m => { m.visible = false; m.scale.y = 0.001; });
-  world.add(gen2, oldChurch, newChurch);
+  const models = { first, gen2, old: oldChurch, new: newChurch };
+  [first, gen2, newChurch].forEach(m => { m.visible = false; m.scale.y = 0.001; });
+  world.add(first, gen2, oldChurch, newChurch);
+
+  /* ---------- 聖誕節（12 月～1/6，或網址加 ?xmas）：第三代中庭的大聖誕樹、飄雪 ---------- */
+  const XMAS = isXmas();
+  const xmas = XMAS ? buildXmasTree() : null;
+  if (xmas) oldChurch.add(xmas.group);
+  const snow = XMAS && !reduce ? buildSnow(LITE ? 450 : 1100) : null;
+  if (snow) scene.add(snow.points);
+
+  /* ---------- 夜景（第三代、新堂）：天色變暗、窗戶與彩繪玻璃亮燈 ---------- */
+  const NIGHT_GLOW = [0x6f6d68, 0x9a9893, 0x4a4844, 0x56524d];   // 窗、店面玻璃、入口
+  const glowTex = [];
+  [oldChurch, gen2].forEach(m => m.traverse(o => {
+    if (o.isMesh && o.material?.map) { o.material.emissiveMap = o.material.map; o.material.emissive.set(0); glowTex.push(o.material); }
+  }));
+  let night = false;
+  function setNight(on) {
+    night = on;
+    hemi.intensity = on ? 0.5 : 2.2; hemi.color.set(on ? 0x8fa3d9 : 0xffffff); hemi.groundColor.set(on ? 0x1b2140 : 0xdfe6ff);
+    sun.intensity = on ? 0.3 : 1.6; sun.color.set(on ? 0xa9bcff : 0xffffff);
+    renderer.setClearColor(0x111a36, on ? 1 : 0);
+    NIGHT_GLOW.forEach(c => { const m = matCache[c]; if (m) { m.emissive.set(on ? 0xffc46b : 0); m.emissiveIntensity = 0.9; } });
+    glowTex.forEach(m => { m.emissive.set(on ? 0xffffff : 0); m.emissiveIntensity = 0.6; });
+    newChurch.traverse(o => {                       // 建築師模型的玻璃：夜裡不透明、透出暖光
+      if (!o.isMesh) return;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+        if (!m?.emissive || !/glass|玻璃/i.test(m.name)) return;
+        m.userData.op ??= m.opacity;
+        m.opacity = on ? Math.max(m.userData.op, 0.9) : m.userData.op;
+        m.emissive.set(on ? 0xffcf86 : 0); m.emissiveIntensity = 0.85;
+      });
+    });
+    mMat.emissive.set(on ? 0xff6a13 : 0); mMat.emissiveIntensity = 0.7;
+    xmas?.setNight(on);
+    root.classList.toggle('is-night', on);
+    fxNight.setAttribute('aria-pressed', String(on));
+    fxNight.lastChild.textContent = on ? ' 白天' : ' 夜景';
+    dirty = true; loop.kick();
+  }
+  const fxNight = root.querySelector('.fx-night'), fxLight = root.querySelector('.fx-light');
+  fxNight?.addEventListener('click', () => setNight(!night));
+  fxLight?.addEventListener('click', () => {
+    if (!xmas) return;
+    const on = !xmas.lit;
+    if (on && !night) setNight(true);
+    xmas.light(on);
+    fxLight.setAttribute('aria-pressed', String(on));
+    fxLight.lastChild.textContent = on ? ' 聖誕快樂' : ' 點燈';
+    if (on) { select(null); controls.autoRotate = false; turnTo(Math.PI / 2 - 0.25); }
+    loop.kick();
+  });
+  function updateFx() {
+    const nightOK = mode === 'old' || mode === 'new';
+    if (fxNight) fxNight.hidden = !nightOK;
+    if (fxLight) fxLight.hidden = !(xmas && mode === 'old');
+    if (!nightOK && night) setNight(false);
+    if (snow) snow.points.visible = mode === 'old';
+  }
 
   /* 橘色指標箭頭（adidas arena 的定位箭頭） */
   const marker = new THREE.Group();
@@ -199,11 +283,14 @@ async function init(root) {
   root.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
     const next = btn.dataset.mode;
     if (next === 'new') loadReal();
+    if (next === 'first') loadFirst();
     if (next === mode || grow) return;
     root.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b === btn));
     select(null);
     const from = models[mode], to = models[next];
     mode = next;
+    city.visible = lot.visible = next !== 'first';   // 第一代的年代沒有現在的街廓
+    updateFx();
     syncPins();
     pinLayer.classList.add('hide');
     to.visible = true;
@@ -303,8 +390,11 @@ async function init(root) {
       }
       // 橘色箭頭上下浮動：只在自動旋轉時（停下來就不必一直重畫）
       if (!reduce && controls.autoRotate) marker.position.y = place(MODES[mode].marker)[1] + Math.sin(now / 420) * 0.8;
+      const fxOn = !!(snow?.points.visible || xmas?.busy);
+      if (snow?.points.visible) snow.update(dt / 1000, now / 1000);
+      xmas?.update(now);
       const moved = controls.update(dt / 1000);
-      if (!moved && !busy && !dirty) return 0;
+      if (!moved && !busy && !dirty && !fxOn) return 0;
       renderer.render(scene, camera);
       dirty = false;
 
@@ -313,9 +403,10 @@ async function init(root) {
         v.copy(p.v).project(camera);
         p.el.style.transform = `translate(${(v.x * .5 + .5) * w}px, ${(-v.y * .5 + .5) * h}px)`;
       });
-      return busy || (interacting ? 2 : controls.autoRotate ? 1 : 2);
+      return busy || (interacting ? 2 : (controls.autoRotate || fxOn) ? 1 : 2);
     },
   });
+  updateFx();
   new ResizeObserver(resize).observe(stage);
   resize();
   renderer.shadowMap.needsUpdate = true;
@@ -323,8 +414,105 @@ async function init(root) {
   renderer.domElement.addEventListener('webglcontextlost', e => {
     e.preventDefault(); loop.stop(); root.classList.remove('is-ready'); root.classList.add('no-3d');
   });
-  if (/debug3d/.test(location.search)) window.__hero = { renderer, scene, camera, controls, loop };
+  if (/debug3d/.test(location.search)) window.__hero = { renderer, scene, camera, controls, loop, setNight, xmas };
   root.classList.add('is-ready');
+}
+
+/* 聖誕季：12 月到隔年 1/6；網址加 ?xmas 可隨時預覽 */
+function isXmas() {
+  const d = new Date();
+  return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6) || /[?&]xmas/.test(location.search);
+}
+
+/* 第三代中庭的大聖誕樹（依教會照片：教育館與樓梯塔前，綠色毛線編織的高圓錐，
+   從頂點拉下多條彩色燈串、底部一圈白色燈、前面紅色桌布的桌子）。
+   燈泡平常是暗的；按「點燈」由下往上一顆顆亮起，最後點亮頂端的星星，之後閃爍 */
+function buildXmasTree() {
+  const g = new THREE.Group();
+  const H = 13, R = 2.7;
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(R, H, 32, 1, true), new THREE.MeshLambertMaterial({ color: 0x2f9443 }));
+  cone.position.y = H / 2; cone.castShadow = true; cone.receiveShadow = true;
+  g.add(cone);
+  const table = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 2.6), new THREE.MeshLambertMaterial({ color: 0xc8322b }));
+  table.position.set(R + 0.5, 0.45, 0); table.castShadow = true;
+  g.add(table);
+
+  const COLS = [0xff3b30, 0x2f7bff, 0x33d17a, 0xffa22e].map(c => new THREE.Color(c));
+  const pts = [];                                         // [x, y, z, 顏色, 亮起順序 0–1]
+  const STR = 16, N = 22;
+  for (let s = 0; s < STR; s++) for (let i = 1; i <= N; i++) {
+    const t = i / N, a = s / STR * Math.PI * 2, r = R * t + 0.06, y = H * (1 - t);
+    pts.push([Math.cos(a) * r, y, Math.sin(a) * r, COLS[s % 4], y / H]);
+  }
+  for (let k = 0; k < 40; k++) {                          // 底部一圈白色燈
+    const a = k / 40 * Math.PI * 2;
+    pts.push([Math.cos(a) * (R + 1), 0.6, Math.sin(a) * (R + 1), new THREE.Color(0xffffff), 0]);
+  }
+  const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), pts.length);
+  const m4 = new THREE.Matrix4(), c = new THREE.Color();
+  pts.forEach(([x, y, z], i) => { m4.makeTranslation(x, y, z); bulbs.setMatrixAt(i, m4); });
+  g.add(bulbs);
+  const starMat = new THREE.MeshBasicMaterial({ color: 0x6b5a2a });
+  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.6), starMat);
+  star.position.y = H + 0.5; star.scale.set(1, 1.3, 0.5);
+  g.add(star);
+
+  const state = { lit: false, t0: 0, prog: 0, night: false };
+  function paint(now) {
+    pts.forEach(([, , , col, order], i) => {
+      const on = order <= state.prog;
+      const tw = on ? 0.72 + 0.28 * Math.sin(now / 260 + i * 1.7) : (state.night ? 0.12 : 0.3);
+      bulbs.setColorAt(i, c.copy(col).multiplyScalar(tw));
+    });
+    bulbs.instanceColor.needsUpdate = true;
+    starMat.color.set(state.prog >= 1 ? 0xffd75e : 0x6b5a2a);
+  }
+  paint(0);
+  g.position.set(...oldPos([-4.5, 0, -12.5]));
+  g.scale.setScalar(SITE_S);
+  return {
+    group: g,
+    get lit() { return state.lit; },
+    get busy() { return state.lit; },                     // 點亮後持續閃爍
+    light(on) { state.lit = on; state.t0 = performance.now(); if (!on) { state.prog = 0; paint(0); } },
+    setNight(on) { state.night = on; paint(performance.now()); },
+    update(now) {
+      if (!state.lit) return;
+      state.prog = Math.min(1, (now - state.t0) / 2600);
+      paint(now);
+    },
+  };
+}
+
+/* 飄雪：一團白點在畫面範圍內往下飄，左右輕晃；掉到地面再從上面出現 */
+function buildSnow(n) {
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const ctx = c.getContext('2d'), gr = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,.95)');
+  gr.addColorStop(0.7, 'rgba(120,135,160,.45)'); gr.addColorStop(1, 'rgba(120,135,160,0)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, 32, 32);
+  const tex = new THREE.CanvasTexture(c);
+  const pos = new Float32Array(n * 3), sp = new Float32Array(n), ph = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 100; pos[i * 3 + 1] = Math.random() * 50; pos[i * 3 + 2] = (Math.random() - 0.5) * 100;
+    sp[i] = 2 + Math.random() * 2.5; ph[i] = Math.random() * 6.3;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const points = new THREE.Points(geo, new THREE.PointsMaterial({ size: 6, sizeAttenuation: false, map: tex, transparent: true, depthWrite: false }));
+  points.frustumCulled = false; points.renderOrder = 10;
+  return {
+    points,
+    update(dt, t) {
+      for (let i = 0; i < n; i++) {
+        let y = pos[i * 3 + 1] - sp[i] * dt;
+        if (y < 0) y += 50;
+        pos[i * 3 + 1] = y;
+        pos[i * 3] += Math.sin(t * 0.8 + ph[i]) * 0.6 * dt;
+      }
+      geo.attributes.position.needsUpdate = true;
+    },
+  };
 }
 
 const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -371,6 +559,17 @@ function placeNew(model) {
   model.scale.setScalar(SITE_S);
   model.rotation.set(0, rot, 0);
   model.position.set(wx - rx * SITE_S, 0, wz - rz * SITE_S);
+}
+
+/* 第一代：Blender 重建示意（V0.4，models/firstchapel.glb，整個院地一起）。
+   模型單位 U：禮拜堂面寬 10 U ≈ 照片估 8.5 m → 1 U ≈ 0.85 m。
+   禮拜堂正面（Blender +y）轉向 +z，整個院地大致置中；年代不同，街廓與現代基地會隱藏 */
+const FIRST_GLB = 'models/firstchapel.glb', FIRST_K = 0.85 * SITE_S, FIRST_AT = [-10, 1], FIRST_C = [-2.5, 5.7];
+const firstPos = ([bx, by, bz]) => [FIRST_AT[0] - FIRST_K * (bx - FIRST_C[0]), FIRST_K * bz, FIRST_AT[1] + FIRST_K * (by - FIRST_C[1])];
+function placeFirst(model) {
+  model.scale.setScalar(FIRST_K);
+  model.rotation.set(0, Math.PI, 0);
+  model.position.set(FIRST_AT[0] + FIRST_K * FIRST_C[0], 0, FIRST_AT[1] - FIRST_K * FIRST_C[1]);
 }
 
 /* 基地本身：鋪面、騎樓、虛線地界、人行道、兩條街（不合併網格，虛線要保留） */
