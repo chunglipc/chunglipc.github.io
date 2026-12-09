@@ -759,14 +759,42 @@ function buildGen2() {
     cf.position.set(MID[0], 0, MID[1]);
     g.add(cf);
   }
-  // 凹口裡的十字架（斜 45° 朝路口，高出屋頂）
+  // 凹口裡的大十字架（斜 45° 朝路口，在二、三樓牆面範圍內）＋背後放射狀光芒圈（老照片）
   {
     const cr = new THREE.Group();
-    block(cr, box(0.4, 13.8 - GF, 0.4), 0xffffff, [0, (GF + 13.8) / 2, 0]);
-    block(cr, box(0.4, 0.4, 2.6), 0xffffff, [0, 12.2, 0]);
+    const CY = H - 2.6, R = 2.7;                               // 橫臂高度＝光芒圈中心
+    block(cr, box(0.45, H - 0.4 - (GF + 0.5), 0.45), 0xffffff, [0, (GF + 0.5 + H - 0.4) / 2, 0]);
+    block(cr, box(0.45, 0.45, 3.2), 0xffffff, [0, CY, 0]);
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2;
+      if (Math.abs(Math.cos(a)) > 0.98 || Math.abs(Math.sin(a)) > 0.98) continue;   // 跟十字架重疊的四條不畫
+      const ray = box(0.06, R, 0.06);
+      ray.translate(0, R / 2, 0); ray.rotateX(a);
+      block(cr, ray, 0xd9d6cf, [-0.15, CY, 0], { edges: false, shadow: false });
+    }
+    const ring = new THREE.TorusGeometry(R, 0.05, 4, 48);
+    ring.rotateY(Math.PI / 2);
+    block(cr, ring, 0xd9d6cf, [-0.15, CY, 0], { edges: false, shadow: false });
     cr.rotation.y = -Math.PI / 4;
     cr.position.set(7.8, 0, 4.8);
     g.add(cr);
+  }
+  // 中平路那端：三角形山牆突出屋頂，頂端一支小十字架（老照片）
+  {
+    const z0 = Z0, z1 = RT[1], zm = (z0 + z1) / 2, GH = 3.4;
+    const s = new THREE.Shape();
+    s.moveTo(-z1, 0); s.lineTo(-z0, 0); s.lineTo(-zm, GH); s.closePath();   // 形狀 x＝−z
+    const gw = new THREE.ExtrudeGeometry(s, { depth: 0.4, bevelEnabled: false });
+    gw.rotateY(Math.PI / 2);                                   // 形狀的 x → 世界 −x 轉成 z；擠出方向 → +x
+    block(g, gw, WHITE, [X1 - 0.4, H + PA, 0]);
+    const half = Math.hypot((z1 - z0) / 2, GH), ang = Math.atan2(GH, (z1 - z0) / 2);
+    [[(z0 + zm) / 2, -ang], [(zm + z1) / 2, ang]].forEach(([z, a]) => {
+      const cp = box(0.5, 0.2, half + 0.2);
+      cp.rotateX(a);
+      block(g, cp, COPING, [X1 - 0.2, H + PA + GH / 2 + 0.1, z], { soft: true });
+    });
+    block(g, box(0.25, 2.4, 0.25), 0xffffff, [X1 - 0.2, H + PA + GH + 1.2, zm]);
+    block(g, box(0.25, 0.25, 1.4), 0xffffff, [X1 - 0.2, H + PA + GH + 1.7, zm]);
   }
   const FX = X1 + 0.2;                                         // 正面外側
   // 中平路正面中央：微凸的白色直條，紅色直書「中壢基督長老教會」
@@ -825,7 +853,8 @@ function gen2SignTexture(W, SH) {
   c.width = W * S; c.height = SH * S;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#f3f1ec'; ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = '#9b3426'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#2f5aa8'; ctx.fillRect(0.12 * S, 0.12 * S, c.width - 0.24 * S, c.height - 0.24 * S);   // 老照片：藍底白字招牌
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   [['堂拜禮', 0.72, 0.78, 1.05], ['會教老長督基灣台', 0.4, 0.47, 0.47], ['會教壢中', 0.56, 0.2, 0.72]].forEach(([txt, size, fy, step]) => {
     ctx.font = `900 ${size * S}px "Noto Serif TC", "Noto Sans TC", serif`;
     const chars = [...txt], x0 = c.width / 2 - (chars.length - 1) * step * S / 2;
