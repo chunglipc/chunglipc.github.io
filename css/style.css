@@ -2270,3 +2270,8 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .hero3d.is-night .hero3d-credit { color: #c9d2ee; }
 .hero3d.no-3d .hero3d-fx { display: none; }
 @media (max-width: 1024px) { .hero3d-fx { top: 80px; right: 12px; } .hero3d-fx button { padding: 7px 13px; font-size: 13px; } }
+
+/* 線上奉獻：單一按鈕連到教會 LINE Pay 奉獻頁 */
+.gv-online { text-align: center; }
+.gv-online-txt { margin: 0 auto 22px; max-width: 32em; }
+.gv-online-btn { font-size: 1.125rem; padding: 14px 28px; }

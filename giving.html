@@ -57,87 +57,12 @@
   </div>
 </section>
 
-<!-- 線上奉獻（模擬流程：之後串接金流再換成真正的付款） -->
+<!-- 線上奉獻：連到教會官網的 LINE Pay 奉獻頁 -->
 <section class="pad on-white" id="online">
-  <div class="wrap">
+  <div class="wrap gv-online">
     <div class="sec-title reveal"><span class="en">Give Online</span><span class="zh">線上奉獻</span></div>
-    <p class="gv-demo" role="note"><b>建置中・示範流程</b>線上金流尚未串接，以下只是操作示範，<u>不會扣款，也不會送出任何資料</u>。現在要奉獻請使用上方的匯款轉帳。</p>
-    <form class="gv-form" id="gv-form" novalidate>
-      <ol class="gv-steps" aria-label="奉獻步驟">
-        <li data-step="item"><i>1</i><span>項目</span></li>
-        <li data-step="amt"><i>2</i><span>金額</span></li>
-        <li data-step="pay"><i>3</i><span>付款</span></li>
-      </ol>
-
-      <fieldset>
-        <legend>1. 奉獻項目</legend>
-        <div class="gv-opts">
-          <label><input type="radio" name="item" value="十一奉獻"><span>十一奉獻</span></label>
-          <label><input type="radio" name="item" value="感恩奉獻"><span>感恩奉獻</span></label>
-          <label><input type="radio" name="item" value="建堂奉獻"><span>建堂奉獻</span></label>
-        </div>
-        <div class="gv-extra" data-for="十一奉獻" hidden>
-          <p>「萬軍之耶和華說：你們要將當納的十分之一全然送入倉庫。」（瑪拉基書 3:10）</p>
-          <div class="gv-calc">
-            <label>試算：收入金額<input type="text" id="gv-income" inputmode="numeric" placeholder="例如 45,000" autocomplete="off"></label>
-            <span class="gv-calc-out">十分之一：<b id="gv-tenth">—</b></span>
-            <button type="button" class="gv-mini" id="gv-use-tenth" disabled>帶入金額</button>
-          </div>
-        </div>
-        <div class="gv-extra" data-for="感恩奉獻" hidden>
-          <p>為生命中的恩典、平安與祝福獻上感謝。「你們要以感謝為祭獻與神。」（詩篇 50:14）</p>
-        </div>
-        <div class="gv-extra" data-for="建堂奉獻" hidden>
-          <div class="gv-fund" id="gv-fund">
-            <div class="gv-fund-row"><span>第一階段已籌得</span><b id="gv-fund-pct">—</b></div>
-            <div class="gv-fund-bar"><i id="gv-fund-bar"></i></div>
-            <p id="gv-fund-txt">讀取建堂進度中…</p>
-          </div>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>2. 金額</legend>
-        <div class="gv-opts gv-amts">
-          <label><input type="radio" name="amt" value="500"><span>500</span></label>
-          <label><input type="radio" name="amt" value="1000"><span>1,000</span></label>
-          <label><input type="radio" name="amt" value="3000"><span>3,000</span></label>
-          <label><input type="radio" name="amt" value="5000"><span>5,000</span></label>
-          <label><input type="radio" name="amt" value="custom"><span>自訂</span></label>
-        </div>
-        <p class="gv-custom" hidden><label>自訂金額（新台幣）<span class="gv-money"><em>NT$</em><input type="text" id="gv-custom" inputmode="numeric" placeholder="至少 100" autocomplete="off"></span></label></p>
-        <div class="gv-opts gv-freq" role="radiogroup" aria-label="奉獻頻率">
-          <label><input type="radio" name="freq" value="單次" checked><span>單次</span></label>
-          <label><input type="radio" name="freq" value="每月定期"><span>每月定期</span></label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>3. 付款方式</legend>
-        <div class="gv-opts gv-pays">
-          <label><input type="radio" name="pay" value="國內信用卡"><span><i data-ic="card"></i>國內信用卡</span></label>
-          <label><input type="radio" name="pay" value="海外信用卡"><span><i data-ic="globe"></i>海外信用卡</span></label>
-          <label><input type="radio" name="pay" value="超商條碼"><span><i data-ic="store"></i>超商條碼</span></label>
-          <label><input type="radio" name="pay" value="LINE Pay"><span><i data-ic="line"></i>LINE Pay</span></label>
-        </div>
-      </fieldset>
-
-      <div class="gv-sum">
-        <span class="gv-sum-t" id="gv-sum" aria-live="polite"></span>
-        <button type="submit" class="btn" id="gv-submit">確認奉獻（示範） <span class="arr">→</span></button>
-      </div>
-      <p class="gv-err" id="gv-err" role="alert" hidden></p>
-    </form>
-
-    <div class="gv-done" id="gv-done" hidden tabindex="-1">
-      <svg class="gv-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
-      <p class="eyebrow">DEMO ONLY・示範</p>
-      <h3>謝謝你慷慨給予</h3>
-      <p class="gv-verse">「感謝神，因他有說不盡的恩賜！」（哥林多後書 9:15）</p>
-      <dl class="gv-receipt" id="gv-receipt"></dl>
-      <p class="gv-note">這是示範畫面，沒有扣款。正式上線後，按下確認會前往所選的付款頁面，完成後寄送奉獻確認。</p>
-      <p><button type="button" class="btn" id="gv-again">重新操作</button></p>
-    </div>
+    <p class="gv-online-txt">可使用 LINE Pay 線上奉獻，按下按鈕會開啟教會的線上奉獻頁面。</p>
+    <p><a class="btn primary gv-online-btn" href="https://chunglipc.org/giving_line_pay.html" target="_blank" rel="noopener">前往線上奉獻（LINE Pay） <span class="arr">↗</span></a></p>
   </div>
 </section>
 
