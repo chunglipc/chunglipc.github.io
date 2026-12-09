@@ -29,7 +29,7 @@ window.LIVESTREAMS = {
  "2026-12-06": {
   "華語": {
    "id": "exh6STTt0vQ",
-   "title": ""
+   "title": "愛的事奉"
   },
   "台語": {
    "id": "5cjw0TAV7yM",
