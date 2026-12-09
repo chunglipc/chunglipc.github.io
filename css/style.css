@@ -703,7 +703,7 @@ button.chip:hover:not(.on) { background: var(--paper-2); }
 }
 
 /* =========================================================
-   溫馨版：家的感覺（參考 puma.taipei 的親切語氣與暖色）
+   溫馨版：家的感覺（親切語氣與暖色）
    - 米白暖底、暖褐文字、溫暖橘為主色、藍色退為點綴
    - 圓角、柔和邊框、偏移陰影
    ========================================================= */
@@ -778,7 +778,7 @@ body { background: var(--paper); color: var(--ink); }
 .pin:hover span, .pin.on span { background: var(--blue); }
 .areas button.on { background: var(--red); border-color: var(--red); }
 
-/* 右下浮動按鈕：來教會＋加入 LINE（puma 式常駐行動按鈕） */
+/* 右下浮動按鈕：來教會＋加入 LINE（常駐行動按鈕） */
 .float-stack { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
 .float-stack .float-btn { position: static; }
 .float-pill {
@@ -1776,7 +1776,7 @@ html.a11y-size-1 .hero3d-intro { zoom: 1.12; }
 @media (max-width:420px){.vt-trans{grid-template-columns:1fr;gap:2px}.vt-trans dd{margin-bottom:10px}}
 
 /* =========================================================
-   貼紙風（2026-12，參考 ecomuseum.kr 的親切感；配色、字體不變）
+   貼紙風（2026-12；配色、字體不變）
    - 粗墨線＋往下的實心陰影，按下去會「壓扁」
    - 大標題加暖色投影，英文小標做成膠囊
    - 段落交界放教會自己的手繪點綴（樹、小教堂、飛鳥）
