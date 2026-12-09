@@ -1,0 +1,42 @@
+# 中壢長老教會 Chungli Presbyterian Church
+
+> 馬太福音 3:2　天國近了，你們應當悔改！
+> Matthew 3:2　Repent, for the kingdom of heaven is at hand.
+
+台灣基督長老教會中壢教會，設教 1886 年。歡迎您一同敬拜。
+
+## 主日禮拜 Sunday Worship
+
+- 08:30 台語禮拜（Taiwanese）
+- 10:15 華語禮拜（Mandarin）
+- 地址：桃園市中壢區中平路155號6樓（重建期間臨時會堂，第一銀行大樓 6、7 樓）
+- 電話：(03) 422-4354、(03) 427-1863
+- Email：chungli.pc@msa.hinet.net
+
+## 網站頁面 Pages
+
+- [首頁](__SITE__/index.html)
+- [第一次來](__SITE__/visit.html)：第一次來教會的介紹
+- [聚會資訊](__SITE__/worship.html)
+- [最新消息](__SITE__/news.html)
+- [主日週報](__SITE__/bulletin.html)
+- [講道與靈修](__SITE__/media.html)
+- [影音專欄](__SITE__/videos.html)
+- [團契小組](__SITE__/groups.html)
+- [禱告 144](__SITE__/prayer.html)
+- [關於我們](__SITE__/about.html)
+- [教會歷史](__SITE__/history.html)
+- [壢歷在目：138 週年歷史策展](__SITE__/exhibition.html)
+- [建堂計劃](__SITE__/rebuild.html)
+- [相簿](__SITE__/photos.html)
+- [奉獻](__SITE__/giving.html)
+
+## 其他連結 Links
+
+- [YouTube](https://www.youtube.com/@clpc_church)：主日禮拜直播
+- [Facebook](https://www.facebook.com/chunglipc)
+- [Instagram](https://instagram.com/clpc_church)
+- [LINE](https://lin.ee/EyG9WRlk)
+
+> 馬太福音 3:2　天國近了，你們應當悔改！
+> Matthew 3:2　Repent, for the kingdom of heaven is at hand.
