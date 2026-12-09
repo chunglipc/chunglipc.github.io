@@ -179,7 +179,7 @@ async function init(root) {
   const temp = buildTempHall();                                  // 臨時會堂（第一銀行大樓）
   bake(temp);
   const models = { first, gen2, old: oldChurch, temp, new: newChurch };
-  const PARTS = { first: [first], gen2: [gen2, campusG], old: [oldChurch, campusG, campusB], temp: [temp], new: [newChurch] };
+  const PARTS = { first: [first], gen2: [gen2, campusG], old: [oldChurch, campusG, campusB], temp: [oldChurch, campusG, campusB, temp], new: [newChurch] };
   [first, gen2, temp, newChurch].forEach(m => { m.visible = false; m.scale.y = 0.001; });
   world.add(first, gen2, oldChurch, temp, newChurch, campusG, campusB);
   // 第二代⇄第三代：轉角禮拜堂原地淡入淡出（暫時換成半透明材質，結束後換回共用材質）
@@ -234,7 +234,7 @@ async function init(root) {
   const fxNight = root.querySelector('.fx-night');
   fxNight?.addEventListener('click', () => setNight(!night));
   function updateFx() {
-    const nightOK = mode === 'old' || mode === 'new';
+    const nightOK = mode === 'old' || mode === 'temp' || mode === 'new';
     if (fxNight) fxNight.hidden = !nightOK;
     if (!nightOK && night) setNight(false);
     if (snow) snow.points.visible = true;              // 聖誕季：每一代都下雪

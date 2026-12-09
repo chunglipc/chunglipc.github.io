@@ -2224,6 +2224,18 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .md-date, .pr-hour, .bk-latest-k, .news-status, .md-thumb) { font-size: 0.875rem; }
   .hero3d .mode-switch small { font-size: 0.75rem; }
 }
+/* 手機：五個時代按鈕平均分寬、一定放得下（320px 也不用捲動），每顆至少 44px 高 */
+@media (max-width: 700px) {
+  .hero3d .mode-switch { width: calc(100% - 24px); max-width: 440px; }
+  .hero3d .mode-switch button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 6px 2px; justify-content: center; }
+  .hero3d .mode-switch b { font-size: 13px; }
+  .hero3d .mode-switch small { letter-spacing: 0; }
+}
+@media (max-width: 350px) {
+  .hero3d .mode-switch { width: calc(100% - 16px); }
+  .hero3d .mode-switch b { font-size: 12.5px; letter-spacing: -.02em; }
+  .hero3d .mode-switch small { font-size: 0.6875rem; }
+}
 /* 很窄的手機（≤380px）：副標題不強迫在逗號後換行，讓瀏覽器自然排 */
 @media (max-width: 380px) {
   .hero3d-sub br { display: none; }
