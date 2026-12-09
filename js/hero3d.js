@@ -356,6 +356,8 @@ function placeOld(g) {
 const oldRect = (px0, px1, py0, py1) => ({
   x0: py0 - OLD_OFF[0], x1: py1 - OLD_OFF[0], z0: -px1 - OLD_OFF[1], z1: -px0 - OLD_OFF[1],
 });
+// 平面圖騎樓線（沿兩條街各退 3.64 m）→ 舊堂模型座標：一樓外牆退到這裡
+const ARC_X = 27.43 - 3.64 - OLD_OFF[0], ARC_Z = -3.64 - OLD_OFF[1];
 
 /* 新堂：建築師模型（公尺）。檔案裡塔樓長向轉了 23.6°、機房那端在 +長向；
    對照新堂 1F／R1F 平面圖：塔樓長向沿中平路、屋頂平台那端靠延平路、機房在另一端，
@@ -573,9 +575,9 @@ function campus(g, { withB = true } = {}) {   // 第二代沒有 B 棟與電梯�
   const DARK = 0x6f6d68, CONCRETE = 0xbdbab2, GREEN = 0x9fc9a6;
   // 中平路側的兩層樓附屬建物（綠色屋頂，屋頂 +7.56）
   {
-    const r = oldRect(31.3, 41.5, 16, 27.3), w = r.z1 - r.z0, H2 = 7.56, G1 = 3.4, WK = 1.2;
+    const r = oldRect(31.3, 41.5, 16, 27.3), w = r.z1 - r.z0, H2 = 7.56, G1 = 3.4, WK = r.x1 - ARC_X;
     const zc = (r.z0 + r.z1) / 2;
-    // 一樓沿中平路（+x）往內退 WK 當走道，外緣留細柱
+    // 一樓沿中平路（+x）退到騎樓線當走道，外緣留細柱
     block(g, box(r.x1 - WK - r.x0, G1, w), 0xf3f2ee, [(r.x0 + r.x1 - WK) / 2, G1 / 2, zc]);
     block(g, box(r.x1 - r.x0, H2 - G1, w), 0xf3f2ee, [(r.x0 + r.x1) / 2, (G1 + H2) / 2, zc]);
     block(g, box(0.1, G1 - 0.6, w - 1.2), DARK, [r.x1 - WK + 0.05, (G1 - 0.6) / 2, zc], { edges: false, shadow: false });
@@ -620,20 +622,21 @@ function buildOldChurch() {
   const X0 = -16.31, X1 = 10, Z0 = -6.5, Z1 = 7, H = 10.5, GF = 3.6;   // 長 26.31、深 13.5（同第二代圖面）   // 量體範圍、總高、一樓高
   const L = X1 - X0, D = Z1 - Z0, cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2;
 
-  // 禮拜堂本體（一樓沿街退縮 1 單位做店面）
+  // 禮拜堂本體（一樓沿兩條街退到平面圖騎樓線，外緣留柱子）
   // 靠中平路的最後一跨（x 6.5 起）：中間聖壇、背側樓梯，街角那格是鐘塔（拆除平面圖）
-  // 二、三樓跟本體齊平到中平路；一樓沿中平路退 1.2 m 當走道，外緣留細柱
-  const RX = 6.5, ZC = 4.07, WK = 1.2, bx = (X0 + RX) / 2;
+  // 二、三樓跟本體齊平到中平路
+  const RX = 6.5, ZC = 4.07, WK = X1 - ARC_X, bx = (X0 + RX) / 2;
   block(g, box(RX - X0, H - GF, D), GRAY, [bx, GF + (H - GF) / 2, cz]);
   block(g, box(X1 - RX, H - GF, ZC - Z0), GRAY, [(RX + X1) / 2, GF + (H - GF) / 2, (Z0 + ZC) / 2]);
-  block(g, box(RX - X0, GF, D - 1), GRAY, [bx, GF / 2, cz - 0.5]);
+  block(g, box(RX - X0, GF, ARC_Z - Z0), GRAY, [bx, GF / 2, (Z0 + ARC_Z) / 2]);
+  for (let x = X0 + 0.3; x < RX; x += 4.6) block(g, box(0.4, GF, 0.4), GRAY, [x, GF / 2, Z1 - 0.2]);   // 延平路騎樓柱
   block(g, box(X1 - WK - RX, GF, ZC - Z0), GRAY, [(RX + X1 - WK) / 2, GF / 2, (Z0 + ZC) / 2]);
   block(g, box(0.1, GF - 0.6, ZC - Z0 - 0.6), 0x9a9893, [X1 - WK + 0.05, (GF - 0.6) / 2, (Z0 + ZC) / 2], { edges: false, shadow: false });
   [Z0 + 0.25, (Z0 + ZC) / 2, ZC - 0.25].forEach(z => block(g, box(0.4, GF, 0.4), GRAY, [X1 - 0.2, GF / 2, z]));
   // 店面：深色玻璃＋招牌
-  block(g, box(RX - X0 - 0.4, GF - 0.6, 0.1), 0x9a9893, [bx, (GF - 0.6) / 2, Z1 - 0.95], { edges: false, shadow: false });
+  block(g, box(RX - X0 - 0.4, GF - 0.6, 0.1), 0x9a9893, [bx, (GF - 0.6) / 2, ARC_Z + 0.05], { edges: false, shadow: false });
   [[-12, 2.6, 0x2f6b4a], [-7.5, 3, 0xffffff], [-3, 2.4, 0x3d6fb6], [1.5, 2.8, 0xffffff], [4.6, 2.2, 0x2f6b4a]]
-    .forEach(([x, w, c]) => block(g, box(w, 0.7, 0.15), c, [x, GF - 0.55, Z1 - 0.88], { soft: true, shadow: false }));
+    .forEach(([x, w, c]) => block(g, box(w, 0.7, 0.15), c, [x, GF - 0.55, ARC_Z + 0.12], { soft: true, shadow: false }));
   // 沿街立面：細長鰭板（上兩層），頂部飾帶
   for (let x = X0 + 1; x < RX - 0.3; x += 2) block(g, box(0.35, H - GF - 1.1, 0.6), FIN, [x, GF + (H - GF - 1.1) / 2, Z1 + 0.3], { soft: true });
   block(g, box(RX - X0 + 0.2, 1.1, 0.7), GRAY, [bx, H - 0.55, Z1 + 0.25]);
