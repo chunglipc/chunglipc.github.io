@@ -26,5 +26,5 @@
   const list = [...soon, ...ongoing].slice(0, 3);
   grid.innerHTML = list.length
     ? list.map(it => N.card(it, { link: true })).join('')
-    : '<p class="home-news-none">近期沒有新的公告。可以看看教會行事曆，或閱讀本週週報裡的消息報告。</p>';
+    : '<p class="home-news-none">近期沒有新的公告。可以閱讀本週週報裡的消息報告。</p>';
 })();

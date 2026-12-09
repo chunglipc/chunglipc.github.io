@@ -22,7 +22,7 @@
     </article>`).join('');
   const cur = [...g.upcoming, ...g.ongoing];
   now.innerHTML = changes + (cur.length ? cur.map(it => N.card(it)).join('')
-    : '<p class="home-news-none">近期沒有新的公告。可以看看下方的教會行事曆，或閱讀本週週報。</p>');
+    : '<p class="home-news-none">近期沒有新的公告。可以閱讀本週週報。</p>');
   past.innerHTML = g.past.map(it => N.card(it)).join('');
   document.getElementById('recap').hidden = !g.past.length;
 
