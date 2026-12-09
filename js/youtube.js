@@ -59,7 +59,6 @@
           <p class="when">${v.dateText}</p>
           <p class="acts">
             <a class="btn primary" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a>
-            <a class="btn" href="${CH_URL}?sub_confirmation=1" target="_blank" rel="noopener">訂閱頻道 🔔</a>
           </p>
         </div>
       </div>`;
