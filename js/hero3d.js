@@ -208,7 +208,7 @@ async function init(root) {
     const nightOK = mode === 'old' || mode === 'new';
     if (fxNight) fxNight.hidden = !nightOK;
     if (!nightOK && night) setNight(false);
-    if (snow) snow.points.visible = mode === 'old';
+    if (snow) snow.points.visible = true;              // 聖誕季：每一代都下雪
   }
 
   /* 橘色指標箭頭（adidas arena 的定位箭頭） */
@@ -496,9 +496,9 @@ function buildXmasTree() {
     }
   };
   const PW = [0xb06bff, 0xffffff].map(c => new THREE.Color(c)), BW = [0x3f86ff, 0xffffff].map(c => new THREE.Color(c));
-  run(-1.5, -6.75, 9.6, -6.75, 6.4, PW);                  // 樹左邊：禮拜堂背面二樓
+  run(-4.1, -6.75, 9.9, -6.75, 6.4, PW);                  // 樹左邊：禮拜堂背面二樓（電梯間到聖壇端整段）
   const bx = -17 + 9.9 + 0.25;                            // 教育館 B 棟面向中庭的牆（x −7.3）外側
-  [1, 2, 3].forEach(f => run(bx, -15.6, bx, -23.2, 1.8 + f * 3.1 - 0.9, BW));   // 樹右邊：二到四樓
+  [1, 2, 3].forEach(f => run(bx, -9.8, bx, -23.4, 1.8 + f * 3.1 - 0.9, BW));   // 樹右邊：二到四樓
   const strings = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff }), sp.length);
   sp.forEach(([x, y, z], i) => { m4.makeTranslation(x, y, z); strings.setMatrixAt(i, m4); });
   deco.add(strings);
@@ -616,9 +616,13 @@ function placeNew(model) {
 }
 
 /* 第一代：Blender 重建示意（V0.4，models/firstchapel.glb，整個院地一起）。
-   模型單位 U：禮拜堂面寬 10 U ≈ 照片估 8.5 m → 1 U ≈ 0.85 m。
-   禮拜堂正面（Blender +y）轉向 +z，整個院地大致置中；年代不同，街廓與現代基地會隱藏 */
-const FIRST_GLB = 'models/firstchapel.glb', FIRST_K = 0.85 * SITE_S, FIRST_AT = [-10, 1], FIRST_C = [-2.5, 5.7];
+   圍牆裡才是教會的地，跟現在是同一塊：院地圍牆（Blender x −15.1～16.33、y −26.19～24.44，31.4 × 50.6 U）
+   對到現在的地界（27.43 × 43.73 m），比例幾乎一樣 → 1 U ≈ 0.865 m。
+   石頭路那側（Blender −x）＝中平路、大水溝那側（Blender +y）＝延平路；牆外的水溝、石路落在現在的街上。
+   年代不同，現代街廓與基地鋪面會隱藏 */
+const FIRST_GLB = 'models/firstchapel.glb', FIRST_K = 0.865 * SITE_S;
+const FIRST_C = [(-15.1 + 16.33) / 2, (-26.19 + 24.44) / 2];                     // 院地圍牆中心（Blender）
+const FIRST_AT = [(lotW([0, 0])[0] + LOT_X1) / 2, (lotW([43.73, 0])[1] + LOT_Z1) / 2];   // 地界中心（場景）
 const firstPos = ([bx, by, bz]) => [FIRST_AT[0] - FIRST_K * (bx - FIRST_C[0]), FIRST_K * bz, FIRST_AT[1] + FIRST_K * (by - FIRST_C[1])];
 function placeFirst(model) {
   model.scale.setScalar(FIRST_K);
