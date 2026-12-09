@@ -412,7 +412,6 @@ function buildSite(world) {
 
 /* 兩條街的行道樹（鄰地建築改由 OSM 輪廓畫在 buildCity）；跟街廓一起合併 */
 function buildNeighbours(world) {
-  for (let x = -22; x < LOT_X1 - 6; x += 6) tree(world, x, LOT_Z1 + 1, 0.8);       // 街角留空，不擋鐘塔
   for (let z = LOT_Z1 - 8; z > -28; z -= 6) tree(world, LOT_X1 + 1, z, 0.8);
 }
 
@@ -574,14 +573,19 @@ function campus(g, { withB = true } = {}) {   // 第二代沒有 B 棟與電梯�
   const DARK = 0x6f6d68, CONCRETE = 0xbdbab2, GREEN = 0x9fc9a6;
   // 中平路側的兩層樓附屬建物（綠色屋頂，屋頂 +7.56）
   {
-    const r = oldRect(31.3, 41.5, 16, 27.3), w = r.z1 - r.z0, H2 = 7.56;
-    block(g, box(r.x1 - r.x0, H2, w), 0xf3f2ee, [(r.x0 + r.x1) / 2, H2 / 2, (r.z0 + r.z1) / 2]);
+    const r = oldRect(31.3, 41.5, 16, 27.3), w = r.z1 - r.z0, H2 = 7.56, G1 = 3.4, WK = 1.2;
+    const zc = (r.z0 + r.z1) / 2;
+    // 一樓沿中平路（+x）往內退 WK 當走道，外緣留細柱
+    block(g, box(r.x1 - WK - r.x0, G1, w), 0xf3f2ee, [(r.x0 + r.x1 - WK) / 2, G1 / 2, zc]);
+    block(g, box(r.x1 - r.x0, H2 - G1, w), 0xf3f2ee, [(r.x0 + r.x1) / 2, (G1 + H2) / 2, zc]);
+    block(g, box(0.1, G1 - 0.6, w - 1.2), DARK, [r.x1 - WK + 0.05, (G1 - 0.6) / 2, zc], { edges: false, shadow: false });
+    [r.z0 + 0.25, zc, r.z1 - 0.25].forEach(z => block(g, box(0.35, G1, 0.35), 0xf3f2ee, [r.x1 - 0.2, G1 / 2, z]));
     const rs = new THREE.Shape();
     rs.moveTo(-w / 2 - 0.3, 0); rs.lineTo(0, 1.4); rs.lineTo(w / 2 + 0.3, 0); rs.closePath();
     const rg = new THREE.ExtrudeGeometry(rs, { depth: r.x1 - r.x0 + 0.6, bevelEnabled: false });
     rg.rotateY(-Math.PI / 2); rg.translate(r.x1 + 0.3, 0, 0);
     block(g, rg, GREEN, [0, H2, (r.z0 + r.z1) / 2], { soft: true });
-    for (let x = r.x0 + 1.5; x < r.x1 - 1; x += 2.4) [1.6, 5].forEach(y =>
+    for (let x = r.x0 + 1.5; x < r.x1 - 1; x += 2.4) [1.6, 5].filter(y => y > G1 || x < r.x1 - WK - 1).forEach(y =>
       block(g, box(1.2, 1.2, 0.1), DARK, [x, y, r.z1 + 0.05], { edges: false, shadow: false }));
   }
 
