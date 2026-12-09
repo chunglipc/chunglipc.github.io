@@ -124,12 +124,11 @@
           <span class="pr-flip">翻開禱告 ↻</span>
           <span class="pr-check" aria-hidden="true">✓</span>
         </div>
-        <div class="pr-face back">
+        <div class="pr-face back" tabindex="0" aria-label="再按一次翻回正面">
           <p class="pr-ctag">${esc(tagOf(it, i))}</p>
           <p class="pr-guide">${esc(it.guide)}</p>
           ${it.text && it.text !== it.guide ? '<button type="button" class="pr-more">讀完整禱告文 →</button>' : ''}
           <button type="button" class="pr-amen-btn">🙏 我為此禱告了</button>
-          <button type="button" class="pr-back" aria-label="翻回正面">↺</button>
         </div>
       </div>`;
     cards.appendChild(c);
@@ -153,12 +152,11 @@
   cards.addEventListener('click', e => {
     const c = e.target.closest('.pr-card'); if (!c) return;
     if (e.target.closest('.pr-amen-btn')) { markPrayed(+c.dataset.i); burst(e.target.closest('.pr-amen-btn')); return; }
-    if (e.target.closest('.pr-back')) { c.classList.remove('flipped'); return; }
     if (e.target.closest('.pr-more')) { openSheet(+c.dataset.i); return; }
-    if (!c.classList.contains('flipped')) c.classList.add('flipped');
+    c.classList.toggle('flipped');            // 再按一次卡片就翻回正面
   });
   cards.addEventListener('keydown', e => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('front')) { e.preventDefault(); e.target.closest('.pr-card').classList.add('flipped'); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('pr-face')) { e.preventDefault(); e.target.closest('.pr-card').classList.toggle('flipped'); }
   });
 
   /* 完整禱告文 */
