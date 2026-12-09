@@ -126,6 +126,7 @@ async function init(root) {
   world.add(city);
   const lot = new THREE.Group();  // 基地鋪面、虛線地界、街道（虛線不能合併，另外放）
   buildSite(lot);
+  for (let z = LOT_Z1 - 8; z > -28; z -= 6) tree(lot, LOT_X1 + 1, z, 0.8);   // 中平路行道樹（第一代的年代沒有，跟著 lot 隱藏）
   world.add(lot);
 
   // 新堂外層群組：先放示意模型，之後換成建築師模型（兩者都放在基地上同一位置，熱點不用改）
@@ -159,9 +160,11 @@ async function init(root) {
   }
   const oldChurch = buildOldChurch();
   const gen2 = buildGen2();
+  const campusG = buildCampus();                     // 二、三代共用
   const models = { first, gen2, old: oldChurch, new: newChurch };
+  const hasCampus = m => m === 'gen2' || m === 'old';
   [first, gen2, newChurch].forEach(m => { m.visible = false; m.scale.y = 0.001; });
-  world.add(first, gen2, oldChurch, newChurch);
+  world.add(first, gen2, oldChurch, newChurch, campusG);
 
   /* ---------- 聖誕節（12 月～1/6，或網址加 ?xmas）：第三代中庭的大聖誕樹、飄雪 ---------- */
   const XMAS = isXmas();
@@ -173,7 +176,7 @@ async function init(root) {
   /* ---------- 夜景（第三代、新堂）：天色變暗、窗戶與彩繪玻璃亮燈 ---------- */
   const NIGHT_GLOW = [0x6f6d68, 0x9a9893, 0x4a4844, 0x56524d];   // 窗、店面玻璃、入口
   const glowTex = [];
-  [oldChurch, gen2].forEach(m => m.traverse(o => {
+  [oldChurch, gen2, campusG].forEach(m => m.traverse(o => {
     if (o.isMesh && o.material?.map) { o.material.emissiveMap = o.material.map.userData.glow || o.material.map; o.material.emissive.set(0); glowTex.push(o.material); }
   }));
   let night = false;
@@ -280,13 +283,16 @@ async function init(root) {
     root.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b === btn));
     select(null);
     const from = models[mode], to = models[next];
+    // 牧師館與 C 棟二、三代共用：兩代之間切換時不動；進出第一代、新堂時才跟著收或長
+    const cWith = hasCampus(mode) === hasCampus(next) ? null : hasCampus(mode) ? 'from' : 'to';
+    if (cWith === 'to') campusG.visible = true;
     mode = next;
-    city.visible = lot.visible = next !== 'first';   // 第一代的年代沒有現在的街廓
+    lot.visible = next !== 'first';                  // 第一代：現代街道與地界鋪面隱藏，周圍現代建築留著對照
     updateFx();
     syncPins();
     pinLayer.classList.add('hide');
     to.visible = true;
-    grow = { from, to, t0: performance.now(), dur: reduce ? 1 : 1400,
+    grow = { from, to, cWith, t0: performance.now(), dur: reduce ? 1 : 1400,
       v0: camView, v1: MODES[next].view, y0: camTy, y1: MODES[next].ty };
     loop.kick();
   }));
@@ -372,12 +378,13 @@ async function init(root) {
         const out = Math.min(1, k * 2), inn = Math.max(0, k * 2 - 1); // 前半收、後半長
         grow.from.scale.y = Math.max(0.001, 1 - easeInOut(out));
         grow.to.scale.y = Math.max(0.001, easeOutBack(inn));
+        if (grow.cWith) campusG.scale.y = grow[grow.cWith].scale.y;
         const e = easeInOut(k);
         camView = grow.v0 + (grow.v1 - grow.v0) * e; camTy = grow.y0 + (grow.y1 - grow.y0) * e;
         frameCamera();
         marker.visible = k === 1;
         renderer.shadowMap.needsUpdate = true;
-        if (k === 1) { grow.from.visible = false; grow = null; pinLayer.classList.remove('hide'); }
+        if (k === 1) { grow.from.visible = false; if (grow.cWith === 'from') campusG.visible = false; grow = null; pinLayer.classList.remove('hide'); }
         busy = 2;
       }
       // 橘色箭頭上下浮動：只在自動旋轉時（停下來就不必一直重畫）
@@ -627,7 +634,8 @@ const firstPos = ([bx, by, bz]) => [FIRST_AT[0] - FIRST_K * (bx - FIRST_C[0]), F
 function placeFirst(model) {
   model.scale.setScalar(FIRST_K);
   model.rotation.set(0, Math.PI, 0);
-  model.position.set(FIRST_AT[0] + FIRST_K * FIRST_C[0], 0, FIRST_AT[1] - FIRST_K * FIRST_C[1]);
+  // 大水溝水面在模型地面下 0.31 U：整組抬高一點，才不會被現代街廓的地面蓋住
+  model.position.set(FIRST_AT[0] + FIRST_K * FIRST_C[0], 0.35 * FIRST_K, FIRST_AT[1] - FIRST_K * FIRST_C[1]);
 }
 
 /* 基地本身：鋪面、騎樓、虛線地界、人行道、兩條街（不合併網格，虛線要保留） */
@@ -671,7 +679,6 @@ function buildSite(world) {
 
 /* 兩條街的行道樹（鄰地建築改由 OSM 輪廓畫在 buildCity）；跟街廓一起合併 */
 function buildNeighbours(world) {
-  for (let z = LOT_Z1 - 8; z > -28; z -= 6) tree(world, LOT_X1 + 1, z, 0.8);
 }
 
 /* =========================================================
@@ -791,7 +798,6 @@ function buildGen2() {
   }
   block(g, box(2.6, H - 0.3, 2.2), WHITE, [X1 - 3.31 - 1.3, (H - 0.3) / 2, Z0 - 1.1]);
 
-  campus(g, { withB: false });
   bake(g);
   placeOld(g);
   const outer = new THREE.Group();
@@ -831,10 +837,10 @@ function gen2NameTexture(W, HH) {
 }
 
 /* 第二、三代共用：教育館（B、C 棟）、電梯間、中平路側兩層樓附屬建物（拆除平面圖） */
-function campus(g, { withB = true } = {}) {   // 第二代沒有 B 棟與電梯間
+function campus(g, { shared = true, withB = true } = {}) {   // shared：二、三代都一樣的牧師館與 C 棟；withB：第三代才有的 B 棟與電梯間
   const DARK = 0x6f6d68, CONCRETE = 0xbdbab2, GREEN = 0x9fc9a6;
-  // 中平路側的兩層樓附屬建物（綠色屋頂，屋頂 +7.56）
-  {
+  // 中平路側的兩層樓牧師館（屋頂 +7.56；頂樓約一半搭綠色棚子）
+  if (shared) {
     const r = oldRect(31.3, 41.5, 16, 27.3), w = r.z1 - r.z0, H2 = 7.56, G1 = 3.4, WK = r.x1 - ARC_X;
     const zc = (r.z0 + r.z1) / 2;
     // 一樓沿中平路（+x）退到騎樓線當走道，外緣留細柱
@@ -849,18 +855,25 @@ function campus(g, { withB = true } = {}) {   // 第二代沒有 B 棟與電梯�
     { const [z, bw] = bay(1), mw = bw - 0.5;
       const mural = new THREE.Mesh(new THREE.PlaneGeometry(mw, 1.9), new THREE.MeshLambertMaterial({ map: lovedTexture(mw, 1.9) }));
       mural.rotation.y = Math.PI / 2; mural.position.set(xb + 0.03, 0.6 + 0.95, z); g.add(mural); }
-    const rs = new THREE.Shape();
-    rs.moveTo(-w / 2 - 0.3, 0); rs.lineTo(0, 1.4); rs.lineTo(w / 2 + 0.3, 0); rs.closePath();
-    const rg = new THREE.ExtrudeGeometry(rs, { depth: r.x1 - r.x0 + 0.6, bevelEnabled: false });
-    rg.rotateY(-Math.PI / 2); rg.translate(r.x1 + 0.3, 0, 0);
-    block(g, rg, GREEN, [0, H2, (r.z0 + r.z1) / 2], { soft: true });
+    // 平屋頂：四周矮女兒牆；靠中平路那一半搭單坡綠色棚子（細柱撐起，往街側微微下斜）
+    const PH = 0.9, PT = 0.25, L2 = r.x1 - r.x0;
+    block(g, box(L2, PH, PT), 0xf3f2ee, [(r.x0 + r.x1) / 2, H2 + PH / 2, r.z0 + PT / 2]);
+    block(g, box(L2, PH, PT), 0xf3f2ee, [(r.x0 + r.x1) / 2, H2 + PH / 2, r.z1 - PT / 2]);
+    block(g, box(PT, PH, w), 0xf3f2ee, [r.x0 + PT / 2, H2 + PH / 2, zc]);
+    block(g, box(PT, PH, w), 0xf3f2ee, [r.x1 - PT / 2, H2 + PH / 2, zc]);
+    const cx0 = (r.x0 + r.x1) / 2, cl = r.x1 - cx0, CH0 = 3.0, CH1 = 2.5;    // 棚子範圍（後緣 3.0、街側 2.5 高）
+    [cx0 + 0.3, r.x1 - 0.3].forEach((x, i) => [r.z0 + 0.4, zc, r.z1 - 0.4].forEach(z =>
+      block(g, box(0.18, i ? CH1 : CH0, 0.18), 0x8c8a84, [x, H2 + (i ? CH1 : CH0) / 2, z], { edges: false })));
+    const cg = box(cl + 0.4, 0.12, w + 0.4);
+    cg.rotateZ(-Math.atan2(CH0 - CH1, cl));
+    block(g, cg, GREEN, [cx0 + cl / 2, H2 + (CH0 + CH1) / 2 + 0.06, zc], { soft: true });
     for (let x = r.x0 + 1.5; x < r.x1 - 1; x += 2.4) [1.6, 5].filter(y => y > G1 || x < r.x1 - WK - 1).forEach(y =>
       block(g, box(1.2, 1.2, 0.1), DARK, [x, y, r.z1 + 0.05], { edges: false, shadow: false }));
   }
 
   // 教育館：灰色清水模四層樓（拆除平面圖 B、C 棟，屋頂 +12.47），廣場邊的電梯間突出屋頂（+14.8）
   const HB = 12.47;
-  [withB && oldRect(14.1, 31.3, 0.2, 9.9), oldRect(31.3, 41.6, 1.9, 16.6), oldRect(41.6, 43.7, 1.9, 9.3)].filter(Boolean).forEach(r =>
+  [withB && oldRect(14.1, 31.3, 0.2, 9.9), shared && oldRect(31.3, 41.6, 1.9, 16.6), shared && oldRect(41.6, 43.7, 1.9, 9.3)].filter(Boolean).forEach(r =>
     block(g, box(r.x1 - r.x0, HB, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, HB / 2, (r.z0 + r.z1) / 2]));
   if (withB) { const r = oldRect(14.1, 17.1, 9.9, 12.9);
     block(g, box(r.x1 - r.x0, 14.8, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, 7.4, (r.z0 + r.z1) / 2]); }
@@ -869,7 +882,7 @@ function campus(g, { withB = true } = {}) {   // 第二代沒有 B 棟與電梯�
     for (let f = 0; f < 4; f++) {
       const y = 1.8 + f * 3.1;
       if (withB) block(g, box(0.1, 1.1, b.z1 - b.z0 - 4.5), BAND, [b.x1 + 0.05, y, (b.z0 + b.z1) / 2 - 1.5], { edges: false, shadow: false });
-      block(g, box(c.x1 - c.x0 - 6, 1.1, 0.1), BAND, [(c.x0 + c.x1) / 2 - 2, y, c.z1 + 0.05], { edges: false, shadow: false });
+      if (shared) block(g, box(c.x1 - c.x0 - 6, 1.1, 0.1), BAND, [(c.x0 + c.x1) / 2 - 2, y, c.z1 + 0.05], { edges: false, shadow: false });
     } }
 }
 
@@ -883,6 +896,16 @@ function campus(g, { withB = true } = {}) {   // 第二代沒有 B 棟與電梯�
      由下往上：入口、五扇尖拱彩繪玻璃、紅色直書「中壢教會」、三條鏤空飾板
    - 鐘塔後方綠色屋頂附屬建物；左後方灰色清水模多層樓是教育館
    ========================================================= */
+/* 二、三代共用的牧師館與 C 棟：第二代⇄第三代切換時不動，只有轉角禮拜堂重建 */
+function buildCampus() {
+  const g = new THREE.Group();
+  campus(g, { withB: false });
+  bake(g);
+  placeOld(g);
+  const outer = new THREE.Group();
+  outer.add(g);
+  return outer;
+}
 function buildOldChurch() {
   const g = new THREE.Group();
   const GRAY = 0xd9d8d3, FIN = 0xc9c8c2, CREAM = 0xf2ebdd, ROOF = 0xd6c7ab, DARK = 0x6f6d68,
@@ -976,7 +999,7 @@ function buildOldChurch() {
   tw.position.set(8.49 - TD / 2 / Math.SQRT2, 0, 6.01 - TD / 2 / Math.SQRT2);
   g.add(tw);
 
-  campus(g);
+  campus(g, { shared: false });                       // 第三代新加的 B 棟與電梯間
   bake(g);
   placeOld(g);   // 外層 group 留給「長出來」動畫用
   const outer = new THREE.Group();
