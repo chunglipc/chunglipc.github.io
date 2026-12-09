@@ -174,7 +174,7 @@ async function init(root) {
   const NIGHT_GLOW = [0x6f6d68, 0x9a9893, 0x4a4844, 0x56524d];   // 窗、店面玻璃、入口
   const glowTex = [];
   [oldChurch, gen2].forEach(m => m.traverse(o => {
-    if (o.isMesh && o.material?.map) { o.material.emissiveMap = o.material.map; o.material.emissive.set(0); glowTex.push(o.material); }
+    if (o.isMesh && o.material?.map) { o.material.emissiveMap = o.material.map.userData.glow || o.material.map; o.material.emissive.set(0); glowTex.push(o.material); }
   }));
   let night = false;
   function setNight(on) {
@@ -183,7 +183,8 @@ async function init(root) {
     sun.intensity = on ? 0.3 : 1.6; sun.color.set(on ? 0xa9bcff : 0xffffff);
     renderer.setClearColor(0x111a36, on ? 1 : 0);
     NIGHT_GLOW.forEach(c => { const m = matCache[c]; if (m) { m.emissive.set(on ? 0xffc46b : 0); m.emissiveIntensity = 0.9; } });
-    glowTex.forEach(m => { m.emissive.set(on ? 0xffffff : 0); m.emissiveIntensity = 0.6; });
+    glowTex.forEach(m => { m.emissive.set(on ? 0xffffff : 0); m.emissiveIntensity = m.map.userData.glow ? 1.3 : 0.6; });
+    { const m = matCache[CROSS_RED]; if (m) { m.emissive.set(on ? 0xff2416 : 0); m.emissiveIntensity = 1.2; } }
     newChurch.traverse(o => {                       // 建築師模型的玻璃：夜裡不透明、透出暖光
       if (!o.isMesh) return;
       (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
@@ -424,25 +425,31 @@ function isXmas() {
   return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6) || /[?&]xmas/.test(location.search);
 }
 
-/* 第三代中庭的大聖誕樹（依教會照片：教育館與樓梯塔前，綠色毛線編織的高圓錐，
-   從頂點拉下多條彩色燈串、底部一圈白色燈、前面紅色桌布的桌子）。
-   燈泡平常是暗的；按「點燈」由下往上一顆顆亮起，最後點亮頂端的星星，之後閃爍 */
+/* 第三代中庭的大聖誕樹（依教會照片）：綠色毛線編織的高圓錐，頂點掛在電梯間（樓梯塔）靠中庭那個角的頂端，
+   往中庭斜斜張開；從頂點拉下多條彩色燈串、底部一圈白色燈，頂上一顆黃色星星，
+   前面紅色桌布的桌子上點著 5 根蠟燭。
+   燈串平常是暗的；按「點燈」由下往上一顆顆亮起，最後點亮星星，之後閃爍 */
 function buildXmasTree() {
   const g = new THREE.Group();
-  const H = 13, R = 2.7;
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(R, H, 32, 1, true), new THREE.MeshLambertMaterial({ color: 0x2f9443 }));
-  cone.position.y = H / 2; cone.castShadow = true; cone.receiveShadow = true;
+  const H = 14.8, R = 2.7;                                // 頂點＝電梯間屋頂高 14.8
+  const BASE = [-2.0, -11.7], TOP = [-4.15, -9.48];       // 舊堂模型座標：樹底中心、頂點（電梯間 x −4.3、z −9.33 角落）
+  const dx = TOP[0] - BASE[0], dz = TOP[1] - BASE[1];
+  const lean = (x, y, z) => [x + dx * y / H, y, z + dz * y / H];
+  const cg = new THREE.ConeGeometry(R, H, 32, 6, true);
+  cg.translate(0, H / 2, 0);
+  const pa = cg.attributes.position;
+  for (let i = 0; i < pa.count; i++) { const [x, y, z] = lean(pa.getX(i), pa.getY(i), pa.getZ(i)); pa.setXYZ(i, x, y, z); }
+  cg.computeVertexNormals();
+  const cone = new THREE.Mesh(cg, new THREE.MeshLambertMaterial({ color: 0x2f9443 }));
+  cone.castShadow = true; cone.receiveShadow = true;
   g.add(cone);
-  const table = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 2.6), new THREE.MeshLambertMaterial({ color: 0xc8322b }));
-  table.position.set(R + 0.5, 0.45, 0); table.castShadow = true;
-  g.add(table);
 
   const COLS = [0xff3b30, 0x2f7bff, 0x33d17a, 0xffa22e].map(c => new THREE.Color(c));
   const pts = [];                                         // [x, y, z, 顏色, 亮起順序 0–1]
-  const STR = 16, N = 22;
+  const STR = 16, N = 24;
   for (let s = 0; s < STR; s++) for (let i = 1; i <= N; i++) {
     const t = i / N, a = s / STR * Math.PI * 2, r = R * t + 0.06, y = H * (1 - t);
-    pts.push([Math.cos(a) * r, y, Math.sin(a) * r, COLS[s % 4], y / H]);
+    pts.push([...lean(Math.cos(a) * r, y, Math.sin(a) * r), COLS[s % 4], y / H]);
   }
   for (let k = 0; k < 40; k++) {                          // 底部一圈白色燈
     const a = k / 40 * Math.PI * 2;
@@ -452,10 +459,37 @@ function buildXmasTree() {
   const m4 = new THREE.Matrix4(), c = new THREE.Color();
   pts.forEach(([x, y, z], i) => { m4.makeTranslation(x, y, z); bulbs.setMatrixAt(i, m4); });
   g.add(bulbs);
-  const starMat = new THREE.MeshBasicMaterial({ color: 0x6b5a2a });
-  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.6), starMat);
-  star.position.y = H + 0.5; star.scale.set(1, 1.3, 0.5);
+
+  // 頂端黃色五角星（面向中庭與路口）
+  const ss = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? 0.42 : 1, a = Math.PI / 2 + i * Math.PI / 5;
+    i ? ss.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ss.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  const sg = new THREE.ExtrudeGeometry(ss, { depth: 0.18, bevelEnabled: false }); sg.translate(0, 0, -0.09);
+  const starMat = new THREE.MeshBasicMaterial({ color: 0xe8b81e });
+  const star = new THREE.Mesh(sg, starMat);
+  star.position.set(dx, H + 1, dz); star.rotation.y = Math.PI / 4;
   g.add(star);
+
+  // 紅色桌布的桌子＋5 根點亮的蠟燭（樹前、朝中庭）
+  const tb = new THREE.Group();
+  const table = new THREE.Mesh(new THREE.BoxGeometry(1, 0.9, 3), new THREE.MeshLambertMaterial({ color: 0xc8322b }));
+  table.position.y = 0.45; table.castShadow = true;
+  tb.add(table);
+  const wax = new THREE.MeshLambertMaterial({ color: 0xf4efe2 }), fireMat = new THREE.MeshBasicMaterial({ color: 0xffc13a });
+  const flames = [];
+  for (let i = 0; i < 5; i++) {
+    const z = -1.1 + i * 0.55, h = 0.45 + (i % 2) * 0.12;
+    const cd = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, h, 8), wax);
+    cd.position.set(0, 0.9 + h / 2, z); tb.add(cd);
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), fireMat);
+    fl.position.set(0, 0.9 + h + 0.14, z); fl.scale.set(0.8, 1.6, 0.8); tb.add(fl); flames.push(fl);
+  }
+  const front = R + 1.7;                                  // 放在底部白燈圈外面
+  tb.position.set(front * Math.SQRT1_2, 0, -front * Math.SQRT1_2);
+  tb.rotation.y = Math.PI / 4;
+  g.add(tb);
 
   const state = { lit: false, t0: 0, prog: 0, night: false };
   function paint(now) {
@@ -465,10 +499,11 @@ function buildXmasTree() {
       bulbs.setColorAt(i, c.copy(col).multiplyScalar(tw));
     });
     bulbs.instanceColor.needsUpdate = true;
-    starMat.color.set(state.prog >= 1 ? 0xffd75e : 0x6b5a2a);
+    starMat.color.set(state.prog >= 1 ? 0xffe14d : 0xe8b81e);
+    star.scale.setScalar(state.prog >= 1 ? 1.15 + 0.08 * Math.sin(now / 300) : 1);
   }
   paint(0);
-  g.position.set(...oldPos([-4.5, 0, -12.5]));
+  g.position.set(...oldPos([BASE[0], 0, BASE[1]]));
   g.scale.setScalar(SITE_S);
   return {
     group: g,
@@ -477,6 +512,7 @@ function buildXmasTree() {
     light(on) { state.lit = on; state.t0 = performance.now(); if (!on) { state.prog = 0; paint(0); } },
     setNight(on) { state.night = on; paint(performance.now()); },
     update(now) {
+      flames.forEach((f, i) => { f.scale.y = 1.6 + 0.25 * Math.sin(now / 90 + i * 2.1); });   // 燭火搖曳
       if (!state.lit) return;
       state.prog = Math.min(1, (now - state.t0) / 2600);
       paint(now);
@@ -885,8 +921,8 @@ function buildOldChurch() {
   // 中央高塔＋山形頂（頂點約 19）
   block(tw, gable(CW, 6.2, 2), CREAM, [0, LOW, 0]);
   // 大十字架
-  block(tw, box(0.4, 4.3, 0.4), 0xffffff, [0, 19 + 2.15, 0]);
-  block(tw, box(0.4, 0.4, 1.8), 0xffffff, [0, 21.9, 0]);
+  block(tw, box(0.4, 4.3, 0.4), CROSS_RED, [0, 19 + 2.15, 0]);   // 中央大十字架：夜裡亮紅燈
+  block(tw, box(0.4, 0.4, 1.8), CROSS_RED, [0, 21.9, 0]);
   // 兩側細尖塔＋白十字＋小飾板
   [-1, 1].forEach(s => {
     const z = s * (CW / 2 + SW / 2);
@@ -987,6 +1023,21 @@ function towerTexture(W = 3.8) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
+  // 夜景用的發光貼圖：只有紅字「中壢教會」亮紅燈、彩繪玻璃透出暖光，其餘是黑的（不發光）
+  const gc = document.createElement('canvas'); gc.width = c.width; gc.height = c.height;
+  const gx = gc.getContext('2d');
+  gx.fillStyle = '#000'; gx.fillRect(0, 0, gc.width, gc.height);
+  for (let i = 0; i < 5; i++) {
+    const w = 0.5 * k * S, x = gc.width / 2 + (i - 2) * 0.68 * k * S - w / 2, top = Y(7.5), bot = Y(5.7);
+    gx.beginPath(); gx.moveTo(x, bot); gx.lineTo(x, top + w * 0.6);
+    gx.quadraticCurveTo(x, top, x + w / 2, top - w * 0.15); gx.quadraticCurveTo(x + w, top, x + w, top + w * 0.6);
+    gx.lineTo(x + w, bot); gx.closePath(); gx.fillStyle = '#d2873c'; gx.fill();
+  }
+  gx.fillStyle = '#ff2416'; gx.shadowColor = '#ff2416'; gx.shadowBlur = 14;
+  gx.font = ctx.font; gx.textAlign = 'center'; gx.textBaseline = 'middle';
+  [...'中壢教會'].forEach((ch, i) => gx.fillText(ch, gc.width / 2, Y(11.5 - i * 1.05)));
+  t.userData.glow = new THREE.CanvasTexture(gc);
+  t.userData.glow.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
@@ -994,6 +1045,7 @@ function towerTexture(W = 3.8) {
    幾何：白色量體＋黑色描邊（adidas arena 的線稿感）
    ========================================================= */
 const matCache = {};
+const CROSS_RED = 0xfffffe;   // 第三代鐘塔中央十字架（白天白色，夜裡亮紅燈）；顏色跟一般白色錯開，材質才分得開
 function mat(color) {
   return matCache[color] ||= new THREE.MeshLambertMaterial({ color });
 }
