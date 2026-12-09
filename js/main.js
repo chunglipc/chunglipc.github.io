@@ -364,3 +364,7 @@ initReveal();
 initCopy();
 initA11yStructure();
 initA11yToggle();
+
+/* 給打開開發者工具或用程式讀網站的人 */
+console.log('%c馬太福音 3:2　天國近了，你們應當悔改！\nMatthew 3:2　Repent, for the kingdom of heaven is at hand.',
+  'font-size:16px;font-weight:700;color:#c94c0a;line-height:1.8');
