@@ -196,27 +196,17 @@ async function init(root) {
     });
     mMat.emissive.set(on ? 0xff6a13 : 0); mMat.emissiveIntensity = 0.7;
     xmas?.setNight(on);
+    xmas?.light(on);                                  // 聖誕季：切到晚上就自動點燈
     root.classList.toggle('is-night', on);
     fxNight.setAttribute('aria-pressed', String(on));
     fxNight.lastChild.textContent = on ? ' 白天' : ' 夜景';
     dirty = true; loop.kick();
   }
-  const fxNight = root.querySelector('.fx-night'), fxLight = root.querySelector('.fx-light');
+  const fxNight = root.querySelector('.fx-night');
   fxNight?.addEventListener('click', () => setNight(!night));
-  fxLight?.addEventListener('click', () => {
-    if (!xmas) return;
-    const on = !xmas.lit;
-    if (on && !night) setNight(true);
-    xmas.light(on);
-    fxLight.setAttribute('aria-pressed', String(on));
-    fxLight.lastChild.textContent = on ? ' 聖誕快樂' : ' 點燈';
-    if (on) { select(null); controls.autoRotate = false; turnTo(Math.PI / 2 - 0.25); }
-    loop.kick();
-  });
   function updateFx() {
     const nightOK = mode === 'old' || mode === 'new';
     if (fxNight) fxNight.hidden = !nightOK;
-    if (fxLight) fxLight.hidden = !(xmas && mode === 'old');
     if (!nightOK && night) setNight(false);
     if (snow) snow.points.visible = mode === 'old';
   }
@@ -426,13 +416,16 @@ function isXmas() {
 }
 
 /* 第三代中庭的大聖誕樹（依教會照片）：綠色毛線編織的高圓錐，頂點掛在電梯間（樓梯塔）靠中庭那個角的頂端，
-   往中庭斜斜張開；從頂點拉下多條彩色燈串、底部一圈白色燈，頂上一顆黃色星星，
+   往中庭張開；從頂點拉下多條彩色燈串、底部一圈白色燈，頂上一顆黃色星星（朝向蠟燭），
    前面紅色桌布的桌子上點著 5 根蠟燭。
-   燈串平常是暗的；按「點燈」由下往上一顆顆亮起，最後點亮星星，之後閃爍 */
+   另外兩串建築燈：樹左邊禮拜堂背面二樓紫白燈、樹右邊教育館二到四樓藍白燈。
+   燈平常是暗的；切到夜景就由下往上一顆顆亮起，最後點亮星星，之後閃爍 */
 function buildXmasTree() {
+  const deco = new THREE.Group();                         // 舊堂模型座標（跟 placeOld 一樣放到基地上）
   const g = new THREE.Group();
+  deco.add(g);
   const H = 14.8, R = 2.7;                                // 頂點＝電梯間屋頂高 14.8
-  const BASE = [-2.0, -11.7], TOP = [-4.15, -9.48];       // 舊堂模型座標：樹底中心、頂點（電梯間 x −4.3、z −9.33 角落）
+  const BASE = [-3.2, -12.3], TOP = [-4.15, -9.48];       // 樹底中心（往教育館裡面靠）、頂點（電梯間 x −4.3、z −9.33 角落）
   const dx = TOP[0] - BASE[0], dz = TOP[1] - BASE[1];
   const lean = (x, y, z) => [x + dx * y / H, y, z + dz * y / H];
   const cg = new THREE.ConeGeometry(R, H, 32, 6, true);
@@ -469,7 +462,7 @@ function buildXmasTree() {
   const sg = new THREE.ExtrudeGeometry(ss, { depth: 0.18, bevelEnabled: false }); sg.translate(0, 0, -0.09);
   const starMat = new THREE.MeshBasicMaterial({ color: 0xe8b81e });
   const star = new THREE.Mesh(sg, starMat);
-  star.position.set(dx, H + 1, dz); star.rotation.y = Math.PI / 4;
+  star.position.set(dx, H + 1, dz);
   g.add(star);
 
   // 紅色桌布的桌子＋5 根點亮的蠟燭（樹前、朝中庭）
@@ -490,6 +483,24 @@ function buildXmasTree() {
   tb.position.set(front * Math.SQRT1_2, 0, -front * Math.SQRT1_2);
   tb.rotation.y = Math.PI / 4;
   g.add(tb);
+  star.rotation.y = Math.atan2(tb.position.x - dx, tb.position.z - dz);   // 星星正面朝向蠟燭
+
+  // 建築燈串（每段兩點之間微微下垂）：[起點, 終點, 高度, 顏色]，舊堂模型座標
+  const sp = [];
+  const run = (x0, z0, x1, z1, y, cols) => {
+    const L = Math.hypot(x1 - x0, z1 - z0), segs = Math.max(1, Math.round(L / 2.4)), per = 9;
+    for (let s = 0; s < segs; s++) for (let i = 0; i < per; i++) {
+      const t = (s + i / per) / segs, u = i / per;
+      sp.push([x0 + (x1 - x0) * t, y - 0.35 * Math.sin(Math.PI * u), z0 + (z1 - z0) * t, cols[(s * per + i) % cols.length]]);
+    }
+  };
+  const PW = [0xb06bff, 0xffffff].map(c => new THREE.Color(c)), BW = [0x3f86ff, 0xffffff].map(c => new THREE.Color(c));
+  run(-1.5, -6.75, 9.6, -6.75, 6.4, PW);                  // 樹左邊：禮拜堂背面二樓
+  const bx = -17 + 9.9 + 0.25;                            // 教育館 B 棟面向中庭的牆（x −7.3）外側
+  [1, 2, 3].forEach(f => run(bx, -15.6, bx, -23.2, 1.8 + f * 3.1 - 0.9, BW));   // 樹右邊：二到四樓
+  const strings = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff }), sp.length);
+  sp.forEach(([x, y, z], i) => { m4.makeTranslation(x, y, z); strings.setMatrixAt(i, m4); });
+  deco.add(strings);
 
   const state = { lit: false, t0: 0, prog: 0, night: false };
   function paint(now) {
@@ -499,14 +510,20 @@ function buildXmasTree() {
       bulbs.setColorAt(i, c.copy(col).multiplyScalar(tw));
     });
     bulbs.instanceColor.needsUpdate = true;
+    sp.forEach(([, , , col], i) => {
+      const tw = state.prog > 0 ? 0.65 + 0.35 * Math.sin(now / 340 + i * 0.9) : (state.night ? 0.1 : 0.25);
+      strings.setColorAt(i, c.copy(col).multiplyScalar(tw));
+    });
+    strings.instanceColor.needsUpdate = true;
     starMat.color.set(state.prog >= 1 ? 0xffe14d : 0xe8b81e);
     star.scale.setScalar(state.prog >= 1 ? 1.15 + 0.08 * Math.sin(now / 300) : 1);
   }
   paint(0);
-  g.position.set(...oldPos([BASE[0], 0, BASE[1]]));
-  g.scale.setScalar(SITE_S);
+  g.position.set(BASE[0], 0, BASE[1]);
+  deco.scale.setScalar(SITE_S);
+  deco.position.set(...site([OLD_OFF[0], 0, OLD_OFF[1]]));
   return {
-    group: g,
+    group: deco,
     get lit() { return state.lit; },
     get busy() { return state.lit; },                     // 點亮後持續閃爍
     light(on) { state.lit = on; state.t0 = performance.now(); if (!on) { state.prog = 0; paint(0); } },
@@ -842,11 +859,12 @@ function campus(g, { withB = true } = {}) {   // 第二代沒有 B 棟與電梯�
     block(g, box(r.x1 - r.x0, HB, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, HB / 2, (r.z0 + r.z1) / 2]));
   if (withB) { const r = oldRect(14.1, 17.1, 9.9, 12.9);
     block(g, box(r.x1 - r.x0, 14.8, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, 7.4, (r.z0 + r.z1) / 2]); }
+  const BAND = 0x6a6964;   // 教育館窗帶：夜景不亮（不在 NIGHT_GLOW 裡）
   { const b = oldRect(14.1, 31.3, 0.2, 9.9), c = oldRect(31.3, 41.6, 1.9, 16.6);   // 面向廣場的窗帶
     for (let f = 0; f < 4; f++) {
       const y = 1.8 + f * 3.1;
-      if (withB) block(g, box(0.1, 1.1, b.z1 - b.z0 - 4.5), DARK, [b.x1 + 0.05, y, (b.z0 + b.z1) / 2 - 1.5], { edges: false, shadow: false });
-      block(g, box(c.x1 - c.x0 - 6, 1.1, 0.1), DARK, [(c.x0 + c.x1) / 2 - 2, y, c.z1 + 0.05], { edges: false, shadow: false });
+      if (withB) block(g, box(0.1, 1.1, b.z1 - b.z0 - 4.5), BAND, [b.x1 + 0.05, y, (b.z0 + b.z1) / 2 - 1.5], { edges: false, shadow: false });
+      block(g, box(c.x1 - c.x0 - 6, 1.1, 0.1), BAND, [(c.x0 + c.x1) / 2 - 2, y, c.z1 + 0.05], { edges: false, shadow: false });
     } }
 }
 
