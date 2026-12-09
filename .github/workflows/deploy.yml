@@ -82,6 +82,8 @@ jobs:
             done
             echo '</urlset>'
           } > sitemap.xml
+          # 網站自己的 JS／CSS 加上 ?v=提交代號，更新後瀏覽器馬上抓新檔（不沿用 10 分鐘快取）
+          python tools/stamp-assets.py "${GITHUB_SHA::8}"
           rm -rf .github serve.ps1 tools
 
       - uses: actions/upload-pages-artifact@v5
