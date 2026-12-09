@@ -65,7 +65,8 @@
 
   /* ---------- 默想經文 ---------- */
   $('#pr-ref').textContent = D.verse.ref;
-  $('#pr-ask').textContent = D.verse.ask;
+  $('#pr-ask').textContent = D.verse.ask || '';
+  $('#pr-ask').hidden = !D.verse.ask;              // 這週沒有默想問題就不顯示
   const lines = $('#pr-lines');
   if (!D.verse.cuv) $('#pr-ver').hidden = true;
   $$('#pr-ver button').forEach(b => b.addEventListener('click', () => {
