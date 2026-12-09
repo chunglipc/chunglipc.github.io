@@ -494,7 +494,7 @@ function buildGen2() {
   }
   block(g, box(2.6, H - 0.3, 2.2), WHITE, [X1 - 3.31 - 1.3, (H - 0.3) / 2, Z0 - 1.1]);
 
-  campus(g);
+  campus(g, { withB: false });
   bake(g);
   placeOld(g);
   const outer = new THREE.Group();
@@ -532,7 +532,7 @@ function gen2FaceTexture(D, crossZ, cz) {
 }
 
 /* 第二、三代共用：教育館（B、C 棟）、電梯間、中平路側兩層樓附屬建物（拆除平面圖） */
-function campus(g) {
+function campus(g, { withB = true } = {}) {   // 第二代沒有 B 棟與電梯間
   const DARK = 0x6f6d68, CONCRETE = 0xbdbab2, GREEN = 0x9fc9a6;
   // 中平路側的兩層樓附屬建物（綠色屋頂，屋頂 +7.56）
   {
@@ -549,14 +549,14 @@ function campus(g) {
 
   // 教育館：灰色清水模四層樓（拆除平面圖 B、C 棟，屋頂 +12.47），廣場邊的電梯間突出屋頂（+14.8）
   const HB = 12.47;
-  [oldRect(14.1, 31.3, 0.2, 9.9), oldRect(31.3, 41.6, 1.9, 16.6), oldRect(41.6, 43.7, 1.9, 9.3)].forEach(r =>
+  [withB && oldRect(14.1, 31.3, 0.2, 9.9), oldRect(31.3, 41.6, 1.9, 16.6), oldRect(41.6, 43.7, 1.9, 9.3)].filter(Boolean).forEach(r =>
     block(g, box(r.x1 - r.x0, HB, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, HB / 2, (r.z0 + r.z1) / 2]));
-  { const r = oldRect(14.1, 17.1, 9.9, 12.9);
+  if (withB) { const r = oldRect(14.1, 17.1, 9.9, 12.9);
     block(g, box(r.x1 - r.x0, 14.8, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, 7.4, (r.z0 + r.z1) / 2]); }
   { const b = oldRect(14.1, 31.3, 0.2, 9.9), c = oldRect(31.3, 41.6, 1.9, 16.6);   // 面向廣場的窗帶
     for (let f = 0; f < 4; f++) {
       const y = 1.8 + f * 3.1;
-      block(g, box(0.1, 1.1, b.z1 - b.z0 - 4.5), DARK, [b.x1 + 0.05, y, (b.z0 + b.z1) / 2 - 1.5], { edges: false, shadow: false });
+      if (withB) block(g, box(0.1, 1.1, b.z1 - b.z0 - 4.5), DARK, [b.x1 + 0.05, y, (b.z0 + b.z1) / 2 - 1.5], { edges: false, shadow: false });
       block(g, box(c.x1 - c.x0 - 6, 1.1, 0.1), DARK, [(c.x0 + c.x1) / 2 - 2, y, c.z1 + 0.05], { edges: false, shadow: false });
     } }
 }

@@ -2240,3 +2240,15 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .menu-open .nav-bar { background: #fff9f1; backdrop-filter: none; -webkit-backdrop-filter: none; }
 /* 牧者卡片姓名：只在姓名與「牧師」之間的空格換行，不拆成「牧／師」 */
 .tilt-card .zh { word-break: keep-all; }
+
+/* 平板、手機：A–E 按鈕與模型說明移到 3D 畫面下方，不蓋住模型與熱點 */
+@media (max-width: 1024px) {
+  .hero3d-view { margin-bottom: 118px; }
+  .hero3d .hero3d-ui { bottom: -74px; }
+  .hero3d .hero3d-note { bottom: -108px; left: 0; right: 0; text-align: center; }
+}
+@media (max-width: 700px) {
+  .hero3d-view { margin-bottom: 104px; }
+  .hero3d .hero3d-ui { bottom: -62px; }
+  .hero3d .hero3d-note { bottom: -94px; }
+}
