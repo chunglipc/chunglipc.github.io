@@ -444,8 +444,8 @@ function buildGen2() {
   };
   // 一樓沿兩條街退到平面圖騎樓線（ARC_X、ARC_Z），外緣留柱子；街角斜面牆留在地界上
   prism([[X0, Z0], [ARC_X, Z0], [ARC_X, ARC_Z], [X0, ARC_Z]], 0, GF, WHITE);
-  for (let x = X0 + 0.3; x < LT[0] - 0.8; x += 4.6) block(g, box(0.4, GF, 0.4), WHITE, [x, GF / 2, Z1 - 0.2]);
-  for (let z = Z0 + 0.25; z < RT[1] - 0.8; z += 3.3) block(g, box(0.4, GF, 0.4), WHITE, [X1 - 0.2, GF / 2, z]);
+  for (let x = X0 + 0.35; x < LT[0] - 0.8; x += 4.6) block(g, box(0.7, GF, 0.7), WHITE, [x, GF / 2, Z1 - 0.35]);
+  for (let z = Z0 + 0.35; z < RT[1] - 0.8; z += 3.3) block(g, box(0.7, GF, 0.7), WHITE, [X1 - 0.35, GF / 2, z]);
   prism([[X0, Z0], [X1, Z0], RT, [LT[0], RT[1]], LT, [X0, Z1]], GF, H - GF, WHITE);
 
   // 平屋頂（同第三代）：米褐色屋面、四周女兒牆（後側較高）、深色壓頂、水塔
@@ -583,8 +583,15 @@ function campus(g, { withB = true } = {}) {   // 第二代沒有 B 棟與電梯�
     // 一樓沿中平路（+x）退到騎樓線當走道，外緣留細柱
     block(g, box(r.x1 - WK - r.x0, G1, w), 0xf3f2ee, [(r.x0 + r.x1 - WK) / 2, G1 / 2, zc]);
     block(g, box(r.x1 - r.x0, H2 - G1, w), 0xf3f2ee, [(r.x0 + r.x1) / 2, (G1 + H2) / 2, zc]);
-    block(g, box(0.1, G1 - 0.6, w - 1.2), DARK, [r.x1 - WK + 0.05, (G1 - 0.6) / 2, zc], { edges: false, shadow: false });
-    [r.z0 + 0.25, zc, r.z1 - 0.25].forEach(z => block(g, box(0.35, G1, 0.35), 0xf3f2ee, [r.x1 - 0.2, G1 / 2, z]));
+    // 街景（中平路 120 號）：四根方柱分三跨；由街上看左跨玻璃門、中跨藍色「YOU ARE LOVED」壁畫、右跨鐵捲門
+    const PC = 0.7, pz = [0, 1, 2, 3].map(i => r.z0 + PC / 2 + i * (w - PC) / 3), xb = r.x1 - WK;
+    pz.forEach(z => block(g, box(PC, G1, PC), 0xf3f2ee, [r.x1 - PC / 2, G1 / 2, z]));
+    const bay = i => [(pz[i] + pz[i + 1]) / 2, pz[i + 1] - pz[i] - PC];
+    { const [z, bw] = bay(2); block(g, box(0.1, 2.6, bw - 0.6), DARK, [xb + 0.05, 1.3, z], { edges: false, shadow: false }); }
+    { const [z, bw] = bay(0); block(g, box(0.1, 2.8, bw - 0.4), 0x9a9893, [xb + 0.05, 1.4, z], { edges: false, shadow: false }); }
+    { const [z, bw] = bay(1), mw = bw - 0.5;
+      const mural = new THREE.Mesh(new THREE.PlaneGeometry(mw, 1.9), new THREE.MeshLambertMaterial({ map: lovedTexture(mw, 1.9) }));
+      mural.rotation.y = Math.PI / 2; mural.position.set(xb + 0.03, 0.6 + 0.95, z); g.add(mural); }
     const rs = new THREE.Shape();
     rs.moveTo(-w / 2 - 0.3, 0); rs.lineTo(0, 1.4); rs.lineTo(w / 2 + 0.3, 0); rs.closePath();
     const rg = new THREE.ExtrudeGeometry(rs, { depth: r.x1 - r.x0 + 0.6, bevelEnabled: false });
@@ -632,10 +639,10 @@ function buildOldChurch() {
   block(g, box(RX - X0, H - GF, D), GRAY, [bx, GF + (H - GF) / 2, cz]);
   block(g, box(X1 - RX, H - GF, ZC - Z0), GRAY, [(RX + X1) / 2, GF + (H - GF) / 2, (Z0 + ZC) / 2]);
   block(g, box(RX - X0, GF, ARC_Z - Z0), GRAY, [bx, GF / 2, (Z0 + ARC_Z) / 2]);
-  for (let x = X0 + 0.3; x < RX; x += 4.6) block(g, box(0.4, GF, 0.4), GRAY, [x, GF / 2, Z1 - 0.2]);   // 延平路騎樓柱
+  for (let x = X0 + 0.35; x < RX; x += 4.6) block(g, box(0.7, GF, 0.7), GRAY, [x, GF / 2, Z1 - 0.35]);   // 延平路騎樓柱
   block(g, box(X1 - WK - RX, GF, ZC - Z0), GRAY, [(RX + X1 - WK) / 2, GF / 2, (Z0 + ZC) / 2]);
   block(g, box(0.1, GF - 0.6, ZC - Z0 - 0.6), 0x9a9893, [X1 - WK + 0.05, (GF - 0.6) / 2, (Z0 + ZC) / 2], { edges: false, shadow: false });
-  [Z0 + 0.25, (Z0 + ZC) / 2, ZC - 0.25].forEach(z => block(g, box(0.4, GF, 0.4), GRAY, [X1 - 0.2, GF / 2, z]));
+  [Z0 + 0.35, (Z0 + ZC) / 2, ZC - 0.35].forEach(z => block(g, box(0.7, GF, 0.7), GRAY, [X1 - 0.35, GF / 2, z]));
   // 店面：深色玻璃＋招牌
   block(g, box(RX - X0 - 0.4, GF - 0.6, 0.1), 0x9a9893, [bx, (GF - 0.6) / 2, ARC_Z + 0.05], { edges: false, shadow: false });
   [[-12, 2.6, 0x2f6b4a], [-7.5, 3, 0xffffff], [-3, 2.4, 0x3d6fb6], [1.5, 2.8, 0xffffff], [4.6, 2.2, 0x2f6b4a]]
@@ -695,10 +702,17 @@ function buildOldChurch() {
   face.position.set(front + 0.01, 5 + 6, 0);
   tw.add(face);
   // 入口（深色尖拱門）
-  const door = new THREE.Shape();
-  door.moveTo(-1, 0); door.lineTo(-1, 2.2); door.quadraticCurveTo(-1, 3, 0, 3.3); door.quadraticCurveTo(1, 3, 1, 2.2); door.lineTo(1, 0); door.closePath();
-  const dg = new THREE.ShapeGeometry(door); dg.rotateY(Math.PI / 2);
-  block(tw, dg, 0x4a4844, [front + 0.02, 0, 0], { edges: false, shadow: false });
+  // 街景：塔底是凸出的米白尖拱門框，裡面深色入口
+  const arch = (hw, hs, top) => {
+    const a = new THREE.Shape();
+    a.moveTo(-hw, 0); a.lineTo(-hw, hs); a.quadraticCurveTo(-hw, top - 0.2, 0, top);
+    a.quadraticCurveTo(hw, top - 0.2, hw, hs); a.lineTo(hw, 0); a.closePath();
+    return a;
+  };
+  const fg = new THREE.ExtrudeGeometry(arch(1.55, 2.9, 4.5), { depth: 0.3, bevelEnabled: false }); fg.rotateY(Math.PI / 2);
+  block(tw, fg, CREAM, [front - 0.05, 0, 0]);
+  const dg = new THREE.ShapeGeometry(arch(1.1, 2.6, 3.8)); dg.rotateY(Math.PI / 2);
+  block(tw, dg, 0x4a4844, [front + 0.27, 0, 0], { edges: false, shadow: false });
   // 截角：平面圖 (0, 23.94)–(3.53, 27.43) → 模型座標中點 (8.49, 6.01)，往內退半個塔身
   tw.rotation.y = -Math.PI / 4;
   tw.position.set(8.49 - TD / 2 / Math.SQRT2, 0, 6.01 - TD / 2 / Math.SQRT2);
@@ -714,6 +728,29 @@ function buildOldChurch() {
 
 /* 鐘塔正面貼圖（寬 W × 高 12 單位，從地面 5 起）：
    五扇尖拱彩繪玻璃、紅色直書「中壢教會」、上方三條鏤空飾板 */
+/* 綠屋頂附屬建物騎樓中跨的藍色壁畫（街景）：深藍底、彩色筆觸、「YOU ARE LOVED」 */
+function lovedTexture(W, H) {
+  const S = 96, c = document.createElement('canvas');
+  c.width = W * S; c.height = H * S;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#23409a'; ctx.fillRect(0, 0, c.width, c.height);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  ['#c9583a', '#e0a04a', '#3a6fd0', '#7a3a6a'].forEach(col => {
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.lineWidth = 2;
+    for (let i = 0; i < 70; i++) {
+      ctx.beginPath(); ctx.moveTo(rnd() * c.width, rnd() * c.height);
+      ctx.quadraticCurveTo(rnd() * c.width, rnd() * c.height, rnd() * c.width, rnd() * c.height); ctx.stroke();
+    }
+  });
+  ctx.globalAlpha = 1; ctx.fillStyle = '#d27a3a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let fs = 0.42 * S;
+  do { ctx.font = `900 ${fs}px "Noto Sans TC", sans-serif`; fs *= 0.95; } while (ctx.measureText('YOU ARE LOVED').width > c.width * 0.88);
+  ctx.fillText('YOU ARE LOVED', c.width / 2, c.height * 0.48);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+
 function towerTexture(W = 3.8) {
   const S = 64, c = document.createElement('canvas');           // 每單位 64px
   c.width = W * S; c.height = 12 * S;
