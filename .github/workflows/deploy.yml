@@ -1,6 +1,6 @@
 # 自動部署到 GitHub Pages
-# - 推送到 main、每天 07:00、每週六 20:00、週日 13:00 / 20:00（台灣時間）、或手動按 Run workflow 時執行
-# - 每次部署前先從 Google Drive 抓新週報上架、從 Google 文件更新禱告 144、從 YouTube RSS 更新影片清單（電腦不用開機）
+# - 推送到 main、每天 07:00、週二週三 10:00 / 13:00、每週六 20:00、週日 13:00 / 20:00（台灣時間）、或手動按 Run workflow 時執行
+# - 每次部署前先從 Google Drive 抓新週報上架、從教會禱告 144 網站（Wix）更新代禱事項、從 YouTube RSS 更新影片清單（電腦不用開機）
 # - 自動把 og:image 改成完整網址，並產生 sitemap.xml
 name: Deploy site
 
@@ -9,6 +9,7 @@ on:
     branches: [main]
   schedule:
     - cron: '0 23 * * *'  # 每天 07:00 台灣時間（禱告 144 代禱事項）
+    - cron: '0 2,5 * * 2,3'  # 週二、週三 10:00 / 13:00 台灣時間（禱告 144 網站通常週二或週三早上更新）
     - cron: '0 12 * * 6'  # 週六 20:00 台灣時間（週報通常已上傳）
     - cron: '0 5 * * 0'   # 週日 13:00 台灣時間
     - cron: '0 12 * * 0'  # 週日 20:00 台灣時間
@@ -46,7 +47,7 @@ jobs:
           python tools/fetch-drive.py
           python tools/fetch-livestreams.py || echo "YouTube 直播清單暫時抓不到，沿用上一版"
           python tools/fetch-playlists.py || echo "YouTube 播放清單暫時抓不到，沿用上一版"
-          python tools/fetch-prayer.py || echo "禱告 144 的 Google 文件讀不到或格式不對，沿用上一版"
+          python tools/fetch-prayer.py || echo "禱告 144 網站讀不到或版面變了，沿用上一版"
           # 建堂頁：月報文字直接用月初週報封底的文字；奉獻表格是圖片，有新的月初週報時才用 OCR 讀
           python tools/fetch-building-fund.py --report || echo "建堂月報整理失敗，沿用上一版"
           if python tools/fetch-building-fund.py --need; then
