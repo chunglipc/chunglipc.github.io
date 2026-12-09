@@ -67,7 +67,7 @@ const MODES = {
     view: 86, ty: 6,
     // 臨時會堂座標是 OSM 公尺：[往東, 高度, 往北]（原點＝延平路與中平路中心線交點，見 osmScene()）
     tc: 'mid',                                      // 取景中心：原址與第一銀行大樓中間
-    marker: [-72, 30, -4],
+    marker: [-74, 30, -5.7],
     spots: [
       { id: 'A', pos: [-59, 18, 15], en: 'TEMPORARY HALL', zh: '臨時會堂', desc: '重建期間，主日禮拜在第一銀行大樓 6 樓的臨時會堂舉行。', href: 'worship.html', cta: '聚會資訊' },
       { id: 'B', pos: [-62, 2, 21], en: 'ADDRESS', zh: '中平路 155 號', desc: '桃園市中壢區中平路 155 號 6 樓（第一銀行大樓）。', href: 'visit.html', cta: '交通資訊' },
@@ -319,7 +319,7 @@ async function init(root) {
     updateFx();
     syncPins();
     pinLayer.classList.add('hide');
-    const tm = tempPos([-72, 0, -4]);
+    const tm = tempPos([-74, 0, -5.7]);
     const tc0 = [controls.target.x, controls.target.z], tc1 = MODES[next].tc === 'mid' ? [tm[0] / 2, tm[2] / 2] : [0, 0];
     grow = { outs, ins, fade, tc0, tc1, t0: performance.now(), dur: reduce ? 1 : 1400,
       v0: camView, v1: MODES[next].view, y0: camTy, y1: MODES[next].ty };
@@ -657,22 +657,21 @@ function buildTempHall() {
     block(g, geo, color, [0, y0, 0], { soft: true });
   };
   const BODY = 0xf1dcc4, HALL = 0xffb27a, Y = f => (f - 1) * FL * SITE_S, H1 = FL * SITE_S;
-  // 中平路側：1–5 樓、6 樓（教會）、7 樓
-  vol(0, 3, MID, 0, Y(6), BODY);
-  vol(0, 3, MID, Y(6), H1, HALL, 0.2);
-  vol(0, 3, MID, Y(7), H1 + 0.5 * SITE_S, BODY);
-  // 中正路側：1–5 樓、6、7 樓（教會）
-  vol(a2, MID, DT - 3, 0, Y(6), BODY);
-  vol(a2, MID, DT - 3, Y(6), 2 * H1, HALL, 0.2);
-  vol(a2, MID, DT - 3, Y(8), 0.5 * SITE_S, BODY);
+  // 一整個長方體：從中平路臨街一路到中正路臨街（沿街位置取兩個門牌點中間）
+  const AC = a2 / 2, D0 = 3, D1 = DT - 3;
+  vol(AC, D0, D1, 0, Y(6), BODY);                                     // 1–5 樓
+  vol(AC, D0, D1, Y(6), H1, HALL);                                    // 6 樓（教會，整層）
+  vol(AC, D0, MID, Y(7), H1, BODY);                                   // 7 樓：中平路這一半
+  vol(AC, MID, D1, Y(7), H1, HALL);                                   // 7 樓：中正路這一半（教會）
+  vol(AC, D0, D1, Y(8), 0.5 * SITE_S, BODY);                          // 女兒牆帶
   // 教會樓層的窗帶（兩側臨街面）
   const band = (a0, d, floors, flip) => floors.forEach(f => {
     const [x, z] = at(a0, d), [x1, z1] = at(a0 + 1, d);
     const w = block(g, box(2 * W * SITE_S - 1.2, 1.1 * SITE_S, 0.12), 0xfff1c9, [x, Y(f) + 1.2 * SITE_S, z], { edges: false, shadow: false });
     w.rotation.y = Math.atan2(-(z1 - z), x1 - x) + (flip ? Math.PI : 0);
   });
-  band(0, 2.75, [6]);
-  band(a2, DT - 2.75, [6, 7], true);
+  band(AC, D0 - 0.25, [6]);
+  band(AC, D1 + 0.25, [6, 7], true);
   return g;
 }
 
