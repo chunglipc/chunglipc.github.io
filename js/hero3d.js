@@ -1,6 +1,6 @@
 /* =========================================================
    首頁 3D 新堂模型（Three.js）
-   - 拖曳旋轉視角、點選 A–E 熱點跳到對應介紹
+   - 拖曳旋轉視角、滾輪縮放、點選 A–E 熱點跳到對應介紹
    - 新堂：先顯示程式畫的示意模型，切到「新堂」時才下載建築師模型
      （models/newchurch-m.glb，首頁顯示尺寸小，一律用輕量版），載好後自動替換。
    - 模型載入共用 js/newchurch-model.js 的 loadNewChurch()。
@@ -70,10 +70,12 @@ const place = pos => mode === 'new' ? newPos(pos) : oldPos(pos);
 
 
 async function init(root) {
-  [THREE, { OrbitControls }, { mergeGeometries }] = await Promise.all([
+  let osm;
+  [THREE, { OrbitControls }, { mergeGeometries }, osm] = await Promise.all([
     import('three'),
     import('three/addons/controls/OrbitControls.js'),
     import('three/addons/utils/BufferGeometryUtils.js'),
+    import('./hero3d-osm.js'),
   ]);
   const stage = root.querySelector('.hero3d-stage');
   const reduce = reduceMotion();
@@ -104,7 +106,7 @@ async function init(root) {
   const world = new THREE.Group();
   scene.add(world);
   const city = new THREE.Group();
-  buildCity(city, LITE ? 3 : 4); // 手機少畫一圈街廓
+  buildCity(city, osm);
   buildNeighbours(city);
   bake(city);
   world.add(city);
@@ -148,7 +150,9 @@ async function init(root) {
   /* ---------- 控制 ---------- */
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(target);
-  controls.enableZoom = false;
+  controls.enableZoom = true;                       // 滑鼠滾輪縮放（正交相機改 zoom）
+  controls.minZoom = 0.5;
+  controls.maxZoom = 3;
   controls.enablePan = false;
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
@@ -209,7 +213,8 @@ async function init(root) {
   }));
   areaBtns.forEach(b => b.addEventListener('click', () => select(b.dataset.area)));
   root.querySelector('.hero3d-reset')?.addEventListener('click', () => {
-    select(null); turnTo(Math.PI / 4); controls.autoRotate = !reduce; userTouched = false; loop.kick();
+    select(null); turnTo(Math.PI / 4); controls.autoRotate = !reduce; userTouched = false;
+    camera.zoom = 1; camera.updateProjectionMatrix(); loop.kick();
   });
   card.querySelector('.close').addEventListener('click', () => select(null));
 
@@ -405,13 +410,8 @@ function buildSite(world) {
   });
 }
 
-/* 鄰地（地界後側 −x、−z 幾棟淺色量體）＋兩條街的行道樹；跟街廓一起合併 */
+/* 兩條街的行道樹（鄰地建築改由 OSM 輪廓畫在 buildCity）；跟街廓一起合併 */
 function buildNeighbours(world) {
-  const [x0, z1] = lotW([0, 0]), z0 = lotW([43.73, 0])[1], zn = lotW([41.63, 27.43])[1], xn = lotW([0, 9.5])[0];
-  [
-    [x0 - 11, x0 - 0.4, z1 - 9, z1, 8], [x0 - 9, x0 - 0.4, z1 - 21, z1 - 9.5, 14], [x0 - 12, x0 - 0.4, z0, z1 - 21.5, 6],
-    [x0 - 12, x0 - 0.4, z0 - 9.5, z0 - 0.4, 17], [x0, xn - 0.6, z0 - 9.5, z0 - 0.4, 10], [xn, LOT_X1, z0 - 9, zn - 0.4, 5.5],
-  ].forEach(([a, b, c, d, h]) => block(world, box(b - a, h, d - c), 0xfbfaf7, [(a + b) / 2, h / 2, (c + d) / 2], { soft: true }));
   for (let x = -22; x < LOT_X1 - 6; x += 6) tree(world, x, LOT_Z1 + 1, 0.8);       // 街角留空，不擋鐘塔
   for (let z = LOT_Z1 - 8; z > -28; z -= 6) tree(world, LOT_X1 + 1, z, 0.8);
 }
@@ -848,30 +848,70 @@ function tree(g, x, z, s = 1) {
 }
 function W() { return COLORS.wall; }
 
-/* 周邊街廓：淺色量體＋灰線，襯托主建築 */
-function buildCity(world, R = 4) {
+/* 周邊街廓：依 OpenStreetMap 的建築輪廓與巷道（js/hero3d-osm.js），白色量體＋灰線襯托主建築
+   - OSM 公尺座標（原點＝延平路、中平路中心線交點，x 東、y 北）→ 場景：
+     場景 +x＝往中平路（南南西），+z＝往延平路（西北西），兩條街交點對到 buildSite 畫的路口
+   - 建築一律退到延平路、中平路的人行道外，不會蓋到馬路上；基地內的舊建物不畫（由各代模型負責） */
+function buildCity(world, osm) {
   block(world, box(400, 0.2, 400), COLORS.ground, [0, -0.1, 0], { edges: false });
-  // 後巷（延平路、中平路畫在 buildSite）
-  const road = new THREE.MeshBasicMaterial({ color: 0xe2ded6 });
-  [[0, -30, 200, 5], [-28, 0, 6, 200]].forEach(([x, z, w, d]) => {
-    const r = new THREE.Mesh(new THREE.PlaneGeometry(w, d), road); r.rotation.x = -Math.PI / 2; r.position.set(x, 0.012, z); r.receiveShadow = true; world.add(r);
-  });
-  // 偽隨機（固定種子，每次長得一樣）
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let gx = -R; gx <= R; gx++) {
-    for (let gz = -R; gz <= R; gz++) {
-      if (Math.abs(gx) <= 1 && Math.abs(gz) <= 1) continue; // 中間留給教會
-      const cx = gx * 18 + (gx > 0 ? 6 : gx < 0 ? -6 : 0);
-      const cz = gz * 18 + (gz > 0 ? 11 : gz < 0 ? -6 : 0);     // 延平路 20 m 寬，對街往外推
-      const n = 1 + Math.floor(rnd() * 3);
-      for (let i = 0; i < n; i++) {
-        const w = 4 + rnd() * 6, d = 4 + rnd() * 6, h = 3 + rnd() * (Math.abs(gx) + Math.abs(gz) > 4 ? 18 : 10);
-        block(world, box(w, h, d), 0xfbfaf7, [cx + (rnd() - .5) * 8, h / 2, cz + (rnd() - .5) * 8], { soft: true });
-      }
-      if (rnd() > .5) tree(world, cx + (rnd() - .5) * 10, cz + (rnd() - .5) * 10, .8);
+  const S = SITE_S, SW = 2.5 * S, YP = 20 * S, ZP = 10 * S;
+  const XC = LOT_X1 + SW + ZP / 2, ZC = LOT_Z1 + SW + YP / 2;            // 路口中心
+  const UX = [-0.401, -0.916], UZ = [-0.916, 0.401];
+  const toScene = (e, n) => [XC + S * (e * UX[0] + n * UX[1]), ZC + S * (e * UZ[0] + n * UZ[1])];
+  const pairs = a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push(toScene(a[i], a[i + 1])); return r; };
+
+  // 巷道（延平路、中平路在 buildSite）
+  const ROAD = 0xe2ded6;
+  osm.OSM_ROADS.forEach(([w, a]) => {
+    const p = pairs(a);
+    for (let i = 1; i < p.length; i++) {
+      const [x0, z0] = p[i - 1], [x1, z1] = p[i], len = Math.hypot(x1 - x0, z1 - z0);
+      if (len < 0.01) continue;
+      const m = block(world, box(len + w * S * 0.5, 0.02, w * S), ROAD, [(x0 + x1) / 2, 0.012, (z0 + z1) / 2], { edges: false, shadow: false });
+      m.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
     }
-  }
+  });
+
+  // 建築：先切掉伸進兩條大街（含人行道）的部分，再擠出
+  const zNear = LOT_Z1, zFar = LOT_Z1 + 2 * SW + YP, xNear = LOT_X1, xFar = LOT_X1 + 2 * SW + ZP;
+  const clip = (pts, k, c, keepBelow) => {                               // 軸向半平面裁切（k：0＝x、1＝z）
+    const inside = p => keepBelow ? p[k] <= c : p[k] >= c, out = [];
+    pts.forEach((p, i) => {
+      const q = pts[(i + 1) % pts.length], a = inside(p), b = inside(q);
+      if (a) out.push(p);
+      if (a !== b) { const t = (c - p[k]) / (q[k] - p[k]); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    });
+    return out;
+  };
+  const area = pts => Math.abs(pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+  const xL = lotW([0, 0])[0], zB = lotW([43.73, 0])[1];                // 基地範圍（後側、側邊地界）
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const extrude = (p, h) => {
+    if (p.length < 3 || area(p) < 6) return;
+    const s = new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const geo = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false });
+    geo.rotateX(-Math.PI / 2);
+    block(world, geo, 0xfbfaf7, [0, 0, 0], { soft: true });
+  };
+  osm.OSM_BUILDINGS.forEach(([lv, a]) => {
+    // 樓層不明：靠近基地 2–4 層（不擋住教會），遠一點 3–7 層
+    let p = pairs(a);
+    const mx = p.reduce((s, v) => s + v[0], 0) / p.length, mz = p.reduce((s, v) => s + v[1], 0) / p.length;
+    const far = Math.hypot(mx - (xL + LOT_X1) / 2, mz - (zB + LOT_Z1) / 2) > 70;
+    const h = (lv || (far ? 3 + Math.floor(rnd() * 5) : 2 + Math.floor(rnd() * 3))) * 3.3 * S;
+    p = mz < (zNear + zFar) / 2 ? clip(p, 1, zNear, true) : clip(p, 1, zFar, false);
+    if (p.length < 3) return;
+    p = mx < (xNear + xFar) / 2 ? clip(p, 0, xNear, true) : clip(p, 0, xFar, false);
+    if (p.length < 3) return;
+    // 扣掉基地（各代教會自己畫）：拆成地界外側兩塊
+    const xs = p.map(v => v[0]), zs = p.map(v => v[1]);
+    if (Math.max(...xs) > xL && Math.min(...xs) < LOT_X1 && Math.max(...zs) > zB && Math.min(...zs) < LOT_Z1) {
+      extrude(clip(p, 0, xL, true), h);
+      const q = clip(p, 0, xL, false);
+      if (q.length >= 3) extrude(clip(q, 1, zB, true), h);
+    } else extrude(p, h);
+  });
 }
 
 /* =========================================================

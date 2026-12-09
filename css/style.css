@@ -2252,3 +2252,7 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .hero3d .hero3d-ui { bottom: -62px; }
   .hero3d .hero3d-note { bottom: -94px; }
 }
+
+/* 首頁 3D 周邊建築的地圖資料來源（OpenStreetMap 授權要求標示） */
+.hero3d-credit { position: absolute; right: 12px; bottom: 6px; z-index: 3; font-size: 10px; color: rgba(46,38,34,.55); text-decoration: none; }
+.hero3d-credit:hover { text-decoration: underline; }
