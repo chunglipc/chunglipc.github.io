@@ -1077,7 +1077,7 @@ function campus(g, { shared = true, withB = true } = {}) {   // shared：二、�
     block(g, box(r.x1 - r.x0, HB, r.z1 - r.z0), EDU, [(r.x0 + r.x1) / 2, HB / 2, (r.z0 + r.z1) / 2]));
   if (withB) { const r = oldRect(14.1, 17.1, 9.9, 12.9);
     block(g, box(r.x1 - r.x0, 14.8, r.z1 - r.z0), 0x8f8d88, [(r.x0 + r.x1) / 2, 7.4, (r.z0 + r.z1) / 2]);   // 深色樓梯／電梯間
-    const y = oldRect(14.3, 31.3, 9.9, 27.43);                                                               // 兩翼之間的中庭：綠色地坪
+    const y = oldRect(14.3, 31.3, 9.9, 24.0);                                                               // 兩翼之間的中庭：綠色地坪
     block(g, box(y.x1 - y.x0, 0.06, y.z1 - y.z0), 0x8fb79a, [(y.x0 + y.x1) / 2, 0.06, (y.z0 + y.z1) / 2], { edges: false, shadow: false }); }
   // 第三代：B 棟、C 棟頂樓搭一整片白色鐵皮棚（跟牧師館綠色棚子一樣，只有細柱和上面的浪板，四周不圍牆）
   if (withB) {
@@ -1161,7 +1161,7 @@ function buildOldChurch() {
 
   // 屋頂：女兒牆（後側較高）＋米褐色平屋頂，最後一跨同高
   block(g, box(RX - X0 - 0.6, 0.1, D - 1.2), ROOF, [(X0 + RX) / 2, H + 0.05, cz], { soft: true, shadow: false });
-  block(g, box(X1 - RX + 0.3, 0.7, ZC - Z0 - 0.6), GREEN, [(RX + X1) / 2 - 0.15, H + 0.35, (Z0 + ZC) / 2], { soft: true });   // 鐘塔那端一條綠色屋面：凸起到跟旁邊女兒牆一樣高
+  block(g, box(X1 - RX + 0.3, 0.7, ZC - Z0 - 4.1), GREEN, [(RX + X1) / 2 - 0.15, H + 0.35, (Z0 + ZC) / 2 + 1.75], { soft: true });   // 鐘塔那端一條綠色屋面：凸起到跟旁邊女兒牆一樣高，靠中庭那頭留一段一般屋面
   block(g, box(RX - X0, 0.7, 0.4), GRAY, [bx, H + 0.35, Z1 - 0.2]);
   block(g, box(L, 1.6, 0.5), CONCRETE, [cx, H + 0.8, Z0 + 0.25]);
   block(g, box(0.4, 0.7, D), GRAY, [X0 + 0.2, H + 0.35, cz]);
@@ -1257,17 +1257,17 @@ function endSignTexture(W, H) {
   ctx.strokeStyle = '#c0322b'; ctx.lineWidth = S * 0.22; ctx.strokeRect(bx, by, bw, bh);
   ctx.fillStyle = '#c0322b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   // 大字兩行幾乎撐滿紅框內高（使用者標註），由右往左；左邊一行小字
-  const big = Math.min(bw * 0.2, bh / 6.15);
+  const big = Math.min(bw * 0.15, bh / 7.4);
   ctx.font = `900 ${big}px "Noto Serif TC", "Noto Sans TC", serif`;
   ctx.strokeStyle = '#c0322b'; ctx.lineJoin = 'round';
   const col = (txt, x, y0, step) => [...txt].forEach((ch, i) => { ctx.lineWidth = step * 0.07; ctx.strokeText(ch, x, y0 + i * step); ctx.fillText(ch, x, y0 + i * step); });
-  col('神愛世人', bx + bw * 0.76, by + big * 0.78, big * 1.04);
-  ctx.fillText('，', bx + bw * 0.76 + big * 0.5, by + big * 4.75);
-  col('耶穌愛你', bx + bw * 0.53, by + big * 1.25, big * 1.04);
-  ctx.fillText('。', bx + bw * 0.53, by + big * 5.45);
+  col('神愛世人', bx + bw * 0.76, by + bh * 0.1, big * 1.04);
+  ctx.fillText('，', bx + bw * 0.76 + big * 0.5, by + bh * 0.1 + big * 3.95);
+  col('耶穌愛你', bx + bw * 0.53, by + bh * 0.17, big * 1.04);
+  ctx.fillText('。', bx + bw * 0.53, by + bh * 0.17 + big * 4.2);
   const sm = big * 0.36;
   ctx.font = `900 ${sm}px "Noto Serif TC", "Noto Sans TC", serif`;
-  col('中壢基督長老教會', bx + bw * 0.27, by + big * 1.6, sm * 1.08);
+  col('中壢基督長老教會', bx + bw * 0.3, by + bh * 0.25, sm * 1.08);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
