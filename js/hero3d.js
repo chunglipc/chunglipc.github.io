@@ -733,7 +733,7 @@ function buildTempHall() {
   vol(BOTH, 0, Y(7) + PAR, WHITE);                                    // 一到六樓（屋頂在六樓上面）
   // 屋頂上只有兩塊加蓋（中平路那頭、中正路那頭），中間用有頂棚的走道接起來
   const UP1 = [[6, 12], [15, 12], [15, 36.5], [6, 36.5]], UP2 = [[6, 49.5], [21, 49.5], [21, 60.5], [6, 60.5]];
-  const TOP = [[6.4, 12.4], [14.6, 12.4], [14.6, 28], [6.4, 28]];       // 中平路那塊加蓋前段再高一層
+  const TOP = [[6, 12], [15, 12], [15, 28], [6, 28]];               // 中平路那塊加蓋前段再高一層（邊緣和下面切齊）
   vol(UP1, Y(7), H1 + PAR, WHITE);
   vol(UP2, Y(7), H1 + PAR, WHITE);
   vol(TOP, Y(8), H1 + PAR, WHITE);
@@ -894,8 +894,8 @@ function buildGen2() {
     [0.4, D, X0 + 0.2, cz],
   ].forEach(([w, d, x, z]) => block(g, box(w, PA, d), 0xd9d8d3, [x, H + PA / 2, z]));   // 女兒牆配色同第三代（淺灰、無深色壓頂）
   block(g, box(L, 1.6, 0.5), 0xbdbab2, [cx, H + 0.8, Z0 + 0.25]);
-  block(g, new THREE.CylinderGeometry(0.9, 0.9, 1.4, 12), 0xb8b8b4, [-6, H + 0.8, -3.5], { soft: true });
-  block(g, new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xb8b8b4, [-6, H + 1.5, -3.5], { soft: true });
+  block(g, new THREE.CylinderGeometry(0.9, 0.9, 1.4, 12), 0xb8b8b4, [-13, H + 0.8, -4], { soft: true });
+  block(g, new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xb8b8b4, [-13, H + 1.5, -4], { soft: true });
 
   // 一樓斜面（區域座標：+x 朝外）：入口＋往上到 PH 的招牌牆，三行由右往左的字
   {
@@ -1144,8 +1144,8 @@ function buildOldChurch() {
   block(g, box(X1 - RX + 0.2, 0.7, 0.4), GRAY, [(RX + X1) / 2 - 0.1, H + 0.35, ZC - 0.2]);  // 面向鐘塔那格
   block(g, box(0.4, 0.7, Z1 - ZC), GRAY, [RX - 0.2, H + 0.35, (ZC + Z1) / 2]);
   // 水塔
-  block(g, new THREE.CylinderGeometry(0.9, 0.9, 1.4, 12), 0xb8b8b4, [-6, H + 0.4, -3.5], { soft: true });
-  block(g, new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xb8b8b4, [-6, H + 1.1, -3.5], { soft: true });
+  block(g, new THREE.CylinderGeometry(0.9, 0.9, 1.4, 12), 0xb8b8b4, [-13, H + 0.4, -4], { soft: true });
+  block(g, new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xb8b8b4, [-13, H + 1.1, -4], { soft: true });
 
   // ---------- 鐘塔：站在街角截角上，正面斜 45° 朝路口（寬約 5 公尺＝截角長度） ----------
   const tw = new THREE.Group();
