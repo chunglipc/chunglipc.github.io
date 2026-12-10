@@ -749,6 +749,7 @@ function buildTempHall() {
   const body = g, hl = new THREE.Group();
   g = hl; GROW = 0.35;                                                // 6 樓那圈稍微外擴，包住白色本體
   vol(BOTH, Y(6), H1, HALL);
+  vol(UP2, Y(7), H1 + PAR + 0.05, HALL);                              // 中正路那頭的屋頂加蓋：教會也在用（整塊含屋頂都標暖色）
   // 教會樓層的窗帶（兩側臨街面）
   const band = (a0, a1, d, floors, flip) => floors.forEach(f => {
     const [x, z] = at((a0 + a1) / 2, d), [x1, z1] = at((a0 + a1) / 2 + 1, d);
@@ -759,7 +760,7 @@ function buildTempHall() {
   const ok = d => { const [x, z] = at(0, d); return clipStreets([[x - 0.01, z - 0.01], [x + 0.01, z - 0.01], [x, z + 0.01]], -0.08).length >= 3; };
   let dF = -8; while (dF < 10 && !ok(dF + 0.3)) dF += 0.1;
   band(-12, 15, dF - 0.3, [6]);
-  band(6, 21, 61.2, [6], true);
+  band(6, 21, 61.2, [6, 7], true);
   return { body, hl };
 }
 
