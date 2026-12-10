@@ -1205,8 +1205,8 @@ function buildOldChurch() {
   const front = TD / 2 + 0.02;
   // 塔身：下段＋兩側尖塔＋中央高塔做成一整塊（正面輪廓往 x 擠出），正面不會有橫的分界線
   { const W2 = CW / 2 + SW, sh = new THREE.Shape();
-    sh.moveTo(-W2, 0); sh.lineTo(W2, 0); sh.lineTo(W2, LOW + SH); sh.lineTo(CW / 2, LOW + SH); sh.lineTo(CW / 2, LOW + CH);
-    sh.lineTo(-CW / 2, LOW + CH); sh.lineTo(-CW / 2, LOW + SH); sh.lineTo(-W2, LOW + SH); sh.closePath();
+    sh.moveTo(-W2, 0); sh.lineTo(W2, 0); sh.lineTo(W2, LOW); sh.lineTo(CW / 2, LOW); sh.lineTo(CW / 2, LOW + CH);
+    sh.lineTo(-CW / 2, LOW + CH); sh.lineTo(-CW / 2, LOW); sh.lineTo(-W2, LOW); sh.closePath();
     const geo = new THREE.ExtrudeGeometry(sh, { depth: TD, bevelEnabled: false });
     geo.rotateY(Math.PI / 2); geo.translate(-TD / 2, 0, 0);
     block(tw, geo, CREAM, [0, 0, 0]); }
@@ -1218,10 +1218,13 @@ function buildOldChurch() {
   // 兩側細尖塔＋白十字＋小飾板
   [-1, 1].forEach(s => {
     const z = s * (CW / 2 + SW / 2);
-    block(tw, pyramid(SW, TD, 0.6), CREAM, [0, LOW + SH, z]);   // 側尖塔四稜錐頂
-    block(tw, box(0.2, 1.4, 0.2), 0xffffff, [0, LOW + 1.8 + 0.7, z]);
-    block(tw, box(0.2, 0.2, 0.8), 0xffffff, [0, LOW + 2.6, z]);
-    block(tw, box(0.05, 0.5, 0.5), 0x9b4a32, [front, LOW + 0.6, z], { soft: true, shadow: false });
+    // 側尖塔：細柱（寬、深都只有側翼的一半，貼齊正面）＋四稜錐頂（空拍）
+    const PW = SW / 2, PD = TD / 2, px = TD / 2 - PD / 2;
+    block(tw, box(PD, SH, PW), CREAM, [px, LOW + SH / 2, z]);
+    block(tw, pyramid(PW, PD, 0.6), CREAM, [px, LOW + SH, z]);
+    block(tw, box(0.2, 1.4, 0.2), 0xffffff, [px, LOW + 1.8 + 0.7, z]);
+    block(tw, box(0.2, 0.2, 0.8), 0xffffff, [px, LOW + 2.6, z]);
+    block(tw, box(0.05, 0.35, 0.3), 0x9b4a32, [front, LOW + 0.6, z], { soft: true, shadow: false });
   });
   // 塔正面：彩繪玻璃、直書、飾板畫在一張貼圖上
   const face = new THREE.Mesh(new THREE.PlaneGeometry(CW - 0.4, 12), new THREE.MeshLambertMaterial({ map: towerTexture(CW - 0.4), transparent: true }));
