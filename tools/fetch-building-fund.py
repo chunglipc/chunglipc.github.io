@@ -19,6 +19,8 @@ BULLETIN = os.path.join(ROOT, 'media', 'bulletin')
 PAGE = os.path.join(ROOT, 'rebuild.html')
 START, END = '<!-- FUND:START', '<!-- FUND:END -->'
 R_START, R_END = '<!-- REPORT:START', '<!-- REPORT:END -->'
+# 週報原文的錯字，月報上網站時順手更正（經使用者同意）
+FIXES = [('臨房鑑定', '鄰房鑑定'), ('建照執照', '建造執照'), ('---歷代志上：28：20', '— 歷代志上 28:20')]
 CN = '一二三四五六七八九十'
 NUM = re.compile(r'\d{1,3}(?:[,.]\d{3})+')
 
@@ -174,6 +176,8 @@ def write_report(date, img):
     h = section_html(date)
     if not h:
         return print('封底找不到「建堂進度」文字，月報沿用上一版')
+    for a, b in FIXES:
+        h = h.replace(a, b)
     s = open(PAGE, encoding='utf-8').read()
     a, b = s.index(R_START), s.index(R_END) + len(R_END)
     if s[a:b] != h:
