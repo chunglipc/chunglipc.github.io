@@ -720,13 +720,14 @@ function buildTempHall() {
   let GROW = 0.15;                                                  // 稍微外擴，蓋住同一塊地上的城市白色量體
   const vol = (poly, y0, h, color) => {
     const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
-    const pts = clipStreets(poly.map(([a, d]) => { const k = 1 + GROW / Math.max(1, Math.hypot(a - cx, d - cy)); return at(cx + (a - cx) * k, cy + (d - cy) * k); }), -0.08);
+    const pts = clipStreets(poly.map(([a, d]) => { const k = 1 + GROW / Math.max(1, Math.hypot(a - cx, d - cy)); return at(cx + (a - cx) * k, cy + (d - cy) * k); }), CLIP);
     if (pts.length < 3) return;
     const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
     const geo = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false });
     geo.rotateX(-Math.PI / 2);
     block(g, geo, color, [0, y0, 0], { soft: true });
   };
+  let CLIP = -0.08;                                                   // 臨街面切齊的位置（暖色那圈再往外一點，不和白牆同一個平面）
   // 大樓本體：跟周圍城市建築同色，每一代都在；臨時會堂模式才在 6 樓套一圈暖色（hl）
   const FL = 3.3, HALL = 0xffb27a, Y = f => (f - 1) * FL * SITE_S, H1 = FL * SITE_S;
   const WHITE = 0xfbfaf7, PAR = 0.4 * SITE_S;
@@ -760,8 +761,9 @@ function buildTempHall() {
     });
   }
   const body = g, hl = new THREE.Group();
-  g = hl; GROW = 0.35;                                                // 6 樓那圈稍微外擴，包住白色本體
+  g = hl; GROW = 0.35; CLIP = 0.06;                                                // 6 樓那圈稍微外擴，包住白色本體
   vol(BOTH, Y(6), H1, HALL);
+  vol(UP1, Y(7), H1, HALL);                                           // 中平路那塊加蓋的下面那層：教會也在用，一圈都標暖色
   vol(UP2, Y(7), H1 + PAR + 0.05, HALL);                              // 中正路那頭的屋頂加蓋：教會也在用（整塊含屋頂都標暖色）
   // 教會樓層的窗帶（兩側臨街面）
   const band = (a0, a1, d, floors, flip) => floors.forEach(f => {
@@ -1416,6 +1418,9 @@ function buildCity(world, osm) {
   const S = SITE_S, SW = 2.5 * S, YP = 20 * S, ZP = 10 * S;
   const toScene = osmScene;
   const HALL_C = osmScene(-71.9, 0.2);                                // 第一銀行大樓中心
+  const HALL_A = osmScene(-71.9, 0.2), HALL_B = osmScene(-94, -33);   // 大樓長向兩端（中平路那頭 → 中正路那頭）
+  const segDist = ([x, z], [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - ax - t * dx, z - az - t * dz); };
   const pairs = a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push(toScene(a[i], a[i + 1])); return r; };
 
   // 巷道（延平路、中平路在 buildSite）
@@ -1460,6 +1465,8 @@ function buildCity(world, osm) {
     let h = (lv || (far ? 3 + Math.floor(rnd() * 5) : 2 + Math.floor(rnd() * 3))) * 3.3 * S;
     // 第一銀行大樓四周樓層不明的建築最多 4 層，臨時會堂 6 樓那圈才看得到
     if (!lv && Math.hypot(mx - HALL_C[0], mz - HALL_C[1]) < 32 * S) h = Math.min(h, 4 * 3.3 * S);
+    // 緊貼大樓的鄰棟（不論樓層）壓到 5 層，6 樓那圈每一面都不會被擋到
+    if (p.some(v => segDist(v, HALL_A, HALL_B) < 14 * S)) h = Math.min(h, 5 * 3.3 * S - 0.05);
     p = mz < (zNear + zFar) / 2 ? clip(p, 1, zNear, true) : clip(p, 1, zFar, false);
     if (p.length < 3) return;
     p = mx < (xNear + xFar) / 2 ? clip(p, 0, xNear, true) : clip(p, 0, xFar, false);
