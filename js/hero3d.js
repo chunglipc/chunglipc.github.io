@@ -1140,7 +1140,12 @@ function buildOldChurch() {
   // 靠中平路的最後一跨（x 6.5 起）：中間聖壇、背側樓梯，街角那格是鐘塔（拆除平面圖）
   // 二、三樓跟本體齊平到中平路
   const RX = 6.5, ZC = 4.07, WK = X1 - ARC_X, bx = (X0 + RX) / 2;
-  block(g, box(RX - X0, H - GF, D), GRAY, [bx, GF + (H - GF) / 2, cz]);
+  // 靠停車場那面山牆：二、三樓只有靠延平路這一段（畫標語那面）貼齊，後半段退縮一點、顏色較深（空拍＋街景）
+  const SB = 1.5, ZS = Z1 - 6.4, sbx = (X0 + SB + RX) / 2;
+  block(g, box(RX - X0, H - GF, Z1 - ZS), GRAY, [bx, GF + (H - GF) / 2, (ZS + Z1) / 2]);
+  block(g, box(RX - X0 - SB, H - GF, ZS - Z0), GRAY, [sbx, GF + (H - GF) / 2, (Z0 + ZS) / 2]);
+  block(g, box(0.1, H - GF, ZS - Z0 - 0.1), 0xb3b1ab, [X0 + SB - 0.05, GF + (H - GF) / 2, (Z0 + ZS) / 2 - 0.05], { edges: false, shadow: false });
+  [[GF + 1.2, -3.2], [GF + 4.2, -1.2]].forEach(([y, z]) => block(g, box(0.5, 0.6, 0.8), 0xa7a59f, [X0 + SB - 0.3, y, z], { soft: true }));   // 冷氣室外機
   block(g, box(X1 - RX, H - GF, ZC - Z0), GRAY, [(RX + X1) / 2, GF + (H - GF) / 2, (Z0 + ZC) / 2]);
   block(g, box(RX - X0, GF, ARC_Z - Z0), GRAY, [bx, GF / 2, (Z0 + ARC_Z) / 2]);
   for (let x = X0 + 0.35; x < RX; x += 4.6) block(g, box(0.7, GF, 0.7), GRAY, [x, GF / 2, Z1 - 0.35]);   // 延平路騎樓柱
@@ -1160,11 +1165,14 @@ function buildOldChurch() {
   });
 
   // 屋頂：女兒牆（後側較高）＋米褐色平屋頂，最後一跨同高
-  block(g, box(RX - X0 - 0.6, 0.1, D - 1.2), ROOF, [(X0 + RX) / 2, H + 0.05, cz], { soft: true, shadow: false });
+  block(g, box(RX - X0 - 0.6, 0.1, Z1 - ZS - 0.6), ROOF, [(X0 + RX) / 2, H + 0.05, (ZS + Z1) / 2 - 0.3], { soft: true, shadow: false });
+  block(g, box(RX - X0 - SB - 0.6, 0.1, ZS - Z0 - 0.6), ROOF, [sbx, H + 0.05, (Z0 + ZS) / 2 + 0.3], { soft: true, shadow: false });
   block(g, box(X1 - RX + 0.3, 0.7, ZC - Z0 - 4.1), GREEN, [(RX + X1) / 2 - 0.15, H + 0.35, (Z0 + ZC) / 2 + 1.75], { soft: true });   // 鐘塔那端一條綠色屋面：凸起到跟旁邊女兒牆一樣高，靠中庭那頭留一段一般屋面
   block(g, box(RX - X0, 0.7, 0.4), GRAY, [bx, H + 0.35, Z1 - 0.2]);
-  block(g, box(L, 1.6, 0.5), CONCRETE, [cx, H + 0.8, Z0 + 0.25]);
-  block(g, box(0.4, 0.7, D), GRAY, [X0 + 0.2, H + 0.35, cz]);
+  block(g, box(L - SB, 1.6, 0.5), CONCRETE, [cx + SB / 2, H + 0.8, Z0 + 0.25]);
+  block(g, box(0.4, 0.7, Z1 - ZS), GRAY, [X0 + 0.2, H + 0.35, (ZS + Z1) / 2]);
+  block(g, box(0.4, 0.7, ZS - Z0), GRAY, [X0 + SB + 0.2, H + 0.35, (Z0 + ZS) / 2]);
+  block(g, box(SB, 0.7, 0.4), GRAY, [X0 + SB / 2, H + 0.35, ZS + 0.2]);
   block(g, box(0.4, 0.7, ZC - Z0 - 0.5), GRAY, [X1 - 0.2, H + 0.35, (Z0 + 0.5 + ZC) / 2]);   // 中平路側
   block(g, box(X1 - RX + 0.2, 0.7, 0.4), GRAY, [(RX + X1) / 2 - 0.1, H + 0.35, ZC - 0.2]);  // 面向鐘塔那格
   block(g, box(0.4, 0.7, Z1 - ZC), GRAY, [RX - 0.2, H + 0.35, (ZC + Z1) / 2]);
@@ -1183,13 +1191,13 @@ function buildOldChurch() {
       .forEach(([x, z]) => block(g, box(0.4, BY - H, 0.4), BEAM, [x, H + (BY - H) / 2 - 0.25, z], { edges: false })); }
 
   // 靠停車場那面山牆：大白牆上紅框直書標語（2010 年小會決議漆上），一樓是拉下鐵捲門的店面
-  { const sw = D - 0.6, sh = H - GF - 0.1;                                  // 整面牆：一樓店面雨遮以上到女兒牆下
+  { const sw = Z1 - ZS, sh = H - GF - 0.1, szc = (ZS + Z1) / 2;            // 只有貼齊的那段牆：一樓店面雨遮以上到女兒牆下
     const fh = sh - 0.5, fw = fh / 1.25;                                    // 紅框直立，上貼女兒牆、下貼雨遮
-    const frame = { x: sw - fw - 0.5, y: 0.3, w: fw, h: fh };                // 靠延平路那側只留一窄條白牆
+    const frame = { x: (sw - fw) / 2, y: 0.3, w: fw, h: fh };                // 置中，兩側各留一窄條白牆
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshLambertMaterial({ map: endSignTexture(sw, sh, frame) }));
-    sign.rotation.y = -Math.PI / 2; sign.position.set(X0 - 0.03, GF + sh / 2, cz); g.add(sign);
-    block(g, box(0.6, 0.18, sw), 0xcfcac0, [X0 - 0.3, GF - 0.05, cz], { soft: true });   // 店面雨遮
-    [[-4.4, 3.2], [-0.6, 3.2]].forEach(([z, w]) => block(g, box(0.1, GF - 0.9, w), 0xa89f92, [X0 - 0.05, (GF - 0.9) / 2, z], { edges: false, shadow: false })); }
+    sign.rotation.y = -Math.PI / 2; sign.position.set(X0 - 0.03, GF + sh / 2, szc); g.add(sign);
+    block(g, box(0.6, 0.18, D - 0.6), 0xcfcac0, [X0 - 0.3, GF - 0.05, cz], { soft: true });   // 店面雨遮
+    [[-4.4, 3.2], [-0.9, 3.2], [2.4, 3.2]].forEach(([z, w]) => block(g, box(0.1, GF - 0.9, w), 0xa89f92, [X0 - 0.05, (GF - 0.9) / 2, z], { edges: false, shadow: false })); }
 
   // ---------- 鐘塔：站在街角截角上，正面斜 45° 朝路口（寬約 5 公尺＝截角長度） ----------
   const tw = new THREE.Group();
