@@ -74,7 +74,7 @@ const MODES = {
     view: 86, ty: 6, tall: 1.45,                   // tall：直式螢幕再拉遠（長條大樓要整個放得下）
     // 臨時會堂座標是 OSM 公尺：[往東, 高度, 往北]（原點＝延平路與中平路中心線交點，見 osmScene()）
     tc: 'mid',                                      // 取景中心：原址與第一銀行大樓中間
-    marker: [-71.9, 30, 0.2],
+    marker: [-62.4, 24, 14.7],                 // 中平路那頭（6 樓暖色那段）上方
     spots: [
       { id: 'A', pos: [-59, 18, 15], en: 'TEMPORARY HALL', zh: '臨時會堂', desc: '重建期間，主日禮拜在第一銀行大樓 6 樓的臨時會堂舉行。', href: 'worship.html', cta: '聚會資訊' },
       { id: 'B', pos: [-62, 2, 21], en: 'ADDRESS', zh: '中平路 155 號', desc: '桃園市中壢區中平路 155 號 6 樓（第一銀行大樓）。', href: 'visit.html', cta: '交通資訊' },
