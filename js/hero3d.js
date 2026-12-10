@@ -993,17 +993,25 @@ function campus(g, { shared = true, withB = true } = {}) {   // shared：二、�
     block(g, box(r.x1 - r.x0, HB, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, HB / 2, (r.z0 + r.z1) / 2]));
   if (withB) { const r = oldRect(14.1, 17.1, 9.9, 12.9);
     block(g, box(r.x1 - r.x0, 14.8, r.z1 - r.z0), CONCRETE, [(r.x0 + r.x1) / 2, 7.4, (r.z0 + r.z1) / 2]); }
-  // 第三代：B 棟、C 棟頂樓的白色鐵皮加蓋（矮牆圍起，上面一片微斜的白色浪板屋頂，四周略出簷）
-  if (withB) [oldRect(14.9, 30.5, 1.0, 9.1), oldRect(32.1, 40.8, 2.7, 15.8)].forEach(r => {
-    const w = r.x1 - r.x0, d = r.z1 - r.z0, cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, WH = 2.4, RISE = 0.45;
-    block(g, box(w, WH, d), 0xf6f5f1, [cx, HB + WH / 2, cz]);
-    const span = Math.min(w, d), roof = w < d ? box(w + 0.6, 0.12, d + 0.6) : box(w + 0.6, 0.12, d + 0.6);
-    if (w < d) roof.rotateZ(Math.atan2(RISE, span)); else roof.rotateX(-Math.atan2(RISE, span));
-    block(g, roof, 0xffffff, [cx, HB + WH + RISE / 2 + 0.06, cz], { soft: true });
-    for (let t = 1.6; t < Math.max(w, d) - 1; t += 3.2)                      // 長邊幾扇小窗
-      w < d ? block(g, box(0.08, 0.9, 1.4), 0x9a9893, [r.x1 + 0.04, HB + 1.4, r.z0 + t + 0.7], { edges: false, shadow: false })
-            : block(g, box(1.4, 0.9, 0.08), 0x9a9893, [r.x0 + t + 0.7, HB + 1.4, r.z1 + 0.04], { edges: false, shadow: false });
-  });
+  // 第三代：B 棟、C 棟頂樓搭一整片白色鐵皮棚（跟牧師館綠色棚子一樣，只有細柱和上面的浪板，四周不圍牆）
+  if (withB) {
+    const P = (px, py) => { const r = oldRect(px, px, py, py); return [r.x0, r.z0]; };
+    const L = [[14.9, 1.0], [31.3, 1.0], [31.3, 2.7], [40.8, 2.7], [40.8, 15.8], [31.3, 15.8], [31.3, 9.1], [14.9, 9.1]].map(([a, b]) => P(a, b));
+    const CH = 2.6;
+    const sh = new THREE.Shape(L.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: false });
+    geo.rotateX(-Math.PI / 2);
+    block(g, geo, 0xf8f8f5, [0, HB + CH, 0], { soft: true });
+    // 細柱：沿棚子外緣約每 3.5 公尺一根
+    for (let i = 0; i < L.length; i++) {
+      const [x0, z0] = L[i], [x1, z1] = L[(i + 1) % L.length], len = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(len / 3.5));
+      for (let k = 0; k < n; k++) {
+        const t = k / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+        const ix = x + Math.sign((L.reduce((s, p) => s + p[0], 0) / L.length) - x) * 0.25, iz = z + Math.sign((L.reduce((s, p) => s + p[1], 0) / L.length) - z) * 0.25;
+        block(g, box(0.18, CH, 0.18), 0x8c8a84, [ix, HB + CH / 2, iz], { edges: false });
+      }
+    }
+  }
   const BAND = 0x6a6964;   // 教育館窗帶：夜景不亮（不在 NIGHT_GLOW 裡）
   { const b = oldRect(14.1, 31.3, 0.2, 9.9), c = oldRect(31.3, 41.6, 1.9, 16.6);   // 面向廣場的窗帶
     for (let f = 0; f < 4; f++) {
