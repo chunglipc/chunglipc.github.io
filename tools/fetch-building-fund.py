@@ -120,7 +120,8 @@ def report_html(date, img):
     # 去掉空段落、連續重複的小標
     out = [o for k, o in enumerate(out) if o not in ('<p></p>', '<h3></h3>') and not (k and o.startswith('<h3') and o == out[k - 1])]
     y, mo, d = (int(x) for x in date.split('-'))
-    head = f'<p class="rp-issue">{esc(issue)}</p>' if issue else ''
+    issue = num(mo) + '月刊'          # 依刊登的週報月份命名（12 月第一週週報刊登的＝十二月刊）
+    head =f'<p class="rp-issue">{esc(issue)}</p>' if issue else ''
     tag = f'<p class="rp-tag">{esc(tagline)}</p>' if tagline else ''
     ver = (f'<blockquote class="rp-verse">{esc(verse[0])}<cite>{esc(verse[1])}</cite></blockquote>' if verse else '')
     body = '\n'.join(x for x in (head, tag, ver) if x)
@@ -163,7 +164,6 @@ def section_html(date):
 <div class="wrap rp-wrap">
 <div class="sec-title reveal"><span class="en">Building Report</span><span class="zh">建堂月報</span></div>
 <div class="rp-tabs" role="tablist" aria-label="{year} 年建堂月報">{tabs}</div>
-<p class="rp-hint">左右滑動或點月份，看其他月份</p>
 <div class="rp-track" tabindex="0">
 {panels}</div>
 </div>
