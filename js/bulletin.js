@@ -178,7 +178,10 @@
     info.querySelector('.bk-meta').innerHTML =
       (b.scripture ? `<div><dt>經文</dt><dd>${esc(b.scripture)}</dd></div>` : '') +
       (b.speaker ? `<div><dt>講員</dt><dd>${esc(b.speaker)}</dd></div>` : '') +
-      `<div><dt>頁數</dt><dd>網站收錄 ${b.pages.length} 張・原刊 ${totalOf(b)} 頁${skippedOf(b).length ? `<small class="bk-skip-note">第 ${skippedOf(b).join('、')} 頁為奉獻報告或小組聯絡資料，不放上網站</small>` : ''}</dd></div>`;
+      `<div><dt>頁數</dt><dd>網站收錄 ${b.pages.length} 張・原刊 ${totalOf(b)} 頁</dd></div>`;
+    const note = info.querySelector('.bk-skip-note');   // 不放上網站的頁，另起一行置中，不撐開上面那排
+    note.hidden = !skippedOf(b).length;
+    note.textContent = note.hidden ? '' : `第 ${skippedOf(b).join('、')} 頁為奉獻報告或小組聯絡資料，不放上網站`;
     const v = info.querySelector('.bk-verse');
     v.hidden = !b.verse;
     v.querySelector('p').textContent = b.verse || '';
