@@ -734,9 +734,22 @@ function buildTempHall() {
   // 屋頂上只有兩塊加蓋（中平路那頭、中正路那頭），中間用有頂棚的走道接起來
   const UP1 = [[6, 12], [15, 12], [15, 36.5], [6, 36.5]], UP2 = [[6, 49.5], [21, 49.5], [21, 60.5], [6, 60.5]];
   const TOP = [[6, 12], [15, 12], [15, 28], [6, 28]];               // 中平路那塊加蓋前段再高一層（邊緣和下面切齊）
-  vol(UP1, Y(7), H1 + PAR, WHITE);
+  // 中平路那塊加蓋：前段高一層，用側面 L 形一次擠出，上下兩層之間沒有分界線
+  { const [a0, a1] = [UP1[0][0], UP1[1][0]], d0 = UP1[0][1], d1 = UP1[2][1], dT = TOP[2][1];
+    const yA = Y(7) + H1 + PAR, yB = Y(8) + H1 + PAR;
+    const prof = new THREE.Shape([[d0, Y(7)], [d1, Y(7)], [d1, yA], [dT, yA], [dT, yB], [d0, yB]].map(([d, y]) => new THREE.Vector2(d, y)));
+    const geo = new THREE.ExtrudeGeometry(prof, { depth: a1 - a0, bevelEnabled: false });
+    const O = at(0, 0), A = at(1, 0), D = at(0, 1);
+    const ua = [A[0] - O[0], A[1] - O[1]], ud = [D[0] - O[0], D[1] - O[1]];
+    const flip = ud[0] * ua[1] - ud[1] * ua[0] < 0;                     // 保持面朝外
+    const s0 = flip ? a1 : a0, k = flip ? -1 : 1;
+    geo.applyMatrix4(new THREE.Matrix4().set(
+      ud[0], 0, ua[0] * k, O[0] + ua[0] * s0,
+      0, 1, 0, 0,
+      ud[1], 0, ua[1] * k, O[1] + ua[1] * s0,
+      0, 0, 0, 1));
+    block(g, geo, WHITE, [0, 0, 0], { soft: true }); }
   vol(UP2, Y(7), H1 + PAR, WHITE);
-  vol(TOP, Y(8), H1 + PAR, WHITE);
   { // 走道：細柱＋上方白色浪板，四周不圍牆
     const W0 = 10.5, W1 = 13.5, D0 = 36.5, D1 = 49.5, CH = 2.6 * SITE_S;
     const sheet = [[W0 - 0.4, D0], [W1 + 0.4, D0], [W1 + 0.4, D1], [W0 - 0.4, D1]];
