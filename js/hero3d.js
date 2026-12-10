@@ -1174,15 +1174,32 @@ function buildOldChurch() {
   block(g, new THREE.CylinderGeometry(0.9, 0.9, 1.4, 12), 0xb8b8b4, [-13, H + 0.4, -4], { soft: true });
   block(g, new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xb8b8b4, [-13, H + 1.1, -4], { soft: true });
 
-  // 屋頂靠鐘塔那頭架高的三角形框架（使用者標註）
-  { const BEAM = 0xcfc8b8, BY = H + 1.0;
+  // 屋頂架高的斜向框架（空拍正射＋空拍影片）：
+  //   長斜梁從延平路側（離鐘塔端約 11 m）斜跨屋頂到鐘塔端靠中庭那角；
+  //   沿延平路側一支縱梁從鐘塔接到長斜梁起點；另一支從鐘塔斜伸到屋頂中間、跟長斜梁交叉
+  { const BEAM = 0xcfc8b8, BY = H + 1.2, BT = 0.6;
     const beam = ([x0, z0], [x1, z1]) => { const len = Math.hypot(x1 - x0, z1 - z0);
-      const m = block(g, box(len, 0.55, 0.5), BEAM, [(x0 + x1) / 2, BY, (z0 + z1) / 2], { soft: true }); m.rotation.y = -Math.atan2(z1 - z0, x1 - x0); };
-    // 小三角形：兩個角在鐘塔那端（靠延平路角落、約一半深），尖端沿延平路側往裡約 5 公尺
-    const T = [5.9, 5.9], Q = [5.9, -0.3], P = [0.9, 5.9];
-    beam(T, P); beam(P, Q); beam(T, Q);
-    [T, P, Q]
-      .forEach(([x, z]) => block(g, box(0.4, BY - H, 0.4), BEAM, [x, H + (BY - H) / 2 - 0.25, z], { edges: false })); }
+      const m = block(g, box(len, BT, BT), BEAM, [(x0 + x1) / 2, BY, (z0 + z1) / 2], { soft: true }); m.rotation.y = -Math.atan2(z1 - z0, x1 - x0); };
+    const C = [-0.9, 6.3], B = [9.2, -4.7], A = [8.4, 6.3], D = [4.4, -1.1];
+    beam(C, B); beam(C, A); beam(A, D);
+    [C, B, D, [(C[0] + B[0]) / 2, (C[1] + B[1]) / 2], [(C[0] + A[0]) / 2, C[1]]]
+      .forEach(([x, z]) => block(g, box(0.45, BY - H, 0.45), BEAM, [x, H + (BY - H) / 2 - 0.3, z], { edges: false })); }
+
+  // 停車場那角（空拍＋影片）：山牆後半段前面一棟五層樓高的樓梯塔（深色平屋頂、天線），
+  // 它跟標語之間再一棟較矮的兩層附屬屋（屋頂有生鏽水塔）；標語與它下面的店面不擋
+  { const TW = 0xcfccc4, ROOFD = 0x6b6965, SH5 = 16.5, tx0 = X0 - 5, tz0 = Z0 - 9.5, tz1 = Z0 + 3.0;
+    block(g, box(X0 - tx0, SH5, tz1 - tz0), TW, [(tx0 + X0) / 2, SH5 / 2, (tz0 + tz1) / 2]);
+    block(g, box(X0 - tx0 - 0.5, 0.12, tz1 - tz0 - 0.5), ROOFD, [(tx0 + X0) / 2, SH5 + 0.06, (tz0 + tz1) / 2], { soft: true, shadow: false });
+    block(g, box(0.06, 2.5, 0.06), 0x8c8a84, [(tx0 + X0) / 2, SH5 + 1.25, (tz0 + tz1) / 2 - 2], { edges: false });   // 天線
+    for (let y = 2; y < SH5 - 1; y += 3.3) {
+      block(g, box(0.1, 1.2, 1.4), DARK, [tx0 - 0.05, y + 0.6, (tz0 + tz1) / 2], { edges: false, shadow: false });
+      block(g, box(1.4, 1.2, 0.1), DARK, [(tx0 + X0) / 2, y + 0.6, tz1 + 0.05], { edges: false, shadow: false });
+    }
+    const AH = 7.0, az0 = tz1, az1 = -0.5, ax0 = X0 - 3.2;
+    block(g, box(X0 - ax0, AH, az1 - az0), 0xd8d4cb, [(ax0 + X0) / 2, AH / 2, (az0 + az1) / 2]);
+    block(g, box(X0 - ax0 - 0.4, 0.1, az1 - az0 - 0.4), 0x8a8781, [(ax0 + X0) / 2, AH + 0.05, (az0 + az1) / 2], { soft: true, shadow: false });
+    block(g, new THREE.CylinderGeometry(0.55, 0.55, 1.3, 12), 0x8a5a3c, [ax0 + 1.1, AH + 0.75, (az0 + az1) / 2], { soft: true });
+    block(g, box(0.1, 1.1, 1.2), DARK, [ax0 - 0.05, 4.8, (az0 + az1) / 2], { edges: false, shadow: false }); }
 
   // 靠停車場那面山牆：大白牆上紅框直書標語（2010 年小會決議漆上），一樓是拉下鐵捲門的店面
   { const sw = D - 0.6, sh = H - GF - 0.1;                                  // 整面平牆（米白）：一樓店面雨遮以上到女兒牆下
@@ -1190,8 +1207,8 @@ function buildOldChurch() {
     const frame = { x: (ZS - Z0 - 0.3) + (Z1 - ZS - fw) / 2, y: 0.3, w: fw, h: fh };   // 放在靠延平路那段（ZS～Z1）的中間
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshLambertMaterial({ map: endSignTexture(sw, sh, frame) }));
     sign.rotation.y = -Math.PI / 2; sign.position.set(X0 - 0.03, GF + sh / 2, cz); g.add(sign);
-    block(g, box(0.6, 0.18, D - 0.6), 0xcfcac0, [X0 - 0.3, GF - 0.05, cz], { soft: true });   // 店面雨遮
-    [[-4.4, 3.2], [-0.9, 3.2], [2.4, 3.2]].forEach(([z, w]) => block(g, box(0.1, GF - 0.9, w), 0xa89f92, [X0 - 0.05, (GF - 0.9) / 2, z], { edges: false, shadow: false })); }
+    block(g, box(0.6, 0.18, Z1 - 0.3 + 0.5), 0xcfcac0, [X0 - 0.3, GF - 0.05, (Z1 - 0.3 - 0.5) / 2], { soft: true });   // 店面雨遮（附屬屋以外那段）
+    [[2.4, 3.2]].forEach(([z, w]) => block(g, box(0.1, GF - 0.9, w), 0xa89f92, [X0 - 0.05, (GF - 0.9) / 2, z], { edges: false, shadow: false })); }
 
   // ---------- 鐘塔：站在街角截角上，正面斜 45° 朝路口（寬約 5 公尺＝截角長度） ----------
   const tw = new THREE.Group();
