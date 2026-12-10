@@ -2281,6 +2281,10 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 }
 .hero3d-fx button:hover { background: #fff; }
 .hero3d-fx button[aria-pressed="true"], .hero3d-fx button.on { background: var(--red-strong, #b7410e); color: #fff; border-color: transparent; }
+/* 日夜切換：白天橘底白字，夜景時白底黑字 */
+.hero3d-fx .fx-night { background: var(--red-strong, #b7410e); color: #fff; border-color: transparent; }
+.hero3d-fx .fx-night:hover { background: var(--red, #d9531e); }
+.hero3d-fx .fx-night.on, .hero3d-fx .fx-night.on:hover { background: #fff; color: #1d1712; border-color: var(--line-soft, #0002); }
 .hero3d.is-night .hero3d-credit { color: #c9d2ee; }
 .hero3d.no-3d .hero3d-fx { display: none; }
 @media (max-width: 1024px) { .hero3d-fx { top: 80px; right: 12px; } .hero3d-fx button { padding: 7px 13px; font-size: 13px; } }
