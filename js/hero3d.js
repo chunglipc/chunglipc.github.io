@@ -176,12 +176,13 @@ async function init(root) {
   const gen2 = buildGen2();
   const campusG = buildCampus();                                 // 牧師館與 C 棟：二、三代共用
   const campusB = buildCampus({ shared: false });                // 中間那棟教育館（B 棟）與電梯間：第三代才有
-  const temp = buildTempHall();                                  // 臨時會堂（第一銀行大樓）
-  bake(temp);
-  const models = { first, gen2, old: oldChurch, temp, new: newChurch };
-  const PARTS = { first: [first], gen2: [gen2, campusG], old: [oldChurch, campusG, campusB], temp: [oldChurch, campusG, campusB, temp], new: [newChurch] };
-  [first, gen2, temp, newChurch].forEach(m => { m.visible = false; m.scale.y = 0.001; });
-  world.add(first, gen2, oldChurch, temp, newChurch, campusG, campusB);
+  const temp = buildTempHall();                                  // 臨時會堂（第一銀行大樓）：本體一直都在，6 樓暖色只在臨時會堂模式
+  bake(temp.body); bake(temp.hl);
+  temp.hl.visible = mode === 'temp';
+  const models = { first, gen2, old: oldChurch, new: newChurch };
+  const PARTS = { first: [first], gen2: [gen2, campusG], old: [oldChurch, campusG, campusB], temp: [oldChurch, campusG, campusB], new: [newChurch] };
+  [first, gen2, newChurch].forEach(m => { m.visible = false; m.scale.y = 0.001; });
+  world.add(first, gen2, oldChurch, newChurch, campusG, campusB, temp.body, temp.hl);
   // 第二代⇄第三代：轉角禮拜堂原地淡入淡出（暫時換成半透明材質，結束後換回共用材質）
   function fadePrep(grp, on) {
     grp.traverse(o => {
@@ -318,6 +319,7 @@ async function init(root) {
     if (fade) { fadePrep(fade[0], true); fadePrep(fade[1], true); fade[1].scale.y = 1; setOpacity(fade[1], 0); fade[1].visible = true; }
     ins.forEach(m => { m.visible = true; m.scale.y = 0.001; });
     mode = next;
+    temp.hl.visible = next === 'temp';
     lot.visible = next !== 'first';                  // 第一代：現代街道與地界鋪面隱藏，周圍現代建築留著對照
     updateFx();
     syncPins();
@@ -659,7 +661,7 @@ function clipStreets(p, pad = 0) {
    中平路臨街一段約 27 公尺寬、16 公尺深，西端接一條約 9 公尺寬的長條通到中正路，靠中正路那段再寬一條，整體像「7」字形。
    暖色是教會使用的空間（只標位置，對外地址寫「中平路 155 號 6 樓」）；高度畫 7 層示意 */
 function buildTempHall() {
-  const g = new THREE.Group();
+  let g = new THREE.Group();
   const A = [-26.2, 6.7], B = [-66.4, 24.0];                         // 中平路臨街線兩點（OSM 公尺）
   const L = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], nIn = [-u[1], u[0]];   // u：沿中平路往西；nIn：往中正路
   const t = (-59 - A[0]) * u[0] + (15.1 - A[1]) * u[1];
@@ -670,7 +672,7 @@ function buildTempHall() {
   const HEAD = [[-12, -8], [15, -8], [15, 16], [-12, 16]];                                   // 中平路這一段（約 27 × 16 公尺）
   const STEM = [[6, 16], [15, 16], [15, 30], [21, 30], [21, 60.5], [6, 60.5]];               // 通到中正路（靠中正路一段再加西側一條）
   const BOTH = [[-12, -8], [15, -8], [15, 30], [21, 30], [21, 60.5], [6, 60.5], [6, 16], [-12, 16]];
-  const GROW = 0.15;                                                  // 稍微外擴，蓋住同一塊地上的城市白色量體
+  let GROW = 0.15;                                                  // 稍微外擴，蓋住同一塊地上的城市白色量體
   const vol = (poly, y0, h, color) => {
     const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
     const pts = clipStreets(poly.map(([a, d]) => { const k = 1 + GROW / Math.max(1, Math.hypot(a - cx, d - cy)); return at(cx + (a - cx) * k, cy + (d - cy) * k); }), -0.08);
@@ -680,12 +682,12 @@ function buildTempHall() {
     geo.rotateX(-Math.PI / 2);
     block(g, geo, color, [0, y0, 0], { soft: true });
   };
-  const FL = 3.3, BODY = 0xf1dcc4, HALL = 0xffb27a, Y = f => (f - 1) * FL * SITE_S, H1 = FL * SITE_S;
-  vol(BOTH, 0, Y(6), BODY);                                           // 下面五層
-  vol(BOTH, Y(6), H1, HALL);                                          // 6 樓（教會）
-  vol(HEAD, Y(7), H1, BODY);                                          // 頂層：中平路這一段
-  vol(STEM, Y(7), H1, HALL);                                          // 頂層：中正路這一段（教會使用）
-  vol(BOTH, Y(8), 0.5 * SITE_S, BODY);                                // 女兒牆帶
+  // 大樓本體：跟周圍城市建築同色，每一代都在；臨時會堂模式才在 6 樓套一圈暖色（hl）
+  const FL = 3.3, HALL = 0xffb27a, Y = f => (f - 1) * FL * SITE_S, H1 = FL * SITE_S;
+  vol(BOTH, 0, Y(8) + 0.5 * SITE_S, 0xfbfaf7);
+  const body = g, hl = new THREE.Group();
+  g = hl; GROW = 0.35;                                                // 6 樓那圈稍微外擴，包住白色本體
+  vol(BOTH, Y(6), H1, HALL);
   // 教會樓層的窗帶（兩側臨街面）
   const band = (a0, a1, d, floors, flip) => floors.forEach(f => {
     const [x, z] = at((a0 + a1) / 2, d), [x1, z1] = at((a0 + a1) / 2 + 1, d);
@@ -695,9 +697,9 @@ function buildTempHall() {
   // 中平路臨街面切齊後的位置：從街上往內找第一個不被切掉的點
   const ok = d => { const [x, z] = at(0, d); return clipStreets([[x - 0.01, z - 0.01], [x + 0.01, z - 0.01], [x, z + 0.01]], -0.08).length >= 3; };
   let dF = -8; while (dF < 10 && !ok(dF + 0.3)) dF += 0.1;
-  band(-12, 15, dF - 0.1, [6]);
-  band(6, 21, 60.9, [6, 7], true);
-  return g;
+  band(-12, 15, dF - 0.3, [6]);
+  band(6, 21, 61.2, [6], true);
+  return { body, hl };
 }
 
 /* 第二、三代的模型座標：X1＝10 是聖壇正面、Z1＝7 是延平路側外牆
@@ -1324,6 +1326,7 @@ function buildCity(world, osm) {
   block(world, box(400, 0.2, 400), COLORS.ground, [0, -0.1, 0], { edges: false });
   const S = SITE_S, SW = 2.5 * S, YP = 20 * S, ZP = 10 * S;
   const toScene = osmScene;
+  const HALL_C = osmScene(-71.9, 0.2);                                // 第一銀行大樓中心
   const pairs = a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push(toScene(a[i], a[i + 1])); return r; };
 
   // 巷道（延平路、中平路在 buildSite）
@@ -1365,7 +1368,9 @@ function buildCity(world, osm) {
     let p = pairs(a);
     const mx = p.reduce((s, v) => s + v[0], 0) / p.length, mz = p.reduce((s, v) => s + v[1], 0) / p.length;
     const far = Math.hypot(mx - (xL + LOT_X1) / 2, mz - (zB + LOT_Z1) / 2) > 70;
-    const h = (lv || (far ? 3 + Math.floor(rnd() * 5) : 2 + Math.floor(rnd() * 3))) * 3.3 * S;
+    let h = (lv || (far ? 3 + Math.floor(rnd() * 5) : 2 + Math.floor(rnd() * 3))) * 3.3 * S;
+    // 第一銀行大樓四周樓層不明的建築最多 4 層，臨時會堂 6 樓那圈才看得到
+    if (!lv && Math.hypot(mx - HALL_C[0], mz - HALL_C[1]) < 32 * S) h = Math.min(h, 4 * 3.3 * S);
     p = mz < (zNear + zFar) / 2 ? clip(p, 1, zNear, true) : clip(p, 1, zFar, false);
     if (p.length < 3) return;
     p = mx < (xNear + xFar) / 2 ? clip(p, 0, xNear, true) : clip(p, 0, xFar, false);
