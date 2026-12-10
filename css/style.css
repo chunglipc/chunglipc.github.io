@@ -2287,3 +2287,22 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .gv-online { text-align: center; }
 .gv-online-txt { margin: 0 auto 22px; max-width: 32em; }
 .gv-online-btn { font-size: 1.125rem; padding: 14px 28px; }
+
+/* 首頁 3D：橘色箭頭可點開該時代的實景照片 */
+.hero3d .marker-hit {
+  position: absolute; left: 0; top: 0; width: 56px; height: 72px; margin: -40px 0 0 -28px;
+  pointer-events: auto; cursor: zoom-in; border: 0; padding: 0; background: transparent; border-radius: 12px;
+}
+.hero3d .marker-hit[hidden] { display: none; }
+.hero3d .marker-hit:focus-visible { outline: 3px solid var(--red-strong, #b7410e); outline-offset: 2px; }
+.hero3d-pins.hide .marker-hit { pointer-events: none; }
+.era-photo { margin: auto; border: 0; padding: 0; background: transparent; max-width: min(92vw, 1100px); overflow: visible; }
+.era-photo::backdrop { background: rgba(20, 16, 12, .78); }
+.era-photo figure { margin: 0; background: #fffaf3; border-radius: 14px; padding: 10px 10px 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.era-photo img { display: block; width: 100%; height: auto; max-height: 76vh; object-fit: contain; border-radius: 8px; }
+.era-photo figcaption { margin-top: 10px; text-align: center; font-size: 1rem; font-weight: 700; color: var(--ink, #1d1712); }
+.era-close {
+  position: absolute; top: -16px; right: -12px; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: #fff; color: #1d1712; font-size: 28px; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3);
+}
+@media (max-width: 700px) { .era-close { top: -18px; right: -4px; } }

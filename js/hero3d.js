@@ -27,6 +27,9 @@ const COLORS = {
 const MODES = {
   first: {
     note: '第一代禮拜堂・依口述與老照片復刻示意',
+    // photo：點橘色箭頭跳出的實景照片（沒有就不能點）；說明只寫照片上或網站已有的資訊
+    photo: { src: 'media/eras/gen1-1915.webp', w: 848, h: 597, cap: '第一代禮拜堂・1915 年',
+      alt: '1915 年第一代禮拜堂的黑白老照片：山牆上有十字架的小禮拜堂，前面是圍牆與拱形院門' },
     view: 44, ty: 4,
     // 第一代座標是 Blender 模型座標（U）：[x, y, 高]，見 firstPos()
     marker: [-2.5, 5.3, 13],
@@ -40,6 +43,8 @@ const MODES = {
   },
   gen2: {
     note: '第二代禮拜堂・依 1972 年建築圖面建模',
+    photo: { src: 'media/eras/gen2.webp', w: 840, h: 538, cap: '第二代禮拜堂・重建後原外觀',
+      alt: '第二代禮拜堂重建後的外觀老照片：白色三層樓，正面掛大十字架，一樓沿街是一排店面招牌' },
     view: 44, ty: 7,
     marker: [10.2, 18, 0.25],
     spots: [
@@ -52,6 +57,8 @@ const MODES = {
   },
   old: {
     note: '第二代禮拜堂改建外觀・2024 年記錄',
+    photo: { src: 'media/eras/gen3.webp', w: 1400, h: 942, cap: '第三代禮拜堂・改建外觀',
+      alt: '第三代禮拜堂街角正面：米色鐘塔頂上有十字架，塔身直書紅字「中壢教會」，一樓尖拱入口兩旁是店面' },
     view: 44, ty: 7,
     marker: [7.6, 26, 5.1],
     spots: [
@@ -292,6 +299,40 @@ async function init(root) {
     pinLayer.append(el);
     return { id: s.id, el, v: new THREE.Vector3() };
   });
+  /* ---------- 橘色箭頭：有實景照片的時代可以點開（鍵盤也能按） ---------- */
+  const markerBtn = document.createElement('button');
+  markerBtn.type = 'button';
+  markerBtn.className = 'marker-hit';
+  pinLayer.append(markerBtn);
+  let photoDlg = null;
+  function openPhoto() {
+    const ph = MODES[mode].photo;
+    if (!ph) return;
+    if (!photoDlg) {
+      photoDlg = document.createElement('dialog');
+      photoDlg.className = 'era-photo';
+      photoDlg.innerHTML = '<figure><img decoding="async"><figcaption></figcaption></figure><button type="button" class="era-close" aria-label="關閉照片">×</button>';
+      photoDlg.querySelector('.era-close').addEventListener('click', () => photoDlg.close());
+      photoDlg.addEventListener('click', e => { if (e.target === photoDlg) photoDlg.close(); });   // 點照片外面關閉
+      photoDlg.addEventListener('close', () => markerBtn.focus({ preventScroll: true }));
+      document.body.append(photoDlg);
+    }
+    const img = photoDlg.querySelector('img');
+    img.width = ph.w; img.height = ph.h; img.alt = ph.alt; img.src = ph.src;   // 第一次打開才載入
+    photoDlg.querySelector('figcaption').textContent = ph.cap;
+    photoDlg.setAttribute('aria-label', ph.cap);
+    photoDlg.showModal();
+  }
+  markerBtn.addEventListener('click', openPhoto);
+  const markerV = new THREE.Vector3();
+  function placeMarkerBtn() {
+    const ph = MODES[mode].photo;
+    markerBtn.hidden = !ph || !marker.visible;
+    if (markerBtn.hidden) return;
+    markerV.copy(marker.position).add(new THREE.Vector3(0, 1, 0)).applyMatrix4(world.matrixWorld).project(camera);
+    markerBtn.style.transform = `translate(${(markerV.x * .5 + .5) * stage.clientWidth}px, ${(-markerV.y * .5 + .5) * stage.clientHeight}px)`;
+  }
+
   function syncPins() {
     pins.forEach(p => {
       const s = spots().find(x => x.id === p.id);
@@ -300,6 +341,9 @@ async function init(root) {
     });
     marker.position.set(...place(MODES[mode].marker));
     root.querySelector('.hero3d-note').textContent = MODES[mode].note;
+    const ph = MODES[mode].photo;
+    markerBtn.setAttribute('aria-label', ph ? `看照片：${ph.cap}` : '');
+    markerBtn.title = ph ? '點箭頭看當時的照片' : '';
   }
   syncPins();
 
@@ -439,6 +483,7 @@ async function init(root) {
       dirty = false;
 
       const w = stage.clientWidth, h = stage.clientHeight;
+      placeMarkerBtn();
       pins.forEach(p => {
         v.copy(p.v).project(camera);
         p.el.style.transform = `translate(${(v.x * .5 + .5) * w}px, ${(-v.y * .5 + .5) * h}px)`;
