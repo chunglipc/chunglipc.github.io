@@ -30,7 +30,7 @@
     <p class="eyebrow">WEEKLY BULLETIN</p>
     <h1 class="zh-heavy page-h1">主日週報</h1>
     <p class="display page-en">Every Sunday, a New Page</p>
-    <p class="lead">每一期都是一本小書。按住書架左右拖曳瀏覽，點書背抽出那一期，再點封面就能翻閱；也能搜尋講題、經文和內文，翻閱時上下滑動閱讀，也可以直接選取、複製文字。</p>
+    <p class="lead">每週主日的週報，有當週的禮拜程序、講道經文與大綱、教會消息報告、代禱事項和小組分享，每月第一週的封底還有建堂專欄。</p>
   </div>
 </section>
 
@@ -44,11 +44,13 @@
       </div>
       <button class="btn primary" type="button" id="bk-latest-btn">閱讀本週週報 <span class="arr">→</span></button>
     </div>
-    <form class="bk-search" role="search">
-      <input id="bk-q" type="search" placeholder="搜尋週報：講題、經文、人名、活動…" aria-label="搜尋週報" autocomplete="off">
-      <div class="bk-results" id="bk-results" hidden></div>
-    </form>
-    <div class="bk-years" id="bk-years" role="tablist" aria-label="年份"></div>
+    <div class="bk-tools">
+      <form class="bk-search" role="search">
+        <input id="bk-q" type="search" placeholder="搜尋週報：講題、經文、人名、活動…" aria-label="搜尋週報" autocomplete="off">
+        <div class="bk-results" id="bk-results" hidden></div>
+      </form>
+      <div class="bk-years" id="bk-years" role="tablist" aria-label="年份"></div>
+    </div>
     <div class="shelf" id="shelf" role="list" aria-label="週報書架"></div>
 
     <article class="bk-info" id="bk-info" aria-live="polite">
@@ -60,7 +62,7 @@
       <div class="bk-live" id="bk-live"></div>
       <p class="bk-actions">
         <button class="btn primary" type="button" id="bk-read">翻閱這期週報 <span class="arr">→</span></button>
-        <a class="btn" href="https://drive.google.com/drive/folders/1OSJsgO5AKr8HDMRHtzCEL_OwC4og3E-s?usp=sharing" target="_blank" rel="noopener">PDF 下載・歷年週報 <span class="arr">↗</span></a>
+        <a class="btn" href="https://drive.google.com/drive/folders/1OSJsgO5AKr8HDMRHtzCEL_OwC4og3E-s?usp=sharing" target="_blank" rel="noopener">歷年週報 <span class="arr">↗</span></a>
       </p>
     </article>
   </div>
