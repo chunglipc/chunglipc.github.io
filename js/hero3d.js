@@ -719,8 +719,15 @@ function buildTempHall() {
   const BOTH = [[-12, -8], [15, -8], [15, 30], [21, 30], [21, 60.5], [6, 60.5], [6, 16], [-12, 16]];
   let GROW = 0.15;                                                  // 稍微外擴，蓋住同一塊地上的城市白色量體
   const vol = (poly, y0, h, color) => {
-    const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
-    const pts = clipStreets(poly.map(([a, d]) => { const k = 1 + GROW / Math.max(1, Math.hypot(a - cx, d - cy)); return at(cx + (a - cx) * k, cy + (d - cy) * k); }), CLIP);
+    // 每條邊往外平移 GROW（凹角那幾面也往外，不會縮進白牆裡）
+    const sgn = Math.sign(poly.reduce((s, p, i) => { const q = poly[(i + 1) % poly.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) || 1;
+    const nrm = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1; return [sgn * dy / l, -sgn * dx / l]; };
+    const pts = clipStreets(poly.map((v, i) => {
+      const n1 = nrm(poly[(i + poly.length - 1) % poly.length], v), n2 = nrm(v, poly[(i + 1) % poly.length]);
+      let mx = n1[0] + n2[0], my = n1[1] + n2[1]; const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
+      const k = GROW / Math.max(0.3, mx * n1[0] + my * n1[1]);
+      return at(v[0] + mx * k, v[1] + my * k);
+    }), CLIP);
     if (pts.length < 3) return;
     const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
     const geo = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false });
