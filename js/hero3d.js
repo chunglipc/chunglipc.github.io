@@ -227,8 +227,11 @@ async function init(root) {
     xmas?.setNight(on);
     xmas?.light(on);                                  // 聖誕季：切到晚上就自動點燈
     root.classList.toggle('is-night', on);
-    fxNight.setAttribute('aria-pressed', String(on));
-    fxNight.lastChild.textContent = on ? ' 白天' : ' 夜景';
+    // 按鈕寫「按下去會變成什麼」：夜景時顯示 ☀ 日景，白天顯示 ☾ 夜景
+    fxNight.classList.toggle('on', on);
+    fxNight.firstElementChild.textContent = on ? '☀' : '☾';
+    fxNight.lastChild.textContent = on ? ' 日景' : ' 夜景';
+    fxNight.setAttribute('aria-label', on ? '切換成日景' : '切換成夜景');
     dirty = true; loop.kick();
   }
   const fxNight = root.querySelector('.fx-night');

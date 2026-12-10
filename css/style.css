@@ -2278,7 +2278,7 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   transition: background .2s, color .2s, box-shadow .2s;
 }
 .hero3d-fx button:hover { background: #fff; }
-.hero3d-fx button[aria-pressed="true"] { background: var(--red-strong, #b7410e); color: #fff; border-color: transparent; }
+.hero3d-fx button[aria-pressed="true"], .hero3d-fx button.on { background: var(--red-strong, #b7410e); color: #fff; border-color: transparent; }
 .hero3d.is-night .hero3d-credit { color: #c9d2ee; }
 .hero3d.no-3d .hero3d-fx { display: none; }
 @media (max-width: 1024px) { .hero3d-fx { top: 80px; right: 12px; } .hero3d-fx button { padding: 7px 13px; font-size: 13px; } }
