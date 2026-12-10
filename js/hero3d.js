@@ -1331,43 +1331,35 @@ function buildChurch() {
   const g = new THREE.Group();
   const RED = 0xc4472f, WHITE = 0xffffff;
 
-  // 一樓玻璃＋入口雨遮
-  block(g, box(20, 3.4, 10), COLORS.glass, [0, 1.7, 0], { soft: true });
-  block(g, box(3, 0.3, 10.8), WHITE, [10.4, 3.5, 0]);
-  // 下段 2–5F 紅磚
-  block(g, box(20, 13.6, 10), RED, [0, 3.4 + 6.8, 0]);
-  for (let f = 0; f <= 4; f++) {
-    block(g, box(20.2, 0.35, 10.2), WHITE, [0, 3.4 + f * 3.4, 0], { soft: true });            // 白色樓板線
-  }
-  for (let f = 0; f < 4; f++) {
-    [-2.6, 2.6].forEach(z => block(g, box(0.1, 2.4, 0.7), 0x2d3a55, [10.06, 5.1 + f * 3.4, z], { soft: true, shadow: false })); // 正面直條窗
+  // 建築師模型還在下載時先顯示「蓋到一半」：下面幾層已完成，上面是裸露的柱子和樓板＋鷹架（量體範圍和新堂相同）
+  const CONC = 0xc9c6bf, SCAF = 0x8c8a84;
+  block(g, box(20, 3.4, 10), COLORS.glass, [0, 1.7, 0], { soft: true });                       // 一樓玻璃
+  block(g, box(20, 6.8, 10), RED, [0, 3.4 + 3.4, 0]);                                          // 已完成的紅磚兩層
+  for (let f = 0; f <= 2; f++) block(g, box(20.2, 0.35, 10.2), WHITE, [0, 3.4 + f * 3.4, 0], { soft: true });
+  for (let f = 0; f < 2; f++) {
+    [-2.6, 2.6].forEach(z => block(g, box(0.1, 2.4, 0.7), 0x2d3a55, [10.06, 5.1 + f * 3.4, z], { soft: true, shadow: false }));
     for (let x = -8; x <= 8; x += 4) block(g, box(0.7, 2.4, 0.1), 0x2d3a55, [x, 5.1 + f * 3.4, 5.06], { soft: true, shadow: false });
   }
-  // 上段 6F 以上：外推、斜紋紅板
-  const upper = new THREE.Mesh(box(20.6, 22, 10.8), hatchMaterial());
-  upper.position.set(0.3, 17.4 + 11, 0);
-  upper.castShadow = upper.receiveShadow = true;
-  lineMats();
-  upper.add(new THREE.LineSegments(new THREE.EdgesGeometry(upper.geometry), lineMat));
-  g.add(upper);
-  block(g, box(21, 0.5, 11.2), WHITE, [0.3, 17.2, 0]);                                   // 分段白帶
-  // 正面白色十字分割
-  block(g, box(0.15, 22, 0.5), WHITE, [10.68, 28.4, 0], { soft: true, shadow: false });
-  block(g, box(0.15, 0.5, 10.8), WHITE, [10.68, 32.5, 0], { soft: true, shadow: false });
-  // 側面分割線＋靠正面的直條玻璃與橘色鰭片
-  [-5, 0, 5].forEach(x => block(g, box(0.4, 22, 0.15), WHITE, [x, 28.4, 5.45], { soft: true, shadow: false }));
-  block(g, box(0.4, 0.4, 0.15), WHITE, [0.3, 32.5, 5.45], { edges: false });
-  block(g, box(20.6, 0.4, 0.15), WHITE, [0.3, 32.5, 5.45], { soft: true, shadow: false });
-  for (let f = 0; f < 6; f++) block(g, box(1.2, 2.6, 0.2), COLORS.orange, [9.2, 19.4 + f * 3.4, 5.5], { soft: true, shadow: false });
-  // 屋突
-  block(g, box(6, 2.4, 5), WHITE, [-5, 40.6, 0]);
-
-  // 施工吊車（重建中）
-  const cx = -8, cz = 8;
-  for (let y = 0; y < 15; y++) block(g, box(1.4, 3, 1.4), COLORS.orange, [cx, 1.5 + y * 3, cz]);
-  block(g, box(24, 1, 1), COLORS.orange, [cx + 8, 45.5, cz]);
-  block(g, box(0.12, 10, 0.12), COLORS.line, [cx + 16, 40, cz], { edges: false, shadow: false });
-  block(g, box(1.8, 1, 1.8), WHITE, [cx + 16, 34.5, cz]);
+  // RC 結構施工中：上面四層只有清水混凝土的柱、梁、樓板；最上一層還在立模板、柱頭露出鋼筋
+  const Y0 = 10.2, FLR = 3.4, NF = 4, FORM = 0xc9a66b, REBAR = 0x5a4a3c;
+  const XS = [-9.55, -4.775, 0, 4.775, 9.55], ZS = [-4.55, 0, 4.55];
+  for (let f = 1; f <= NF; f++) {
+    const y = Y0 + f * FLR;
+    block(g, box(20, 0.35, 10), CONC, [0, y - 0.175, 0]);                                      // 樓板
+    [-4.55, 4.55].forEach(z => block(g, box(20, 0.7, 0.9), CONC, [0, y - 0.55, z], { soft: true }));   // 外圍大梁
+    [-9.55, 9.55].forEach(x => block(g, box(0.9, 0.7, 10), CONC, [x, y - 0.55, 0], { soft: true }));
+  }
+  XS.forEach(x => ZS.forEach(z => block(g, box(0.9, NF * FLR, 0.9), CONC, [x, Y0 + NF * FLR / 2, z], { soft: true })));   // 柱子
+  const YT = Y0 + NF * FLR;
+  XS.slice(0, 3).forEach(x => ZS.forEach(z => block(g, box(1.1, FLR, 1.1), FORM, [x, YT + FLR / 2, z], { soft: true })));   // 正在灌的柱：木模板
+  XS.slice(3).forEach(x => ZS.forEach(z => [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]].forEach(([dx, dz]) =>
+    block(g, box(0.08, 1.6, 0.08), REBAR, [x + dx, YT + 0.8, z + dz], { edges: false, shadow: false }))));   // 柱頭鋼筋
+  // 鷹架：正面與側面外圍一層細桿
+  const sy0 = Y0, sy1 = Y0 + NF * FLR + 1.2;
+  for (let x = -10; x <= 10.1; x += 2.5) block(g, box(0.12, sy1 - sy0, 0.12), SCAF, [x, (sy0 + sy1) / 2, 5.9], { edges: false, shadow: false });
+  for (let y = sy0 + 1.7; y <= sy1; y += 1.7) block(g, box(20.2, 0.12, 0.12), SCAF, [0, y, 5.9], { edges: false, shadow: false });
+  for (let z = -5; z <= 5.1; z += 2.5) block(g, box(0.12, sy1 - sy0, 0.12), SCAF, [10.9, (sy0 + sy1) / 2, z], { edges: false, shadow: false });
+  for (let y = sy0 + 1.7; y <= sy1; y += 1.7) block(g, box(0.12, 0.12, 11.8), SCAF, [10.9, y, 0], { edges: false, shadow: false });
 
   bake(g);
 
@@ -1377,6 +1369,20 @@ function buildChurch() {
   g.position.set(...site([NEW_GLB.at[0], 0, NEW_GLB.at[1]]));
   const outer = new THREE.Group();
   outer.add(g);
+  // 施工塔吊：立在基地左前方角落的地面上（在建物旁邊，不在屋頂上）
+  const k = g.scale.y, cr = new THREE.Group(), T = 2.2;
+  for (let y = 0; y < 12; y++) block(cr, box(T, 3 * k, T), COLORS.orange, [0, (1.5 + y * 3) * k, 0]);
+  const top = 36 * k;
+  block(cr, box(2.4, 2.4, 2.4), COLORS.orange, [0, top + 1.2, 0]);                              // 駕駛室
+  block(cr, box(1.2, 1.2, 40), COLORS.orange, [0, top + 2.9, -14]);                              // 吊臂（往建物方向伸）
+  block(cr, box(1.2, 1.2, 10), COLORS.orange, [0, top + 2.9, 9]);                                // 配重臂
+  block(cr, box(2.6, 2.2, 3), 0x8c8a84, [0, top + 2.4, 12.5]);                                   // 配重
+  block(cr, box(0.12, 14, 0.12), COLORS.line, [0, top + 2.3 - 7, -26], { edges: false, shadow: false });
+  block(cr, box(2.2, 1.2, 2.2), WHITE, [0, top + 2.3 - 14.6, -26]);
+  bake(cr);
+  cr.position.set(lotW([0, 0])[0] + 1.6 * SITE_S, 0, LOT_Z1 - 1.6 * SITE_S);   // 延平路那條地界的另一端（畫面左前方）
+  cr.rotation.y = -Math.PI / 4;
+  outer.add(cr);
   return outer;
 }
 
