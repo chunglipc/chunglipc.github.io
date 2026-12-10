@@ -1183,9 +1183,12 @@ function buildOldChurch() {
       .forEach(([x, z]) => block(g, box(0.4, BY - H, 0.4), BEAM, [x, H + (BY - H) / 2 - 0.25, z], { edges: false })); }
 
   // 靠停車場那面山牆：大白牆上紅框直書標語（2010 年小會決議漆上），一樓是拉下鐵捲門的店面
-  { const sw = D - 0.6, sh = H - GF - 0.4;
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshLambertMaterial({ map: endSignTexture(sw, sh) }));
-    sign.rotation.y = -Math.PI / 2; sign.position.set(X0 - 0.03, GF + 0.2 + sh / 2, cz); g.add(sign);
+  { const sw = D - 0.6, sh = H - GF - 0.1;                                  // 整面牆：一樓店面雨遮以上到女兒牆下
+    const fh = sh - 0.5, fw = fh / 1.25;                                    // 紅框直立，上貼女兒牆、下貼雨遮
+    const frame = { x: sw - fw - 0.5, y: 0.3, w: fw, h: fh };                // 靠延平路那側只留一窄條白牆
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshLambertMaterial({ map: endSignTexture(sw, sh, frame) }));
+    sign.rotation.y = -Math.PI / 2; sign.position.set(X0 - 0.03, GF + sh / 2, cz); g.add(sign);
+    block(g, box(0.6, 0.18, sw), 0xcfcac0, [X0 - 0.3, GF - 0.05, cz], { soft: true });   // 店面雨遮
     [[-4.4, 3.2], [-0.6, 3.2]].forEach(([z, w]) => block(g, box(0.1, GF - 0.9, w), 0xa89f92, [X0 - 0.05, (GF - 0.9) / 2, z], { edges: false, shadow: false })); }
 
   // ---------- 鐘塔：站在街角截角上，正面斜 45° 朝路口（寬約 5 公尺＝截角長度） ----------
@@ -1246,28 +1249,30 @@ function buildOldChurch() {
 
 /* 鐘塔正面貼圖（寬 W × 高 12 單位，從地面 5 起）：
    五扇尖拱彩繪玻璃、紅色直書「中壢教會」、上方三條鏤空飾板 */
-/* 舊堂靠停車場那面山牆的標語（街景）：白底紅框，紅色直書由右往左「神愛世人，」「耶穌愛你。」，左下小字「中壢基督長老教會」 */
-function endSignTexture(W, H) {
-  const S = 64, c = document.createElement('canvas');
+/* 舊堂靠停車場那面山牆的標語（街景照片）：整面米白牆，靠延平路那側一個直立紅框（粗紅線＋細內線、小圓角），
+   框內紅色直書由右往左：「神愛世人，」從框頂排到約七成高、「耶穌愛你。」從約三成高排到近底，左邊一行小字「中壢基督長老教會」。
+   W×H 是整面牆（公尺），f 是紅框 {x, y, w, h}（公尺，從左上量）；畫布每公尺像素相同，字不會被拉扁 */
+function endSignTexture(W, H, f) {
+  const S = 80, c = document.createElement('canvas');
   c.width = Math.round(W * S); c.height = Math.round(H * S);
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#f1efe9'; ctx.fillRect(0, 0, c.width, c.height);
-  const bx = c.width * 0.08, by = c.height * 0.04, bw = c.width * 0.84, bh = c.height * 0.92;
-  ctx.fillStyle = '#fbfaf6'; ctx.fillRect(bx, by, bw, bh);
-  ctx.strokeStyle = '#c0322b'; ctx.lineWidth = S * 0.22; ctx.strokeRect(bx, by, bw, bh);
-  ctx.fillStyle = '#c0322b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  // 大字兩行幾乎撐滿紅框內高（使用者標註），由右往左；左邊一行小字
-  const big = Math.min(bw * 0.15, bh / 7.4);
-  ctx.font = `900 ${big}px "Noto Serif TC", "Noto Sans TC", serif`;
-  ctx.strokeStyle = '#c0322b'; ctx.lineJoin = 'round';
-  const col = (txt, x, y0, step) => [...txt].forEach((ch, i) => { ctx.lineWidth = step * 0.07; ctx.strokeText(ch, x, y0 + i * step); ctx.fillText(ch, x, y0 + i * step); });
-  col('神愛世人', bx + bw * 0.76, by + bh * 0.1, big * 1.04);
-  ctx.fillText('，', bx + bw * 0.76 + big * 0.5, by + bh * 0.1 + big * 3.95);
-  col('耶穌愛你', bx + bw * 0.53, by + bh * 0.17, big * 1.04);
-  ctx.fillText('。', bx + bw * 0.53, by + bh * 0.17 + big * 4.2);
-  const sm = big * 0.36;
-  ctx.font = `900 ${sm}px "Noto Serif TC", "Noto Sans TC", serif`;
-  col('中壢基督長老教會', bx + bw * 0.3, by + bh * 0.25, sm * 1.08);
+  ctx.fillStyle = '#eeebe4'; ctx.fillRect(0, 0, c.width, c.height);
+  const bx = f.x * S, by = f.y * S, bw = f.w * S, bh = f.h * S;
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+  ctx.fillStyle = '#f7f5ef'; rr(bx, by, bw, bh, bw * 0.03); ctx.fill();
+  ctx.strokeStyle = '#c4302a'; ctx.lineWidth = bw * 0.028; rr(bx, by, bw, bh, bw * 0.03); ctx.stroke();
+  ctx.lineWidth = bw * 0.006; const ins = bw * 0.035; rr(bx + ins, by + ins, bw - 2 * ins, bh - 2 * ins, bw * 0.02); ctx.stroke();
+  ctx.fillStyle = '#c4302a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  const FONT = '"Noto Serif TC", "Noto Sans TC", serif';
+  const col = (txt, fx, fy0, step, size) => { ctx.font = `700 ${size}px ${FONT}`; ctx.lineWidth = size * 0.015;
+    [...txt].forEach((ch, i) => { const x = bx + bw * fx, y = by + bh * (fy0 + i * step); ctx.strokeText(ch, x, y); ctx.fillText(ch, x, y); }); };
+  const big = Math.min(bh * 0.15, bw * 0.24), stepB = 0.158;              // 照片量的：每字約框高 15.5%
+  col('神愛世人', 0.72, 0.13, stepB, big);
+  col('，', 0.72 + big / bw * 0.25, 0.13 + stepB * 3.75, 0, big);
+  col('耶穌愛你', 0.42, 0.28, stepB, big);
+  col('。', 0.42, 0.28 + stepB * 3.8, 0, big);
+  col('中壢基督長老教會', 0.17, 0.42, 0.064, big * 0.36);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
