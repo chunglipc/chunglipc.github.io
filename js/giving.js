@@ -101,7 +101,7 @@
       if (!pct) throw new Error('no fund');
       $('gv-fund-pct').textContent = pct + '%';
       requestAnimationFrame(() => ($('gv-fund-bar').style.width = Math.min(100, pct) + '%'));
-      $('gv-fund-txt').innerHTML = `已籌得 NT$ ${fmt(Number(raised))}，尚需 NT$ ${left}${date ? `（${date}週報）` : ''}。<a href="rebuild.html">看建堂計劃 →</a>`;
+      $('gv-fund-txt').innerHTML = `已籌得 NT$ ${fmt(Number(raised))}，尚需 NT$ ${left}${date ? `（${date}週報）` : ''}。<a href="rebuild.html">看建堂計畫 →</a>`;
     }).catch(() => {
       $('gv-fund-txt').innerHTML = '<a href="rebuild.html">看建堂進度 →</a>';
     });

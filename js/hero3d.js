@@ -78,7 +78,7 @@ const MODES = {
     spots: [
       { id: 'A', pos: [-59, 18, 15], en: 'TEMPORARY HALL', zh: '臨時會堂', desc: '重建期間，主日禮拜在第一銀行大樓 6 樓的臨時會堂舉行。', href: 'worship.html', cta: '聚會資訊' },
       { id: 'B', pos: [-62, 2, 21], en: 'ADDRESS', zh: '中平路 155 號', desc: '桃園市中壢區中平路 155 號 6 樓（第一銀行大樓）。', href: 'visit.html', cta: '交通資訊' },
-      { id: 'C', pos: [-8, 2, -12], en: 'REBUILD', zh: '原址重建中', desc: '舊堂原址正在重建新堂。邀請你一同為建堂禱告、奉獻與參與。', href: 'rebuild.html', cta: '建堂計劃' },
+      { id: 'C', pos: [-8, 2, -12], en: 'REBUILD', zh: '原址重建中', desc: '舊堂原址正在重建新堂。邀請你一同為建堂禱告、奉獻與參與。', href: 'rebuild.html', cta: '建堂計畫' },
       { id: 'D', pos: [-25, 2, 10], en: 'SINCE 2025.11', zh: '2025 年 11 月起', desc: '2025 年 10 月 26 日惜別感恩禮拜，11 月 2 日起改在臨時會堂聚會。', href: 'news.html', cta: '最新消息' },
       { id: 'E', pos: [-50, 1, 22], en: 'VISIT', zh: '來教會', desc: '第一次來？從中平路 155 號第一銀行大樓上 6 樓，歡迎你來。', href: 'visit.html', cta: '第一次來看這裡' },
     ],
@@ -92,7 +92,7 @@ const MODES = {
       { id: 'A', pos: [24, 4, -26], en: 'OPEN DOOR', zh: '廣傳福音的平台', desc: '向社區打開大門，讓未信者進入上帝的家。', href: 'worship.html', cta: '聚會資訊' },
       { id: 'B', pos: [22.5, 13, -8], en: 'SERVE', zh: '服務共好的中心', desc: '結合托育、日照等事工，關懷社區、回應需要。', href: 'groups.html', cta: '認識事工' },
       { id: 'C', pos: [21.5, 32, -16], en: 'DISCIPLE', zh: '培育門徒的搖籃', desc: '使信徒在真理中紮根，生命不斷成長。', href: 'groups.html#ministry', cta: '課程與小組' },
-      { id: 'D', pos: [13.2, 54, -33], en: 'REBUILD', zh: '同心建造・代代蒙福', desc: '第一階段奉獻目標 1 億 7 千萬元。邀請你一同為建堂禱告、奉獻與參與。', href: 'rebuild.html', cta: '建堂計劃' },
+      { id: 'D', pos: [13.2, 54, -33], en: 'REBUILD', zh: '同心建造・代代蒙福', desc: '第一階段奉獻目標 1 億 7 千萬元。邀請你一同為建堂禱告、奉獻與參與。', href: 'rebuild.html', cta: '建堂計畫' },
       { id: 'E', pos: [13.2, 46, -6], en: 'PRAY', zh: '禱告 144', desc: '一人一時段，齊心為主站立。認領禱告時段，為建堂與教會守望。', href: 'prayer.html', cta: '進入禱告 144' },
     ],
   },

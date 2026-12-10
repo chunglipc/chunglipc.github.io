@@ -9,7 +9,7 @@
 
 - 08:30 台語禮拜（Taiwanese）
 - 10:15 華語禮拜（Mandarin）
-- 地址：桃園市中壢區中平路155號6樓（重建期間臨時會堂，第一銀行大樓 6 樓）
+- 地址：桃園市中壢區中平路 155 號 6 樓（重建期間臨時會堂，第一銀行大樓 6 樓）
 - 電話：(03) 422-4354、(03) 427-1863
 - Email：chungli.pc@msa.hinet.net
 
@@ -27,7 +27,7 @@
 - [關於我們](__SITE__/about.html)
 - [教會歷史](__SITE__/history.html)
 - [壢歷在目：138 週年歷史策展](__SITE__/exhibition.html)
-- [建堂計劃](__SITE__/rebuild.html)
+- [建堂計畫](__SITE__/rebuild.html)
 - [相簿](__SITE__/photos.html)
 - [奉獻](__SITE__/giving.html)
 

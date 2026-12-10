@@ -6,7 +6,7 @@
 const CHURCH = {
   name: '中壢長老教會',
   en: 'CHUNGLI PRESBYTERIAN CHURCH',
-  address: '桃園市中壢區中平路155號6樓',
+  address: '桃園市中壢區中平路 155 號 6 樓',
   addressNote: '重建期間臨時會堂（第一銀行大樓 6 樓）',
   phone: '(03) 422-4354',
   email: 'chungli.pc@msa.hinet.net',
@@ -29,7 +29,7 @@ const NAV_GROUPS = [
     { href: 'about.html',   label: '關於我們' },
     { href: 'history.html', label: '教會歷史' },
     { href: 'exhibition.html', label: '壢歷在目' },
-    { href: 'rebuild.html', label: '建堂計劃' },
+    { href: 'rebuild.html', label: '建堂計畫' },
   ] },
   { label: '聚會', items: [
     { href: 'visit.html',   label: '第一次來' },

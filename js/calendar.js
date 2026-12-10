@@ -44,7 +44,7 @@ if (window.CHURCH_NEWS) {
     EVENTS.push({ title: i.title, start: i.start, end: i.end || undefined, cat: 'special', place: i.place, url: `news.html#${i.id}` }));
 }
 
-const PLACE = '桃園市中壢區中平路155號6樓（臨時會堂）';
+const PLACE = '桃園市中壢區中平路 155 號 6 樓（臨時會堂）';
 
 const el = document.getElementById('calendar');
 if (el && window.FullCalendar) {
