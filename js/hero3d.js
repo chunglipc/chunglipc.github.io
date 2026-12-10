@@ -1196,26 +1196,29 @@ function buildOldChurch() {
   // ---------- 鐘塔：站在街角截角上，正面斜 45° 朝路口（寬約 5 公尺＝截角長度） ----------
   const tw = new THREE.Group();
   const TD = 2.6, CW = 3.2, SW = 0.9, LOW = 10.8;                        // 塔身厚、中央塔寬、側尖塔寬、下段高
-  const gable = (w, h, peak) => {                                        // 山形頂的正面輪廓，往 x 方向擠出
-    const s = new THREE.Shape();
-    s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(0, h + peak); s.lineTo(-w / 2, h); s.closePath();
-    const geo = new THREE.ExtrudeGeometry(s, { depth: TD, bevelEnabled: false });
-    geo.rotateY(Math.PI / 2);                                            // 擠出方向轉成 +x，寬度沿 -z
-    geo.translate(-TD / 2, 0, 0);
+  const CH = 6.2, SH = 1.2;                                              // 中央塔、側尖塔在下段以上的牆高
+  const pyramid = (w, d, h) => {                                         // 四稜錐頂：底面 d（x）× w（z），尖端在正中
+    const geo = new THREE.ConeGeometry(Math.SQRT1_2, h, 4, 1);
+    geo.rotateY(Math.PI / 4); geo.scale(d, 1, w); geo.translate(0, h / 2, 0);
     return geo;
   };
   const front = TD / 2 + 0.02;
-  // 下段（含兩側）
-  block(tw, box(TD, LOW, CW + SW * 2), CREAM, [0, LOW / 2, 0]);
-  // 中央高塔＋山形頂（頂點約 19）
-  block(tw, gable(CW, 6.2, 2), CREAM, [0, LOW, 0]);
+  // 塔身：下段＋兩側尖塔＋中央高塔做成一整塊（正面輪廓往 x 擠出），正面不會有橫的分界線
+  { const W2 = CW / 2 + SW, sh = new THREE.Shape();
+    sh.moveTo(-W2, 0); sh.lineTo(W2, 0); sh.lineTo(W2, LOW + SH); sh.lineTo(CW / 2, LOW + SH); sh.lineTo(CW / 2, LOW + CH);
+    sh.lineTo(-CW / 2, LOW + CH); sh.lineTo(-CW / 2, LOW + SH); sh.lineTo(-W2, LOW + SH); sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: TD, bevelEnabled: false });
+    geo.rotateY(Math.PI / 2); geo.translate(-TD / 2, 0, 0);
+    block(tw, geo, CREAM, [0, 0, 0]); }
+  // 中央高塔四稜錐頂（頂點約 19）
+  block(tw, pyramid(CW, TD, 2), CREAM, [0, LOW + CH, 0]);
   // 大十字架
   block(tw, box(0.4, 4.3, 0.4), CROSS_RED, [0, 19 + 2.15, 0]);   // 中央大十字架：夜裡亮紅燈
   block(tw, box(0.4, 0.4, 1.8), CROSS_RED, [0, 21.9, 0]);
   // 兩側細尖塔＋白十字＋小飾板
   [-1, 1].forEach(s => {
     const z = s * (CW / 2 + SW / 2);
-    block(tw, gable(SW, 1.2, 0.6), CREAM, [0, LOW, z]);
+    block(tw, pyramid(SW, TD, 0.6), CREAM, [0, LOW + SH, z]);   // 側尖塔四稜錐頂
     block(tw, box(0.2, 1.4, 0.2), 0xffffff, [0, LOW + 1.8 + 0.7, z]);
     block(tw, box(0.2, 0.2, 0.8), 0xffffff, [0, LOW + 2.6, z]);
     block(tw, box(0.05, 0.5, 0.5), 0x9b4a32, [front, LOW + 0.6, z], { soft: true, shadow: false });
