@@ -1077,7 +1077,7 @@ function campus(g, { shared = true, withB = true } = {}) {   // shared：二、�
     block(g, box(r.x1 - r.x0, HB, r.z1 - r.z0), EDU, [(r.x0 + r.x1) / 2, HB / 2, (r.z0 + r.z1) / 2]));
   if (withB) { const r = oldRect(14.1, 17.1, 9.9, 12.9);
     block(g, box(r.x1 - r.x0, 14.8, r.z1 - r.z0), 0x8f8d88, [(r.x0 + r.x1) / 2, 7.4, (r.z0 + r.z1) / 2]);   // 深色樓梯／電梯間
-    const y = oldRect(14.3, 31.3, 9.9, 21.5);                                                               // 兩翼之間的中庭：綠色地坪
+    const y = oldRect(14.3, 31.3, 9.9, 27.43);                                                               // 兩翼之間的中庭：綠色地坪
     block(g, box(y.x1 - y.x0, 0.06, y.z1 - y.z0), 0x8fb79a, [(y.x0 + y.x1) / 2, 0.06, (y.z0 + y.z1) / 2], { edges: false, shadow: false }); }
   // 第三代：B 棟、C 棟頂樓搭一整片白色鐵皮棚（跟牧師館綠色棚子一樣，只有細柱和上面的浪板，四周不圍牆）
   if (withB) {
@@ -1088,7 +1088,7 @@ function campus(g, { shared = true, withB = true } = {}) {   // shared：二、�
     const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: false });
     geo.rotateX(-Math.PI / 2);
     block(g, geo, 0xf8f8f5, [0, HB + CH, 0], { soft: true });
-    { const r = oldRect(33.5, 38.5, 5.5, 12.5);                        // 右半邊棚頂上凸起的一個方盒（空拍）
+    { const r = oldRect(33.5, 37.2, 8.3, 11.8);                        // 棚頂上凸起的方盒（大小依使用者標註）
       block(g, box(r.x1 - r.x0, 1.0, r.z1 - r.z0), 0xf8f8f5, [(r.x0 + r.x1) / 2, HB + CH + 0.56, (r.z0 + r.z1) / 2], { soft: true }); }
     // 細柱：沿棚子外緣約每 3.5 公尺一根
     for (let i = 0; i < L.length; i++) {
@@ -1161,7 +1161,7 @@ function buildOldChurch() {
 
   // 屋頂：女兒牆（後側較高）＋米褐色平屋頂，最後一跨同高
   block(g, box(RX - X0 - 0.6, 0.1, D - 1.2), ROOF, [(X0 + RX) / 2, H + 0.05, cz], { soft: true, shadow: false });
-  block(g, box(X1 - RX + 0.3, 0.1, ZC - Z0 - 0.6), GREEN, [(RX + X1) / 2 - 0.15, H + 0.05, (Z0 + ZC) / 2], { soft: true, shadow: false });   // 鐘塔那端一條綠色屋面（空拍）
+  block(g, box(X1 - RX + 0.3, 0.7, ZC - Z0 - 0.6), GREEN, [(RX + X1) / 2 - 0.15, H + 0.35, (Z0 + ZC) / 2], { soft: true });   // 鐘塔那端一條綠色屋面：凸起到跟旁邊女兒牆一樣高
   block(g, box(RX - X0, 0.7, 0.4), GRAY, [bx, H + 0.35, Z1 - 0.2]);
   block(g, box(L, 1.6, 0.5), CONCRETE, [cx, H + 0.8, Z0 + 0.25]);
   block(g, box(0.4, 0.7, D), GRAY, [X0 + 0.2, H + 0.35, cz]);
@@ -1172,13 +1172,14 @@ function buildOldChurch() {
   block(g, new THREE.CylinderGeometry(0.9, 0.9, 1.4, 12), 0xb8b8b4, [-13, H + 0.4, -4], { soft: true });
   block(g, new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xb8b8b4, [-13, H + 1.1, -4], { soft: true });
 
-  // 屋頂靠鐘塔那頭架高的斜向框架（空拍：鐘塔腳下斜拉到延平路側、再斜到後側）
+  // 屋頂靠鐘塔那頭架高的三角形框架（使用者標註）
   { const BEAM = 0xcfc8b8, BY = H + 1.0;
     const beam = ([x0, z0], [x1, z1]) => { const len = Math.hypot(x1 - x0, z1 - z0);
       const m = block(g, box(len, 0.55, 0.5), BEAM, [(x0 + x1) / 2, BY, (z0 + z1) / 2], { soft: true }); m.rotation.y = -Math.atan2(z1 - z0, x1 - x0); };
-    const T = [6.2, 4.6], P = [-3.5, 5.8], Q = [5.8, -5.6];
-    beam(T, P); beam(P, Q); beam(T, [6.2, -1.5]);
-    [T, P, Q, [6.2, -1.5], [(T[0] + P[0]) / 2, (T[1] + P[1]) / 2], [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2]]
+    // 小三角形：兩個角在鐘塔那端（靠延平路角落、約一半深），尖端沿延平路側往裡約 5 公尺
+    const T = [5.9, 5.9], Q = [5.9, -0.3], P = [0.9, 5.9];
+    beam(T, P); beam(P, Q); beam(T, Q);
+    [T, P, Q]
       .forEach(([x, z]) => block(g, box(0.4, BY - H, 0.4), BEAM, [x, H + (BY - H) / 2 - 0.25, z], { edges: false })); }
 
   // 靠停車場那面山牆：大白牆上紅框直書標語（2010 年小會決議漆上），一樓是拉下鐵捲門的店面
@@ -1255,17 +1256,18 @@ function endSignTexture(W, H) {
   ctx.fillStyle = '#fbfaf6'; ctx.fillRect(bx, by, bw, bh);
   ctx.strokeStyle = '#c0322b'; ctx.lineWidth = S * 0.22; ctx.strokeRect(bx, by, bw, bh);
   ctx.fillStyle = '#c0322b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const big = Math.min(bw * 0.2, bh / 6.2);
+  // 大字兩行幾乎撐滿紅框內高（使用者標註），由右往左；左邊一行小字
+  const big = Math.min(bw * 0.2, bh / 6.15);
   ctx.font = `900 ${big}px "Noto Serif TC", "Noto Sans TC", serif`;
   ctx.strokeStyle = '#c0322b'; ctx.lineJoin = 'round';
   const col = (txt, x, y0, step) => [...txt].forEach((ch, i) => { ctx.lineWidth = step * 0.07; ctx.strokeText(ch, x, y0 + i * step); ctx.fillText(ch, x, y0 + i * step); });
-  col('神愛世人', bx + bw * 0.72, by + bh * 0.13, big * 1.02);
-  ctx.fillText('，', bx + bw * 0.72 + big * 0.35, by + bh * 0.13 + big * 3.75);
-  col('耶穌愛你', bx + bw * 0.46, by + bh * 0.24, big * 1.02);
-  ctx.fillText('。', bx + bw * 0.46, by + bh * 0.24 + big * 4.05);
-  const sm = big * 0.34;
+  col('神愛世人', bx + bw * 0.76, by + big * 0.78, big * 1.04);
+  ctx.fillText('，', bx + bw * 0.76 + big * 0.5, by + big * 4.75);
+  col('耶穌愛你', bx + bw * 0.53, by + big * 1.25, big * 1.04);
+  ctx.fillText('。', bx + bw * 0.53, by + big * 5.45);
+  const sm = big * 0.36;
   ctx.font = `900 ${sm}px "Noto Serif TC", "Noto Sans TC", serif`;
-  col('中壢基督長老教會', bx + bw * 0.2, by + bh * 0.36, sm * 1.08);
+  col('中壢基督長老教會', bx + bw * 0.27, by + big * 1.6, sm * 1.08);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
