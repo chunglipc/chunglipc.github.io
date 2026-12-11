@@ -1535,23 +1535,12 @@ function buildCity(world, osm) {
     if (!lv && Math.hypot(mx - HALL_C[0], mz - HALL_C[1]) < 32 * S) h = Math.min(h, 4 * 3.3 * S);
     // 緊貼大樓的鄰棟（不論樓層）壓到 5 層，6 樓那圈每一面都不會被擋到
     if (p.some(v => segDist(v, HALL_A, HALL_B) < 14 * S)) h = Math.min(h, 5 * 3.3 * S - 0.05);
-    // 舊堂靠停車場那面山牆西側的大樓（屋頂是停車場）：4 層樓。使用者畫的實際外緣：
-    //   臨延平路那面往內退（約到山牆深度三分之一處），貼近教會那一小段再往內折一點，
-    //   前面到街上是空地，路過的人看得到山牆標語；靠教會那側幾乎貼著，只留一條細縫
+    // 舊堂靠停車場那面山牆西側的大樓（屋頂是停車場）：4 層樓。使用者畫的綠線：
+    //   臨延平路那面從山牆角一路直直的，約在山牆深度一半前一點；前面到街上是空地，路過的人看得到標語；
+    //   靠教會那側幾乎貼著，只留一條細縫
     if (mx < SIGN_A[0] && mx > SIGN_A[0] - 25 && mz > SIGN_A[1] - 15 && mz < SIGN_B[1] + 2) {
       h = 4 * 3.3 * S;
-      const DZ = SIGN_B[1] - SIGN_A[1], ZR = SIGN_A[1] + 0.34 * DZ, ZJ = SIGN_A[1] + 0.2 * DZ;
-      const xj = SIGN_A[0] - 1.5, GAP = 0.4 * S;
-      p = clip(p, 1, ZR, true);
-      const q = [];
-      p.forEach((a, i) => {
-        const b = p[(i + 1) % p.length]; q.push(a);
-        if ((a[0] - xj) * (b[0] - xj) < 0) {
-          const t = (xj - a[0]) / (b[0] - a[0]), z = a[1] + (b[1] - a[1]) * t;
-          if (b[0] > xj) q.push([xj, z], [xj, Math.min(z, ZJ)]); else q.push([xj, Math.min(z, ZJ)], [xj, z]);
-        }
-      });
-      p = q.map(([x, z]) => [Math.min(x, SIGN_A[0] - GAP), x > xj ? Math.min(z, ZJ) : z]);
+      p = clip(p, 1, SIGN_A[1] + 0.46 * (SIGN_B[1] - SIGN_A[1]), true).map(([x, z]) => [Math.min(x, SIGN_A[0] - 0.4 * S), z]);
     }
     p = mz < (zNear + zFar) / 2 ? clip(p, 1, zNear, true) : clip(p, 1, zFar, false);
     if (p.length < 3) return;
