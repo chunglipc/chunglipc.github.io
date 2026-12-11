@@ -274,16 +274,24 @@ async function init(root) {
   controls.minPolarAngle = 0.75;
   controls.maxPolarAngle = 1.2;
   controls.autoRotate = !reduce;
-  controls.autoRotateSpeed = 0.6;
+  controls.autoRotateSpeed = 0.8;                  // 約 75 秒轉一圈
   renderer.domElement.style.touchAction = 'pan-y'; // 手機上下滑仍可捲動頁面，左右滑旋轉
 
   let userTouched = false;
   let interacting = false;
+  // 沒人操作 3 秒後自動慢慢環繞（拖曳、滾輪、雙指縮放、切換年代都會先停下；減少動態偏好不轉）
+  let idleT = 0;
+  const idle = () => {
+    clearTimeout(idleT);
+    if (reduce) return;
+    idleT = setTimeout(() => { if (interacting || tween || grow) return idle(); controls.autoRotate = true; loop.kick(); }, 3000);
+  };
+  const hold = () => { clearTimeout(idleT); controls.autoRotate = false; };
   controls.addEventListener('start', () => {
-    userTouched = true; controls.autoRotate = false; interacting = true;
+    userTouched = true; hold(); interacting = true;
     root.classList.add('is-dragging'); loop.kick();
   });
-  controls.addEventListener('end', () => { interacting = false; root.classList.remove('is-dragging'); loop.kick(); });
+  controls.addEventListener('end', () => { interacting = false; root.classList.remove('is-dragging'); idle(); loop.kick(); });
 
   /* ---------- 熱點（A～E 先暫停顯示；內容準備好後把 SHOW_SPOTS 改回 true，並拿掉 index.html 的 Area 按鈕 hidden） ---------- */
   const SHOW_SPOTS = false;
@@ -362,6 +370,7 @@ async function init(root) {
     const outs = a.filter(m => !b.includes(m) && !fade?.includes(m)), ins = b.filter(m => !a.includes(m) && !fade?.includes(m));
     if (fade) { fadePrep(fade[0], true); fadePrep(fade[1], true); fade[1].scale.y = 1; setOpacity(fade[1], 0); fade[1].visible = true; }
     ins.forEach(m => { m.visible = true; m.scale.y = 0.001; });
+    hold();
     mode = next;
     temp.hl.visible = next === 'temp';
     lot.visible = next !== 'first';                  // 第一代：現代街道與地界鋪面隱藏，周圍現代建築留著對照
@@ -448,7 +457,7 @@ async function init(root) {
         const e = 1 - Math.pow(1 - k, 3);
         tween.sph.theta = tween.from + (tween.to - tween.from) * e;
         camera.position.setFromSpherical(tween.sph).add(controls.target);
-        if (k === 1) tween = null;
+        if (k === 1) { tween = null; if (!controls.autoRotate) idle(); }
         busy = 2;
       }
       if (grow) {
@@ -469,7 +478,7 @@ async function init(root) {
         if (k === 1) {
           grow.outs.forEach(m => { m.visible = false; });
           if (grow.fade) { grow.fade[0].visible = false; fadePrep(grow.fade[0], false); fadePrep(grow.fade[1], false); }
-          grow = null; pinLayer.classList.remove('hide'); }
+          grow = null; pinLayer.classList.remove('hide'); idle(); }
         busy = 2;
       }
       // 橘色箭頭上下浮動：只在自動旋轉時（停下來就不必一直重畫）
