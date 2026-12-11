@@ -564,11 +564,12 @@ function buildXmasTree() {
   const table = new THREE.Mesh(new THREE.BoxGeometry(1, 0.9, 3), new THREE.MeshLambertMaterial({ color: 0xc8322b }));
   table.position.y = 0.45; table.castShadow = true;
   tb.add(table);
-  const wax = new THREE.MeshLambertMaterial({ color: 0xf4efe2 }), fireMat = new THREE.MeshBasicMaterial({ color: 0xffc13a });
+  // 蠟燭顏色（從中庭看過去由左到右：紫、紫、白、粉紅、紫；陣列第 0 根在右邊）
+  const WAX = [0x6b3fa0, 0xe88fb4, 0xf5f2ea, 0x6b3fa0, 0x6b3fa0].map(c => new THREE.MeshLambertMaterial({ color: c })), fireMat = new THREE.MeshBasicMaterial({ color: 0xffc13a });
   const flames = [];
   for (let i = 0; i < 5; i++) {
     const z = -1.1 + i * 0.55, h = 0.45 + (i % 2) * 0.12;
-    const cd = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, h, 8), wax);
+    const cd = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, h, 8), WAX[i]);
     cd.position.set(0, 0.9 + h / 2, z); tb.add(cd);
     const fl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), fireMat);
     fl.position.set(0, 0.9 + h + 0.14, z); fl.scale.set(0.8, 1.6, 0.8); tb.add(fl); flames.push(fl);
