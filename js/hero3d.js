@@ -1185,8 +1185,8 @@ function buildOldChurch() {
 
   // ---------- 鐘塔：站在街角截角上，正面斜 45° 朝路口（寬約 5 公尺＝截角長度） ----------
   const tw = new THREE.Group();
-  const TD = 2.6, CW = 3.2, SW = 0.9, LOW = 10.8;                        // 塔身厚、中央塔寬、側尖塔寬、下段高
-  const CH = 6.2, SH = 1.2;                                              // 中央塔、側尖塔在下段以上的牆高
+  const TD = 2.6, CW = 3.2, SW = 0.9, LOW = 10.8;                        // 塔身厚、中央塔寬、側翼寬、下段高
+  const CH = 6.2;                                                        // 中央塔在下段以上的牆高
   const pyramid = (w, d, h) => {                                         // 四稜錐頂：底面 d（x）× w（z），尖端在正中
     const geo = new THREE.ConeGeometry(Math.SQRT1_2, h, 4, 1);
     geo.rotateY(Math.PI / 4); geo.scale(d, 1, w); geo.translate(0, h / 2, 0);
@@ -1205,16 +1205,25 @@ function buildOldChurch() {
   // 大十字架
   block(tw, box(0.4, 4.3, 0.4), CROSS_RED, [0, 19 + 2.15, 0]);   // 中央大十字架：夜裡亮紅燈
   block(tw, box(0.4, 0.4, 1.8), CROSS_RED, [0, 21.9, 0]);
-  // 兩側細尖塔＋白十字＋小飾板
+  // 兩側尖塔（街景照片）：接近正方形的方柱，頂到中央塔飾板下緣前一點；正面比中央塔退約 0.35 m，
+  //   上段一扇方形彩繪玻璃（黃／綠／藍花窗），矮四稜錐頂＋細白十字
+  const rose = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    x.fillStyle = '#2f4f8f'; x.fillRect(0, 0, 64, 64);
+    x.fillStyle = '#d9b23a'; x.fillRect(4, 4, 56, 56);
+    x.fillStyle = '#3f8f5a'; x.beginPath(); x.arc(32, 32, 24, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#e8c94a'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; x.beginPath(); x.ellipse(32 + Math.cos(a) * 13, 32 + Math.sin(a) * 13, 7, 4, a, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#3a63b0'; x.beginPath(); x.arc(32, 32, 7, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#e9dcc6'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, 61, 61);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   [-1, 1].forEach(s => {
-    const z = s * (CW / 2 + SW / 2);
-    // 側尖塔：細柱（寬、深都只有側翼的一半，貼齊正面）＋四稜錐頂（空拍）
-    const PW = SW / 2, PD = TD / 2, px = TD / 2 - PD / 2;
-    block(tw, box(PD, SH, PW), CREAM, [px, LOW + SH / 2, z]);
-    block(tw, pyramid(PW, PD, 0.6), CREAM, [px, LOW + SH, z]);
-    block(tw, box(0.2, 1.4, 0.2), 0xffffff, [px, LOW + 1.8 + 0.7, z]);
-    block(tw, box(0.2, 0.2, 0.8), 0xffffff, [px, LOW + 2.6, z]);
-    block(tw, box(0.05, 0.35, 0.3), 0x9b4a32, [front, LOW + 0.6, z], { soft: true, shadow: false });
+    const PW = 0.95, PD = 1.05, PH = 2.5, z = s * (CW / 2 + 0.04 + PW / 2), pf = TD / 2 - 0.35, px = pf - PD / 2;
+    block(tw, box(PD, PH, PW), CREAM, [px, LOW + PH / 2, z]);
+    const capH = 0.6 * PW, top = LOW + PH + capH;
+    block(tw, pyramid(PW, PD, capH), CREAM, [px, LOW + PH, z]);
+    block(tw, box(0.12, 0.95, 0.12), 0xffffff, [px, top + 0.42, z]);
+    block(tw, box(0.12, 0.12, 0.7), 0xffffff, [px, top + 0.62, z]);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.75), new THREE.MeshLambertMaterial({ map: rose }));
+    win.rotation.y = Math.PI / 2; win.position.set(pf + 0.01, LOW + PH - 0.6, z); tw.add(win);
   });
   // 塔正面：彩繪玻璃、直書、飾板畫在一張貼圖上
   const face = new THREE.Mesh(new THREE.PlaneGeometry(CW - 0.4, 12), new THREE.MeshLambertMaterial({ map: towerTexture(CW - 0.4), transparent: true }));
