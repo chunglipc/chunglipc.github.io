@@ -74,7 +74,7 @@ const MODES = {
     view: 86, ty: 6, tall: 1.45,                   // tall：直式螢幕再拉遠（長條大樓要整個放得下）
     // 臨時會堂座標是 OSM 公尺：[往東, 高度, 往北]（原點＝延平路與中平路中心線交點，見 osmScene()）
     tc: 'mid',                                      // 取景中心：原址與第一銀行大樓中間
-    marker: [-62.4, 24, 14.7],                 // 中平路那頭（6 樓暖色那段）上方
+    marker: [-62.4, 26.6, 14.7],                 // 中平路那頭（6 樓暖色那段）上方
     spots: [
       { id: 'A', pos: [-59, 18, 15], en: 'TEMPORARY HALL', zh: '臨時會堂', desc: '重建期間，主日禮拜在第一銀行大樓 6 樓的臨時會堂舉行。', href: 'worship.html', cta: '聚會資訊' },
       { id: 'B', pos: [-62, 2, 21], en: 'ADDRESS', zh: '中平路 155 號', desc: '桃園市中壢區中平路 155 號 6 樓（第一銀行大樓）。', href: 'visit.html', cta: '交通資訊' },
@@ -744,7 +744,7 @@ function buildTempHall() {
   const TOP = [[6, 16], [15, 16], [15, 28], [6, 28]];               // 中平路那塊加蓋前段再高一層（邊緣和下面切齊；從中平路那段屋頂的後緣開始，不佔到那塊屋頂）
   // 中平路那塊加蓋：前段高一層，用側面 L 形一次擠出，上下兩層之間沒有分界線
   { const [a0, a1] = [UP1[0][0], UP1[1][0]], d0 = UP1[0][1], d1 = UP1[2][1], dT = TOP[2][1];
-    const yA = Y(7) + H1 + PAR, yB = Y(8) + H1 + PAR;
+    const yA = Y(7) + H1 + PAR, yB = Y(9) + H1 + PAR;                  // 最上層再加一層：前段一路拉高，同一塊擠出，沒有分界線
     const prof = new THREE.Shape([[d0, Y(7)], [d1, Y(7)], [d1, yA], [dT, yA], [dT, yB], [d0, yB]].map(([d, y]) => new THREE.Vector2(d, y)));
     const geo = new THREE.ExtrudeGeometry(prof, { depth: a1 - a0, bevelEnabled: false });
     const O = at(0, 0), A = at(1, 0), D = at(0, 1);
