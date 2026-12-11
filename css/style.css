@@ -100,7 +100,7 @@ a { color: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .brand-mark { width: 34px; height: 34px; flex: none; overflow: visible; }
-.brand-fire { transform-origin: 50% 62%; transform-box: fill-box; }
+.brand-fire { transform-origin: 50% 72%; transform-box: fill-box; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .brand:hover .brand-fire, .brand:focus-visible .brand-fire { filter: url(#pct-fire) drop-shadow(0 0 3px #ff8a2a); animation: brand-fire .5s ease-in-out infinite alternate; }
 }

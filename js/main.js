@@ -59,7 +59,7 @@ const ICON = {
   line:      svg('<path d="M12 2.5C6.2 2.5 1.5 6.3 1.5 11c0 4.2 3.7 7.7 8.8 8.4.3.1.8.2.9.5.1.3.1.7 0 1l-.2.9c0 .3-.2 1 .9.6 1.1-.5 6-3.5 8.2-6.1 1.5-1.6 2.3-3.4 2.3-5.3 0-4.7-4.7-8.5-10.4-8.5zM8 13.6H5.9a.6.6 0 0 1-.6-.6V8.8a.6.6 0 0 1 1.2 0v3.6H8a.6.6 0 0 1 0 1.2zm2.2-.6a.6.6 0 0 1-1.2 0V8.8a.6.6 0 0 1 1.2 0zm5 0a.6.6 0 0 1-1.1.4l-2.1-2.9V13a.6.6 0 0 1-1.2 0V8.8a.6.6 0 0 1 1.1-.4l2.1 2.9V8.8a.6.6 0 0 1 1.2 0zm3.4-2.7a.6.6 0 0 1 0 1.2H17v.9h1.6a.6.6 0 0 1 0 1.2h-2.2a.6.6 0 0 1-.6-.6V8.8a.6.6 0 0 1 .6-.6h2.2a.6.6 0 0 1 0 1.2H17v.9z"/>', true),
 };
 
-/* 台灣基督長老教會會徽（焚而不燬）：黑色底圖＋橘色火焰層；滑鼠移上去火焰會晃動 */
+/* 台灣基督長老教會會徽（焚而不燬）：荊棘底下墊一層火焰圖、上面是原本的黑色會徽；滑鼠移上去火焰會晃動 */
 const PIXEL_CROSS = `
 <svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true">
   <defs>
@@ -71,8 +71,8 @@ const PIXEL_CROSS = `
       <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
   </defs>
-  <image href="media/logo-pct.png" width="128" height="128"/>
   <image class="brand-fire" href="media/logo-pct-flame.png" width="128" height="128"/>
+  <image href="media/logo-pct.png" width="128" height="128"/>
 </svg>`;
 
 function renderHeader() {
