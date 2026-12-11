@@ -1174,17 +1174,6 @@ function buildOldChurch() {
   block(g, new THREE.CylinderGeometry(0.9, 0.9, 1.4, 12), 0xb8b8b4, [-13, H + 0.4, -4], { soft: true });
   block(g, new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xb8b8b4, [-13, H + 1.1, -4], { soft: true });
 
-  // 屋頂架高的斜向框架（空拍正射＋空拍影片）：
-  //   長斜梁從延平路側（離鐘塔端約 11 m）斜跨屋頂到鐘塔端靠中庭那角；
-  //   沿延平路側一支縱梁從鐘塔接到長斜梁起點；另一支從鐘塔斜伸到屋頂中間、跟長斜梁交叉
-  { const BEAM = 0xcfc8b8, BY = H + 1.2, BT = 0.6;
-    const beam = ([x0, z0], [x1, z1]) => { const len = Math.hypot(x1 - x0, z1 - z0);
-      const m = block(g, box(len, BT, BT), BEAM, [(x0 + x1) / 2, BY, (z0 + z1) / 2], { soft: true }); m.rotation.y = -Math.atan2(z1 - z0, x1 - x0); };
-    const C = [-0.9, 6.3], B = [9.2, -4.7], A = [8.4, 6.3], D = [4.4, -1.1];
-    beam(C, B); beam(C, A); beam(A, D);
-    [C, B, D, [(C[0] + B[0]) / 2, (C[1] + B[1]) / 2], [(C[0] + A[0]) / 2, C[1]]]
-      .forEach(([x, z]) => block(g, box(0.45, BY - H, 0.45), BEAM, [x, H + (BY - H) / 2 - 0.3, z], { edges: false })); }
-
   // 靠停車場那面山牆：大白牆上紅框直書標語（2010 年小會決議漆上），一樓是拉下鐵捲門的店面
   { const sw = D - 0.6, sh = H - GF - 0.1;                                  // 整面平牆（米白）：一樓店面雨遮以上到女兒牆下
     const fh = sh - 0.5, fw = fh / 1.25;                                    // 紅框直立，上貼女兒牆、下貼雨遮
