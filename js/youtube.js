@@ -82,7 +82,7 @@
           ${v.speaker ? `<p class="who">${v.speaker}</p>` : ''}
           <p class="when">${v.dateText}</p>
           <p class="acts">
-            <a class="btn primary" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a>
+            <a class="btn primary btn-yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${typeof ICON !== 'undefined' ? ICON.youtube : ''}在 YouTube 觀看 ↗</a>
           </p>
         </div>
       </div>`;

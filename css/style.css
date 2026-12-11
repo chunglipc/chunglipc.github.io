@@ -99,7 +99,12 @@ a { color: inherit; }
   box-shadow: 0 6px 30px rgba(0,0,0,.06);
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.brand-mark { width: 30px; height: 30px; flex: none; }
+.brand-mark { width: 34px; height: 34px; flex: none; overflow: visible; }
+.brand-fire { transform-origin: 50% 62%; transform-box: fill-box; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .brand:hover .brand-fire, .brand:focus-visible .brand-fire { filter: url(#pct-fire) drop-shadow(0 0 3px #ff8a2a); animation: brand-fire .5s ease-in-out infinite alternate; }
+}
+@keyframes brand-fire { from { transform: scale(1); opacity: .9; } to { transform: scale(1.035, 1.06); opacity: 1; } }
 .brand-text { line-height: 1.15; }
 .brand-text strong { display: block; font-size: 17px; font-weight: 900; letter-spacing: .04em; }
 .brand-text small { display: block; font-family: "Inter", sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .03em; color: var(--ink-soft); white-space: nowrap; }
@@ -2312,3 +2317,7 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   border: 0; background: #fff; color: #1d1712; font-size: 28px; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3);
 }
 @media (max-width: 700px) { .era-close { top: -18px; right: -4px; } }
+
+/* 「在 YouTube 觀看」按鈕前的 YouTube 圖示 */
+.btn-yt { gap: 10px; }
+.btn-yt svg { width: 22px; height: 22px; flex: none; }
