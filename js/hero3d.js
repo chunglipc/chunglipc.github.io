@@ -1185,30 +1185,14 @@ function buildOldChurch() {
     [C, B, D, [(C[0] + B[0]) / 2, (C[1] + B[1]) / 2], [(C[0] + A[0]) / 2, C[1]]]
       .forEach(([x, z]) => block(g, box(0.45, BY - H, 0.45), BEAM, [x, H + (BY - H) / 2 - 0.3, z], { edges: false })); }
 
-  // 停車場那角（空拍＋影片）：山牆後半段前面一棟五層樓高的樓梯塔（深色平屋頂、天線），
-  // 它跟標語之間再一棟較矮的兩層附屬屋（屋頂有生鏽水塔）；標語與它下面的店面不擋
-  { const TW = 0xcfccc4, ROOFD = 0x6b6965, SH5 = 16.5, tx0 = X0 - 5, tz0 = Z0 - 9.5, tz1 = Z0 + 3.0;
-    block(g, box(X0 - tx0, SH5, tz1 - tz0), TW, [(tx0 + X0) / 2, SH5 / 2, (tz0 + tz1) / 2]);
-    block(g, box(X0 - tx0 - 0.5, 0.12, tz1 - tz0 - 0.5), ROOFD, [(tx0 + X0) / 2, SH5 + 0.06, (tz0 + tz1) / 2], { soft: true, shadow: false });
-    block(g, box(0.06, 2.5, 0.06), 0x8c8a84, [(tx0 + X0) / 2, SH5 + 1.25, (tz0 + tz1) / 2 - 2], { edges: false });   // 天線
-    for (let y = 2; y < SH5 - 1; y += 3.3) {
-      block(g, box(0.1, 1.2, 1.4), DARK, [tx0 - 0.05, y + 0.6, (tz0 + tz1) / 2], { edges: false, shadow: false });
-      block(g, box(1.4, 1.2, 0.1), DARK, [(tx0 + X0) / 2, y + 0.6, tz1 + 0.05], { edges: false, shadow: false });
-    }
-    const AH = 7.0, az0 = tz1, az1 = -0.5, ax0 = X0 - 3.2;
-    block(g, box(X0 - ax0, AH, az1 - az0), 0xd8d4cb, [(ax0 + X0) / 2, AH / 2, (az0 + az1) / 2]);
-    block(g, box(X0 - ax0 - 0.4, 0.1, az1 - az0 - 0.4), 0x8a8781, [(ax0 + X0) / 2, AH + 0.05, (az0 + az1) / 2], { soft: true, shadow: false });
-    block(g, new THREE.CylinderGeometry(0.55, 0.55, 1.3, 12), 0x8a5a3c, [ax0 + 1.1, AH + 0.75, (az0 + az1) / 2], { soft: true });
-    block(g, box(0.1, 1.1, 1.2), DARK, [ax0 - 0.05, 4.8, (az0 + az1) / 2], { edges: false, shadow: false }); }
-
   // 靠停車場那面山牆：大白牆上紅框直書標語（2010 年小會決議漆上），一樓是拉下鐵捲門的店面
   { const sw = D - 0.6, sh = H - GF - 0.1;                                  // 整面平牆（米白）：一樓店面雨遮以上到女兒牆下
     const fh = sh - 0.5, fw = fh / 1.25;                                    // 紅框直立，上貼女兒牆、下貼雨遮
     const frame = { x: (ZS - Z0 - 0.3) + (Z1 - ZS - fw) / 2, y: 0.3, w: fw, h: fh };   // 放在靠延平路那段（ZS～Z1）的中間
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshLambertMaterial({ map: endSignTexture(sw, sh, frame) }));
     sign.rotation.y = -Math.PI / 2; sign.position.set(X0 - 0.03, GF + sh / 2, cz); g.add(sign);
-    block(g, box(0.6, 0.18, Z1 - 0.3 + 0.5), 0xcfcac0, [X0 - 0.3, GF - 0.05, (Z1 - 0.3 - 0.5) / 2], { soft: true });   // 店面雨遮（附屬屋以外那段）
-    [[2.4, 3.2]].forEach(([z, w]) => block(g, box(0.1, GF - 0.9, w), 0xa89f92, [X0 - 0.05, (GF - 0.9) / 2, z], { edges: false, shadow: false })); }
+    block(g, box(0.6, 0.18, D - 0.6), 0xcfcac0, [X0 - 0.3, GF - 0.05, cz], { soft: true });   // 店面雨遮
+    [[-4.4, 3.2], [-0.9, 3.2], [2.4, 3.2]].forEach(([z, w]) => block(g, box(0.1, GF - 0.9, w), 0xa89f92, [X0 - 0.05, (GF - 0.9) / 2, z], { edges: false, shadow: false })); }
 
   // ---------- 鐘塔：站在街角截角上，正面斜 45° 朝路口（寬約 5 公尺＝截角長度） ----------
   const tw = new THREE.Group();
@@ -1551,8 +1535,12 @@ function buildCity(world, osm) {
     if (!lv && Math.hypot(mx - HALL_C[0], mz - HALL_C[1]) < 32 * S) h = Math.min(h, 4 * 3.3 * S);
     // 緊貼大樓的鄰棟（不論樓層）壓到 5 層，6 樓那圈每一面都不會被擋到
     if (p.some(v => segDist(v, HALL_A, HALL_B) < 14 * S)) h = Math.min(h, 5 * 3.3 * S - 0.05);
-    // 舊堂靠停車場那面山牆（有標語）前面的鄰棟：街景前面是花台和停車場，壓到一層才看得到整面標語
-    if (p.some(v => segDist(v, SIGN_A, SIGN_B) < 9 * S && v[0] < SIGN_A[0])) h = Math.min(h, 3.3 * S);
+    // 舊堂靠停車場那面山牆西側的大樓（屋頂是停車場）：使用者說是 4 層樓；
+    // 標語前面街景是花台和人行空間，貼著山牆那幾個角往外退約 3 m，標語不會被整面蓋住
+    if (mx < SIGN_A[0] && mx > SIGN_A[0] - 25 && mz > SIGN_A[1] - 15 && mz < SIGN_B[1] + 2) {
+      h = 4 * 3.3 * S;
+      p = p.map(([x, z]) => [z > SIGN_A[1] + 3 ? Math.min(x, SIGN_A[0] - 3 * S) : x, z]);
+    }
     p = mz < (zNear + zFar) / 2 ? clip(p, 1, zNear, true) : clip(p, 1, zFar, false);
     if (p.length < 3) return;
     p = mx < (xNear + xFar) / 2 ? clip(p, 0, xNear, true) : clip(p, 0, xFar, false);
