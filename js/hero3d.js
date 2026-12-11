@@ -1323,6 +1323,10 @@ function towerTexture(W = 3.8) {
   ctx.font = `900 ${0.92 * Math.max(k, 0.85) * S}px "Noto Serif TC", "Noto Sans TC", serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   [...'中壢教會'].forEach((ch, i) => ctx.fillText(ch, c.width / 2, Y(11.5 - i * 1.05)));
+  // 「中」上面、飾板下面兩行小字（照片）：右行「台灣基督」、左行「長老教會」
+  const small = x => { x.save(); x.font = `900 ${0.3 * S}px "Noto Serif TC", "Noto Sans TC", serif`;
+    [['台灣基督', 1], ['長老教會', -1]].forEach(([t, d]) => [...t].forEach((ch, i) => x.fillText(ch, c.width / 2 + d * 0.32 * S, Y(13.28 - i * 0.35)))); x.restore(); };
+  small(ctx);
   // 三條鏤空飾板（13.6–16.2）
   [-1, 0, 1].forEach(i => {
     const w = 0.66 * k * S, x = c.width / 2 + i * 1.05 * k * S - w / 2, top = Y(16.2), h = 2.6 * S;
@@ -1349,6 +1353,7 @@ function towerTexture(W = 3.8) {
   gx.fillStyle = '#ff2416'; gx.shadowColor = '#ff2416'; gx.shadowBlur = 14;
   gx.font = ctx.font; gx.textAlign = 'center'; gx.textBaseline = 'middle';
   [...'中壢教會'].forEach((ch, i) => gx.fillText(ch, gc.width / 2, Y(11.5 - i * 1.05)));
+  gx.shadowBlur = 6; small(gx);
   t.userData.glow = new THREE.CanvasTexture(gc);
   t.userData.glow.colorSpace = THREE.SRGBColorSpace;
   return t;
