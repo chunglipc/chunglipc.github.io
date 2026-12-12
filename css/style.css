@@ -2582,3 +2582,9 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .gv-card > * { position: relative; z-index: 1; }
 .gv-card .gv-code { background: rgba(30, 22, 18, .78); border-color: rgba(255,255,255,.75); }
 .gv-card .gv-card-top { justify-content: flex-start; }
+
+/* 手機：消息分組的標題在上、說明在下 */
+@media (max-width: 700px) {
+  .news-group-title { flex-direction: column; align-items: flex-start; gap: 4px; line-height: 1.35; }
+  .news-group-title small { line-height: 1.6; }
+}
