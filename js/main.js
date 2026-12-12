@@ -135,6 +135,10 @@ function renderHeader() {
     clearTimeout(timer);
     el.classList.toggle('mega-open', on);
     groups.forEach(b => b.setAttribute('aria-expanded', String(on)));
+    if (on) {   // 面板對齊選單文字，右邊不超出頁首
+      const m = el.querySelector('.nav-mega');
+      m.style.setProperty('--mega-x', `${Math.max(0, Math.min(linksEl.offsetLeft - 26, bar.clientWidth - m.offsetWidth))}px`);
+    }
   };
   const closeAll = () => setMega(false);
   linksEl.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') setMega(true); });
