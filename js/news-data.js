@@ -162,12 +162,18 @@ window.CHURCH_NEWS.card = function (it, { link = false } = {}) {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LABEL = { upcoming: '即將舉行', ongoing: '進行中', past: '已結束' };
   const past = it.status === 'past';
+  // 手機兩欄卡片用的短日期：「2026.12.20（日）09:00」→「12/20（日）09:00」，不是今年的才保留年份
+  const year = String(new Date().getFullYear());
+  const short = esc(it.when)
+    .replace(/(20\d\d)\.(\d\d)\.(\d\d)/g, (m, y, a, b) => `<b>${y === year ? '' : y + '/'}${+a}/${+b}</b>`)
+    .replace(/、(\d\d)\.(\d\d)/g, (m, a, b) => `、<b>${+a}/${+b}</b>`)
+    .replace(/（(.)）/g, ' ($1) ');
   const tag = link ? 'a' : 'article';
   const attrs = link ? `href="news.html#${it.id}"` : `id="${it.id}" data-cat="${esc(it.cat)}"`;
   return `<${tag} class="news-card${past ? ' is-past' : ''}" ${attrs}>
     <div class="cover ${it.cover}"><span class="big">${it.big}</span><span class="badge">${esc(it.cat)}</span></div>
     <div class="body">
-      <p class="news-when"><span class="news-status s-${it.status}">${it.status !== 'past' && it.label || LABEL[it.status]}</span><span class="date">${esc(it.when)}</span></p>
+      <p class="news-when"><span class="news-status s-${it.status}">${it.status !== 'past' && it.label || LABEL[it.status]}</span><span class="date">${esc(it.when)}</span><span class="date-s">${short}</span></p>
       <h3>${esc(it.title)}</h3>
       <p>${esc(past && it.recap ? it.recap : it.body)}</p>
       ${!link && it.place ? `<p class="news-meta">地點：${esc(it.place)}</p>` : ''}
@@ -175,5 +181,6 @@ window.CHURCH_NEWS.card = function (it, { link = false } = {}) {
       ${!link && it.link ? `<p class="news-meta"><a href="${it.link.href}">${esc(it.link.text)} →</a></p>` : ''}
       ${!link && it.source ? `<p class="news-src">資料來源：${esc(it.source)}</p>` : ''}
     </div>
+    ${link ? '' : `<button type="button" class="news-open" aria-haspopup="dialog" aria-label="看詳細：${esc(it.title)}"></button>`}
   </${tag}>`;
 };

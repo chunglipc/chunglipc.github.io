@@ -33,8 +33,27 @@
   });
   document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => setTimeout(sync)));
 
+  // 手機是兩欄小卡片（只有標題和日期），點一下從下方打開完整內容
+  const phone = matchMedia('(max-width: 600px)');
+  let sheet = null;
+  const open = card => {
+    if (!sheet) {
+      sheet = document.createElement('dialog');
+      sheet.className = 'news-sheet';
+      sheet.innerHTML = '<button type="button" class="news-sheet-x" aria-label="關閉">×</button><div class="news-sheet-in"></div>';
+      document.body.append(sheet);
+      sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('.news-sheet-x')) sheet.close(); });
+    }
+    sheet.setAttribute('aria-label', card.querySelector('h3').textContent);
+    sheet.querySelector('.news-sheet-in').innerHTML = `<div class="news-card">${card.querySelector('.cover').outerHTML}${card.querySelector('.body').outerHTML}</div>`;
+    sheet.showModal();
+    sheet.scrollTop = 0;
+  };
+  document.querySelectorAll('.news-open').forEach(b => b.addEventListener('click', () => open(b.closest('.news-card'))));
+  phone.addEventListener('change', () => { if (!phone.matches && sheet?.open) sheet.close(); });
+
   // 舊連結 news.html#n1 仍能跳到那一則
   const id = location.hash.slice(1);
   const el = id && document.getElementById(id);
-  if (el) requestAnimationFrame(() => { el.scrollIntoView({ block: 'start' }); el.classList.add('is-target'); });
+  if (el) requestAnimationFrame(() => { el.scrollIntoView({ block: 'start' }); el.classList.add('is-target'); if (phone.matches && el.querySelector('.news-open')) open(el); });
 })();

@@ -2349,3 +2349,57 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .ex-gate-txt { order: -1; align-items: center; padding-bottom: 0; gap: 10px; }
   .ex-gate-door { width: min(220px, 70%); }
 }
+
+/* 手機依詞換行（js/main.js 的 initWordBreak 會放 <wbr>） */
+.wb { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 首頁主日資訊：手機上兩堂禮拜各一行，不留落單的「｜」；週年那行盡量排成一行 */
+@media (max-width: 480px) {
+  .hi-sep { display: none; }
+  .hi-sep + .keep { display: block; }
+  .hero3d-years { font-size: clamp(15px, 5vw, 18px); letter-spacing: 0; }
+}
+
+/* 最新消息：手機兩欄小卡片（點開看完整內容） */
+.date-s, .news-open { display: none; }
+@media (min-width: 601px) { #home-news > :nth-child(4) { display: none; } }
+@media (max-width: 600px) {
+  .news-grid { grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+  .news-grid .news-card { border-radius: 16px; box-shadow: 0 4px 0 var(--stk); font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  .news-grid .news-card .cover { aspect-ratio: 1; padding-top: 14px; }
+  .news-grid .news-card .cover .big { font-size: clamp(30px, 10vw, 44px); }
+  .news-grid .badge { top: 8px; left: 8px; padding: 0 8px; font-size: 0.8125rem; }
+  .news-grid .news-card .body { padding: 10px 10px 12px; gap: 4px; }
+  .news-grid .news-card:not(.news-change) .body > p:not(.news-when) { display: none; }
+  .news-grid .news-card h3 { order: -1; font-size: 1rem; font-weight: 600; line-height: 1.45; text-wrap: wrap; }
+  .news-grid .news-card:not(.news-change) h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .news-grid .news-card:not(.news-change) .news-when { flex-direction: column; align-items: flex-start; gap: 0; margin-top: auto; }
+  .news-grid .news-card:not(.news-change) .news-status { padding: 0; background: none; font-weight: 500; }
+  .news-grid .s-upcoming { color: var(--red-ink); }
+  .news-grid .s-past { color: var(--ink-soft); }
+  .news-grid .news-card:not(.news-change) .date { display: none; }
+  .news-grid .date-s { display: block; font-size: 0.875rem; font-weight: 600; line-height: 1.5; color: var(--red-ink); }
+  .news-grid .date-s b { font-family: Inter, system-ui, sans-serif; font-size: 1.375rem; font-weight: 700; line-height: 1.25; }
+  .news-grid .is-past .date-s { color: var(--ink-soft); }
+  .news-grid .news-change { grid-column: 1 / -1; }
+  .news-grid .news-change .news-status { color: #fff; }
+  .news-grid .home-news-none { grid-column: 1 / -1; }
+  #home-news > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #home-news > :last-child:nth-child(odd) .cover { aspect-ratio: 2 / 1; }
+  .news-open { display: block; position: absolute; inset: 0; width: 100%; border: 0; background: none; border-radius: inherit; cursor: pointer; }
+  .news-open:focus-visible { outline: 3px solid var(--red-strong); outline-offset: 2px; }
+}
+.news-sheet {
+  position: fixed; inset: auto 0 0; width: 100%; max-width: 600px; max-height: 88dvh; margin: 0 auto; padding: 0;
+  border: 0; border-radius: 22px 22px 0 0; background: #fff; color: var(--ink); overflow: auto; overscroll-behavior: contain;
+}
+.news-sheet::backdrop { background: rgba(30, 20, 14, .55); }
+.news-sheet .news-card { border: 0 !important; border-radius: 0; box-shadow: none; transform: none; }
+.news-sheet .news-card .cover { aspect-ratio: 5 / 2; }
+.news-sheet .news-card .body { padding: 18px 20px calc(28px + env(safe-area-inset-bottom)); }
+.news-sheet-x { position: absolute; z-index: 2; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); font-size: 26px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px #0003; }
+@media (max-width: 480px) { .hi-change b.keep { display: table; } }
+@media (max-width: 350px) {
+  .hi-actions .btn:not(.primary) { gap: 5px; padding-inline: 4px; white-space: nowrap; }
+  .hi-actions .btn:not(.primary) .arr { display: none; }
+}

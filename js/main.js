@@ -20,6 +20,7 @@ const LINKS = {
   line:     'https://lin.ee/EyG9WRlk',
   prayer:   'prayer.html',
   giving:   'giving.html',
+  island:   'https://chungli-church-island-test.church-firebase-worker.workers.dev/town/',   // 教會島（3D 測試版）
 };
 
 /* 選單：分成幾類，桌機是下拉、手機是分組清單 */
@@ -41,9 +42,12 @@ const NAV_GROUPS = [
     { href: 'media.html',    label: '講道靈修' },
     { href: 'videos.html',   label: '影音專欄' },
     { href: 'photos.html',   label: '相簿' },
+    { href: LINKS.island,    label: '教會島', ext: true },   // ext：外部網站，另開分頁
   ] },
   { href: 'giving.html', label: '奉獻' },
 ];
+const ext = n => (n.ext ? ' target="_blank" rel="noopener"' : '');
+const extMark = n => (n.ext ? ' ↗' : '');
 const NAV = NAV_GROUPS.flatMap(g => g.items || [g]);   // 頁尾「網站導覽」用
 
 /* 圖示（線條風格；社群為品牌標誌簡化版） */
@@ -82,7 +86,7 @@ function renderHeader() {
   const links = NAV_GROUPS.map((g, i) => g.items
     ? `<li class="has-sub${g.items.some(n => n.href === here) ? ' is-current' : ''}">
         <button type="button" class="nav-group" aria-expanded="false" aria-controls="nav-sub-${i}">${g.label}${caret}</button>
-        <ul class="nav-sub" id="nav-sub-${i}">${g.items.map(n => `<li><a href="${n.href}"${cur(n.href)}>${n.label}</a></li>`).join('')}</ul>
+        <ul class="nav-sub" id="nav-sub-${i}">${g.items.map(n => `<li><a href="${n.href}"${cur(n.href)}${ext(n)}>${n.label}${extMark(n)}</a></li>`).join('')}</ul>
       </li>`
     : `<li><a href="${g.href}"${cur(g.href)}>${g.label}</a></li>`
   ).join('');
@@ -166,7 +170,7 @@ function renderFooter() {
         </div>
         <div>
           <h4>網站導覽</h4>
-          <ul>${NAV.map(n => `<li><a href="${n.href}">${n.label}</a></li>`).join('')}</ul>
+          <ul>${NAV.map(n => `<li><a href="${n.href}"${ext(n)}>${n.label}${extMark(n)}</a></li>`).join('')}</ul>
         </div>
       </div>
       <div class="foot-bottom">
@@ -361,6 +365,47 @@ function initCount() {
   els.forEach(el => io.observe(el));
 }
 
+/* 手機：中文依「詞」換行，不會把一個詞拆成兩行（例如「過／去」「負／責人」）
+   用瀏覽器內建的斷詞，在詞與詞之間放 <wbr>；不支援斷詞的瀏覽器照原本方式換行 */
+function initWordBreak() {
+  if (!window.Intl?.Segmenter || !matchMedia('(max-width: 700px)').matches) return;
+  const root = document.querySelector('main') || document.body;
+  const seg = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
+  const SEL = 'p, li, dd, dt, td, h1, h2, h3, h4, figcaption, blockquote, summary';
+  const SKIP = 'script, style, svg, textarea, select, button, input, .hero3d-view, .fc, .site-header, .site-footer, [contenteditable], .wb-off';
+  // 教會常用、瀏覽器會斷錯的詞：整個詞不拆（要加就用 | 隔開）
+  const JOIN = /[\d,]+ ?[年月日元人點分樓號戶位週次]|[一二三四五六七八九十百\d]+ ?週年|週年|苦茶油|台灣小菓|禱告會|讚美禮拜|感恩禮拜|讚美|報佳音|中壢教會|長老教會|中壢長老教會|臨時會堂|禮拜堂|主日學|慕道友|馬偕博士|幼稚園|佈道所|教育館|牧師館|弟兄姊妹|松年|社青|財團法人|中平路/g;
+  const han = /[\u3400-\u9fff]/;
+  const run = el => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(t => {
+      const p = t.parentElement, s = t.data;
+      if (!p || s.length < 4 || !han.test(s) || t.nextSibling?.nodeName === 'WBR' || t.previousSibling?.nodeName === 'WBR') return;
+      const box = p.closest(SEL);
+      if (!box || p.closest(SKIP) || /flex|grid/.test(getComputedStyle(p).display)) return;   // flex 裡放 <wbr> 會拆開版面
+      const f = document.createDocumentFragment();
+      let buf = '', prev = null;
+      const inside = new Set();
+      for (const m of s.matchAll(JOIN)) for (let i = m.index + 1; i < m.index + m[0].length; i++) inside.add(i);
+      for (const x of seg.segment(s)) {
+        if (prev && prev.isWordLike && !inside.has(x.index) && (x.isWordLike || /^[「『（《〈【]/.test(x.segment))) { f.append(buf, document.createElement('wbr')); buf = ''; }
+        buf += x.segment; prev = x;
+      }
+      f.append(buf);
+      p.classList.add('wb');
+      t.replaceWith(f);
+    });
+  };
+  run(root);
+  // 之後才由程式放進來的內容（消息、週報…）也一起處理
+  const mo = new MutationObserver(list => {
+    list.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.nodeName !== 'WBR' && n.isConnected) run(n); }));
+    mo.takeRecords();
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+}
+
 renderHeader();
 renderFooter();
 initFilter();
@@ -370,6 +415,7 @@ initReveal();
 initCopy();
 initA11yStructure();
 initA11yToggle();
+initWordBreak();
 
 /* 給打開開發者工具或用程式讀網站的人 */
 console.log('%c馬太福音 3:2　天國近了，你們應當悔改！\nMatthew 3:2　Repent, for the kingdom of heaven is at hand.',
