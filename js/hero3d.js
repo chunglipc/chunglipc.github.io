@@ -2,7 +2,7 @@
    首頁 3D 新堂模型（Three.js）
    - 拖曳旋轉視角、滾輪縮放、點選 A–E 熱點跳到對應介紹
    - 新堂：先顯示程式畫的示意模型，切到「新堂」時才下載建築師模型
-     （models/newchurch-m.glb，首頁顯示尺寸小，一律用輕量版），載好後自動替換。
+     （輕量版，首頁顯示尺寸小，一律用輕量版），載好後自動替換。
    - 模型載入共用 js/newchurch-model.js 的 loadNewChurch()。
 
    效能（2026-12）：
@@ -510,7 +510,7 @@ async function init(root) {
   renderer.domElement.addEventListener('webglcontextlost', e => {
     e.preventDefault(); loop.stop(); root.classList.remove('is-ready'); root.classList.add('no-3d');
   });
-  if (/debug3d/.test(location.search)) window.__hero = { renderer, scene, camera, controls, loop, setNight, xmas };
+  if (location.hostname === 'localhost' && /debug3d/.test(location.search)) window.__hero = { renderer, scene, camera, controls, loop, setNight, xmas };
   root.classList.add('is-ready');
 }
 

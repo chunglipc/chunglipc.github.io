@@ -212,7 +212,6 @@
           <span class="bk-play" aria-hidden="true"></span>
           ${later ? '<span class="bk-soon">預定直播・尚未開始</span>' : ''}
         </button>
-        <a class="bk-live-yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a>
       </figure>`;
     }).join('') + '</div>';
   }

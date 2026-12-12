@@ -28,7 +28,7 @@
 
 ## 3D 與空拍
 - **首頁 3D 導覽**（`js/hero3d.js`）：可切換「舊堂」（依 2026 年空拍影像建模）與「新堂」（示意）。熱點 A–E 的文字在檔案最上方的 `MODES`。
-- **新堂 3D（建築師模型）**：`models/newchurch.glb`（桌機，約 10 MB）、`models/newchurch-m.glb`（手機，約 3 MB），由建築師的 `中壢長老教會3D模型.skp`（SketchUp 2024）用 Blender 5.3＋開源外掛 [Sketchup_Importer](https://github.com/RedHaloStudio/Sketchup_Importer) 0.27 轉出：只留建築本體、刪掉周邊街景／家具／人物／地下室，貼圖縮到 512（手機 256），Draco 壓縮。
+- **新堂 3D（建築師模型）**：`models/nc-full.dat`（桌機，約 10 MB）、`models/nc-lite.dat`（手機，約 3 MB；兩個都打亂過，只供網站瀏覽，原檔不放在程式庫），由建築師的 `中壢長老教會3D模型.skp`（SketchUp 2024）用 Blender 5.3＋開源外掛 [Sketchup_Importer](https://github.com/RedHaloStudio/Sketchup_Importer) 0.27 轉出：只留建築本體、刪掉周邊街景／家具／人物／地下室，貼圖縮到 512（手機 256），Draco 壓縮。
   - 建堂頁 `rebuild.html#model`：可旋轉縮放的展示（`js/newchurch3d.js`），捲到附近才下載；載入前顯示 `media/newchurch-poster.webp`。
   - 首頁 3D：先顯示示意模型，按「新堂」時才下載建築師模型並替換（同大小，熱點不用改）。
   - 建築師之後若改設計：重新匯入新的 `.skp`、輸出同檔名的兩個 `.glb` 覆蓋即可。

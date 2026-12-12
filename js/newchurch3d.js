@@ -1,7 +1,7 @@
 /* =========================================================
    建堂頁：新堂 3D 模型（建築師 SketchUp 模型轉檔）
    - 載入順序：先顯示靜態圖 → 捲到附近才下載 Three.js 與模型
-     → 先載 newchurch-m.glb（3.3 MB）馬上能看 → 桌機且網路快時，背景補上高畫質 newchurch.glb
+     → 先載輕量版（3.3 MB）馬上能看 → 桌機且網路快時，背景補上高畫質版
    - 不支援 WebGL、載入失敗、或 GPU 被重置：保留靜態圖
    - 省流量模式／2G：不自動下載，點「載入 3D 模型」才下載
    - 操作：拖曳旋轉；手機單指上下滑＝捲動頁面、左右滑＝旋轉、雙指＝縮放
@@ -58,7 +58,8 @@ async function init(root) {
   }, { capture: true, passive: true });
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  if (/debug3d/.test(location.search)) window.__nc = { renderer, scene, camera, controls, THREE, get loop() { return loop; } };
+  stage.addEventListener('contextmenu', e => e.preventDefault());   // 只供瀏覽：不給右鍵另存
+  if (location.hostname === 'localhost' && /debug3d/.test(location.search)) window.__nc = { renderer, scene, camera, controls, THREE, get loop() { return loop; } };
   controls.enableDamping = true;
   controls.enablePan = false;
   controls.minPolarAngle = 0.35;

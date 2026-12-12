@@ -1063,7 +1063,6 @@ body { background: var(--paper); color: var(--ink); }
 .bk-play { position: absolute; left: 50%; top: 50%; width: 72px; height: 50px; margin: -25px 0 0 -36px; border-radius: 14px; background: #f00e; box-shadow: 0 6px 18px #0006; }
 .bk-play::after { content: ''; position: absolute; left: 29px; top: 15px; border: 10px solid transparent; border-left: 17px solid #fff; border-right: 0; }
 .bk-soon { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 99px; background: #000b; color: #fff; font-size: 13px; }
-.bk-live-yt { display: inline-block; margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
 .bk-live-none { text-align: center; color: var(--ink-soft); font-size: 14px; }
 .bk-live-none a { text-decoration: underline; }
 @keyframes bk-lift { 30% { top: -34px; } 70% { top: -6px; } }
@@ -1119,7 +1118,7 @@ body { font-size: 17px; line-height: 1.8; -webkit-text-size-adjust: 100%; text-s
 .news-card p, .group .g-desc, .sermon .sv, .sermon .sp, .cal-detail p, .hero3d-card .desc,
 .bk-live-none, .bk-verse cite, .cal-note, .nc-note, .shelf-hint, .rd-title { font-size: 15.5px; }
 .group .g-time, .date-meta, .tilt-card .meta, .slot .w, .news-card .date, .yt-meta .who,
-.bk-live-yt, .bk-live figcaption, .ph-cap, .rd-thumbs span, .yt-meta .d { font-size: 15px; }
+.bk-live figcaption, .ph-cap, .rd-thumbs span, .yt-meta .d { font-size: 15px; }
 .chip, .badge, .news-card .badge, .copy-btn, .tilt-card.pastor .p-role, .bk-years button small,
 .bk-soon, .yt-live, .drag-hint, .drone-hint, .tour-hint, .floors span, .views span,
 #calendar .fc-event, #calendar .fc-list-event-time, #calendar .fc-list-event-title { font-size: 14px; }
@@ -2576,3 +2575,10 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .ph-more > summary::after { content: "＋"; }
 .ph-more[open] > summary::after { content: "－"; }
 .ph-more[open] > summary { margin-bottom: 18px; }
+
+/* 奉獻卡片右上的圓：經常費＝感恩豐收、建堂＝新堂 */
+.gv-card::after { width: 45cqi; height: 45cqi; right: -9cqi; top: -5cqi; z-index: 0; background: #ffe3c4 url("../media/deco/thanks.svg") center / cover no-repeat; box-shadow: 0 0 0 1.2cqi rgba(255,255,255,.22); }
+.gv-card.build::after { background: #b9d6f3 url("../media/gallery/newchurch-round.webp") center / cover no-repeat; }
+.gv-card > * { position: relative; z-index: 1; }
+.gv-card .gv-code { background: rgba(30, 22, 18, .78); border-color: rgba(255,255,255,.75); }
+.gv-card .gv-card-top { justify-content: flex-start; }
