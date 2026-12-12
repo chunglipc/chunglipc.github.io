@@ -1,12 +1,12 @@
 /* =========================================================
    相簿「舊堂裡的每個房間」：360° 全景（Photo Sphere Viewer 5，MIT）
-   - 照片清單在 js/gallery-data.js：tour 是全景編號（media/pano/pXX.webp），
+   - 照片清單在 js/gallery-data.js：tour 是全景編號（media/rooms360/pXX.webp；media/pano 整個資料夾不會上線，要用的另外複製過來），
      yaw／pitch 是一開始面向的角度（度），和原本那張照片取景相同
    - 全景載入前（或裝置不支援時）先顯示原本的照片
    ========================================================= */
 const CORRECTION = { pan: 0, tilt: 0, roll: -Math.PI / 2 };   // 原始照片拍攝時轉了 90°
 const LITE = navigator.connection?.saveData;
-const panoUrl = id => `media/pano/${id}${LITE ? '-m' : ''}.webp`;
+const panoUrl = id => `media/rooms360/${id}${LITE ? '-m' : ''}.webp`;
 const rad = d => (d * Math.PI) / 180;
 const ZOOM = 22;
 

@@ -39,7 +39,7 @@
   - **回憶標記**：在 `tour.js` 的 `MEMORIES` 加上 `{ node, yaw, pitch, title, text }`（座標可用校正模式點選取得）。
 
 ## 相簿與行事曆
-- **相簿**（`photos.html`）：使用 [PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe)（MIT）。照片清單在 `js/gallery-data.js`，照片放 `media/gallery/`（大圖約 1600 寬、縮圖約 600 寬），每張填 `src`、`thumb`、`w`、`h`、`caption`；「舊堂裡的每個房間」用 360° 全景呈現（`js/rooms360.js`）：`tour: 'p01'` 是全景編號，`yaw` 是一開始面向的角度。
+- **相簿**（`photos.html`）：使用 [PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe)（MIT）。照片清單在 `js/gallery-data.js`，照片放 `media/gallery/`（大圖約 1600 寬、縮圖約 600 寬），每張填 `src`、`thumb`、`w`、`h`、`caption`；「舊堂裡的每個房間」用 360° 全景呈現（`js/rooms360.js`）：`tour: 'p01'` 是全景編號（檔案放 `media/rooms360/`，`media/pano/` 不會上線），`yaw` 是一開始面向的角度。
 - **行事曆**（`news.html` 上方）：使用 [FullCalendar](https://github.com/fullcalendar/fullcalendar)（MIT）。每週聚會與特別活動在 `js/calendar.js` 的 `WEEKLY`、`EVENTS`。
   - 想改成同工直接在 Google 日曆維護：把日曆設為公開，到 Google Cloud 建立 Calendar API 金鑰，填進 `calendar.js` 最上方的 `GOOGLE.apiKey` 與 `GOOGLE.calendarId`。
 
