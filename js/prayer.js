@@ -72,40 +72,47 @@
     slowT.push(setTimeout(() => $('#pr-ask').classList.add('shown'), t));
   });
 
-  /* ---------- 代禱卡片 ---------- */
+  /* 長按（滑鼠停留）「慢讀」跳出功能說明 */
+  const slow = $('#pr-slow'), tip = $('#pr-slow-tip');
+  let pressT = 0, tipT = 0, held = false;
+  const showTip = on => { clearTimeout(tipT); tip.classList.toggle('on', on); };
+  slow.addEventListener('pointerdown', () => {
+    held = false; clearTimeout(pressT);
+    pressT = setTimeout(() => { held = true; showTip(true); }, 450);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => slow.addEventListener(n, () => {
+    clearTimeout(pressT);
+    if (held) { clearTimeout(tipT); tipT = setTimeout(() => showTip(false), 5000); }
+  }));
+  slow.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') showTip(true); });
+  slow.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') showTip(false); });
+  slow.addEventListener('contextmenu', e => e.preventDefault());
+  // 長按只看說明，放開時不要開始慢讀
+  slow.addEventListener('click', e => { if (held && e.detail) { held = false; e.stopImmediatePropagation(); } else showTip(false); }, true);
+  document.addEventListener('pointerdown', e => { if (!slow.contains(e.target)) showTip(false); });
+
+  /* ---------- 代禱事項：一項一行，點了看完整禱告文 ---------- */
   const cards = $('#pr-cards');
   $('#pr-total').textContent = D.items.length;
   if (D.updated) $('#pr-updated').textContent = `・事項更新於 ${D.updated.replace(/-/g, '/')}`;
-  const firstLine = t => (t.match(/^[^。！？]*[。！？]/) || [t])[0];
   D.items.forEach((it, i) => {
-    it.guide ||= firstLine(it.text || '');
-    const c = document.createElement('article');
-    c.className = 'pr-card'; c.dataset.i = i;
-    c.style.setProperty('--tilt', `${[-1.2, .8, -.5, 1.1, -.9, .6, -1, .9][i % 8]}deg`);
-    c.innerHTML = `
-      <div class="pr-card-in">
-        <div class="pr-face front" role="button" tabindex="0" aria-label="翻開：${esc(it.title)}">
-          <span class="pr-no">${pad(i + 1)}</span>
-          ${it.tag ? `<span class="pr-ctag">${esc(it.tag)}</span>` : ''}
-          <h3>${esc(it.title)}</h3>
-          <span class="pr-flip">翻開禱告 ↻</span>
-          <span class="pr-check" aria-hidden="true">✓</span>
-        </div>
-        <div class="pr-face back" tabindex="0" aria-label="再按一次翻回正面">
-          <p class="pr-ctag">${esc(tagOf(it, i))}</p>
-          <p class="pr-guide">${esc(it.guide)}</p>
-          ${it.text && (it.text !== it.guide || it.text.length > 48) ? '<button type="button" class="pr-more">讀完整禱告文 →</button>' : ''}
-          <button type="button" class="pr-amen-btn">🙏 我為此禱告了</button>
-        </div>
-      </div>`;
-    cards.appendChild(c);
+    it.text ||= it.title;
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <button type="button" class="pr-row" data-i="${i}" aria-haspopup="dialog">
+        <span class="pr-no">${pad(i + 1)}</span>
+        <span class="pr-row-t">${it.tag ? `<small>${esc(it.tag)}</small>` : ''}<b>${esc(it.title)}</b></span>
+        <span class="pr-mark"><i aria-hidden="true"></i><span class="sr-only"></span></span>
+      </button>`;
+    cards.appendChild(li);
   });
   function renderProgress() {
     const done = new Set(today().items);
-    $$('.pr-card', cards).forEach(c => {
+    $$('.pr-row', cards).forEach(c => {
       const ok = done.has(+c.dataset.i);
       c.classList.toggle('prayed', ok);
-      $('.pr-amen-btn', c).textContent = ok ? '🙏 再禱告一次' : '🙏 我為此禱告了';
+      $('.pr-mark i', c).textContent = ok ? '✓' : '›';
+      $('.pr-mark .sr-only', c).textContent = ok ? '已禱告' : '';
     });
     $('#pr-done').textContent = done.size;
     $('#pr-bar').style.width = `${done.size / D.items.length * 100}%`;
@@ -117,13 +124,8 @@
     S.amen++; save(); renderProgress();
   }
   cards.addEventListener('click', e => {
-    const c = e.target.closest('.pr-card'); if (!c) return;
-    if (e.target.closest('.pr-amen-btn')) { markPrayed(+c.dataset.i); burst(e.target.closest('.pr-amen-btn')); return; }
-    if (e.target.closest('.pr-more')) { openSheet(+c.dataset.i); return; }
-    c.classList.toggle('flipped');            // 再按一次卡片就翻回正面
-  });
-  cards.addEventListener('keydown', e => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('pr-face')) { e.preventDefault(); e.target.closest('.pr-card').classList.toggle('flipped'); }
+    const c = e.target.closest('.pr-row');
+    if (c) openSheet(+c.dataset.i);
   });
 
   /* 完整禱告文 */
@@ -142,6 +144,7 @@
   function closeSheet() {
     sheet.classList.remove('on'); document.documentElement.classList.remove('pr-lock');
     setTimeout(() => { sheet.hidden = true; }, 300);
+    $(`.pr-row[data-i="${sheetI}"]`, cards)?.focus({ preventScroll: true });
   }
   $('[data-sheet-close]', sheet).addEventListener('click', closeSheet);
   sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
@@ -229,7 +232,7 @@
     $('#pr-f-count').textContent = `${fx.idx + 1} / ${D.items.length}`;
     $('#pr-f-tag').textContent = tagOf(it, fx.idx);
     $('#pr-f-title').textContent = it.title;
-    $('#pr-f-guide').textContent = it.text || it.guide;
+    $('#pr-f-guide').textContent = it.text;
     $('#pr-f-prev').disabled = fx.idx === 0;
     $('#pr-f-next').textContent = fx.idx === D.items.length - 1 ? '阿們 ✓' : '下一項 →';
     const box = $('[data-step="pray"]', F);

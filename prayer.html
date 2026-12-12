@@ -68,10 +68,9 @@
           </div>
         </div>
       </div>
-      <div class="pr-songs">
+      <div class="pr-songs" hidden>
         <p class="pr-songs-k" hidden>本週詩歌</p>
         <ol id="pr-songs" hidden></ol>
-        <p class="pr-note">往下捲動時，詩歌會縮成小視窗繼續播放，你可以邊聽邊默想、禱告。</p>
       </div>
     </div>
   </div>
@@ -88,9 +87,9 @@
         <button type="button" role="tab" data-v="cuv" aria-selected="false">和合本</button>
       </div>
       <div class="pr-lines" id="pr-lines"></div>
-      <p class="pr-hint">點一句經文，停下來讀一遍；或按「慢讀」讓經文一句一句出現。</p>
       <div class="pr-verse-ctl">
-        <button class="btn" type="button" id="pr-slow">慢讀 <span class="arr">▸</span></button>
+        <button class="btn" type="button" id="pr-slow" aria-describedby="pr-slow-tip">慢讀 <span class="arr">▸</span></button>
+        <span class="pr-tip" id="pr-slow-tip" role="tooltip">點一句經文，停下來讀一遍；或按「慢讀」讓經文一句一句出現。</span>
       </div>
       <p class="pr-ask" id="pr-ask"></p>
     </div>
@@ -105,8 +104,8 @@
       <div class="pr-bar"><i id="pr-bar"></i></div>
       <p>今天你已為 <b id="pr-done">0</b> / <span id="pr-total">0</span> 項禱告<span id="pr-updated"></span></p>
     </div>
-    <div class="pr-cards" id="pr-cards"></div>
-    <p class="pr-center reveal"><button class="btn primary" type="button" data-focus>跟著引導一項一項禱告 <span class="arr">→</span></button></p>
+    <ol class="pr-rows" id="pr-cards"></ol>
+    <p class="pr-center reveal"><button class="btn primary pr-go" type="button" data-focus>跟著引導一項一項禱告 <span class="arr">→</span></button></p>
   </div>
 </section>
 
