@@ -522,7 +522,7 @@ button.chip:hover:not(.on) { background: var(--paper-2); }
   aspect-ratio: 16/10; display: grid; place-items: center; color: #fff; overflow: hidden; position: relative;
   border-bottom: 1.5px solid var(--line);
 }
-.news-card .cover .big { font-family: var(--font-display); font-size: clamp(40px, 5vw, 64px); line-height: .9; text-align: center; text-transform: uppercase; }
+.news-card .cover .big { font-family: var(--font-display); font-size: clamp(40px, 4.2vw, 58px); line-height: 1.25; text-align: center; text-transform: uppercase; }
 .cover.c-sky { background: linear-gradient(180deg, var(--sky-1), var(--sky-3) 60%, var(--sky-4)); }
 .cover.c-blue { background: var(--blue); }
 .cover.c-red { background: var(--red); }
@@ -1752,7 +1752,7 @@ html.a11y-size-1 .hero3d-intro { zoom: 1.12; }
   .tilt-card .meta { font-size: 13.5px; }
   .news-grid { grid-template-columns: 1fr; gap: 16px; }
   .news-card { flex-direction: row; }
-  .news-card .cover { flex: 0 0 34%; aspect-ratio: auto; min-height: 180px; border-bottom: 0; border-right: 1.5px solid var(--line); }
+  .news-card .cover { flex: 0 0 34%; aspect-ratio: auto; min-height: 180px; padding-top: 30px; border-bottom: 0; border-right: 1.5px solid var(--line); }
   .news-card .cover .big { font-size: 40px; }
   .groups > :last-child:nth-child(odd), .info-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
