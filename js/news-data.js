@@ -164,7 +164,8 @@ window.CHURCH_NEWS.card = function (it, { link = false } = {}) {
   const past = it.status === 'past';
   // 手機兩欄卡片用的短日期：「2026.12.20（日）09:00」→「12/20（日）09:00」，不是今年的才保留年份
   const year = String(new Date().getFullYear());
-  const short = esc(it.when)
+  // 有兩個日期時省略星期，才放得進一行
+  const short = esc(it.when.includes('、20') || /、\d\d\.\d\d/.test(it.when) ? it.when.replace(/（.）/g, '') : it.when)
     .replace(/(20\d\d)\.(\d\d)\.(\d\d)/g, (m, y, a, b) => `<b>${y === year ? '' : y + '/'}${+a}/${+b}</b>`)
     .replace(/、(\d\d)\.(\d\d)/g, (m, a, b) => `、<b>${+a}/${+b}</b>`)
     .replace(/（(.)）/g, ' ($1) ');
@@ -173,7 +174,7 @@ window.CHURCH_NEWS.card = function (it, { link = false } = {}) {
   return `<${tag} class="news-card${past ? ' is-past' : ''}" ${attrs}>
     <div class="cover ${it.cover}"><span class="big">${it.big}</span><span class="badge">${esc(it.cat)}</span></div>
     <div class="body">
-      <p class="news-when"><span class="news-status s-${it.status}">${it.status !== 'past' && it.label || LABEL[it.status]}</span><span class="date">${esc(it.when)}</span><span class="date-s">${short}</span></p>
+      <p class="news-when"><span class="cat-s">#${esc(it.cat)}</span><span class="news-status s-${it.status}">${it.status !== 'past' && it.label || LABEL[it.status]}</span><span class="date">${esc(it.when)}</span><span class="date-s">${short}</span></p>
       <h3>${esc(it.title)}</h3>
       <p>${esc(past && it.recap ? it.recap : it.body)}</p>
       ${!link && it.place ? `<p class="news-meta">地點：${esc(it.place)}</p>` : ''}

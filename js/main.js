@@ -369,7 +369,9 @@ function initCount() {
 /* 手機：中文依「詞」換行，不會把一個詞拆成兩行（例如「過／去」「負／責人」）
    用瀏覽器內建的斷詞，在詞與詞之間放 <wbr>；不支援斷詞的瀏覽器照原本方式換行 */
 function initWordBreak() {
-  if (!window.Intl?.Segmenter || !matchMedia('(max-width: 700px)').matches) return;
+  if (!window.Intl?.Segmenter) return;
+  const phone = matchMedia('(max-width: 700px)');
+  if (!phone.matches) { phone.addEventListener('change', initWordBreak, { once: true }); return; }   // 視窗縮小到手機寬度時再處理
   const root = document.querySelector('main') || document.body;
   const seg = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
   const SEL = 'p, li, dd, dt, td, h1, h2, h3, h4, figcaption, blockquote, summary';
