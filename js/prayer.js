@@ -156,7 +156,7 @@
     if (reduce) return;
     const r = el.getBoundingClientRect();
     const plus = document.createElement('span');
-    plus.className = 'pr-plus'; plus.textContent = '阿們';
+    plus.className = 'pr-plus'; plus.textContent = '阿門';
     plus.style.left = `${r.left + r.width / 2}px`; plus.style.top = `${r.top}px`;
     document.body.appendChild(plus);
     setTimeout(() => plus.remove(), 1100);
@@ -234,7 +234,7 @@
     $('#pr-f-title').textContent = it.title;
     $('#pr-f-guide').textContent = it.text;
     $('#pr-f-prev').disabled = fx.idx === 0;
-    $('#pr-f-next').textContent = fx.idx === D.items.length - 1 ? '阿們 ✓' : '下一項 →';
+    $('#pr-f-next').textContent = fx.idx === D.items.length - 1 ? '阿門 ✓' : '下一項 →';
     const box = $('[data-step="pray"]', F);
     box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap');
     fx.itemStart = fx.elapsed;
