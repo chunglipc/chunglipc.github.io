@@ -97,7 +97,7 @@ const MODES = {
     ],
   },
 };
-let mode = 'old';
+let mode = 'temp';   // 打開首頁先看到的模式（要跟 index.html 的 class="on"、說明文字與 hero3d-poster 靜態圖一致）
 const spots = () => MODES[mode].spots;
 // 熱點座標轉成場景座標（舊堂用模型座標，新堂用基地公尺）
 const place = pos => mode === 'new' ? newPos(pos) : mode === 'first' ? firstPos(pos) : mode === 'temp' ? tempPos(pos) : oldPos(pos);
@@ -128,6 +128,9 @@ async function init(root) {
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -200, 400);
   const target = new THREE.Vector3(0, 7, 0);
   camera.position.set(60, 52, 60);
+  // 取景中心：臨時會堂模式在原址與第一銀行大樓中間，其他在原址
+  const centerOf = m => { const t = tempPos([-71.9, 0, 0.2]); return MODES[m].tc === 'mid' ? [t[0] / 2, t[2] / 2] : [0, 0]; };
+  { const [cx, cz] = centerOf(mode); target.x = cx; target.z = cz; camera.position.x += cx; camera.position.z += cz; }
 
   const hemi = new THREE.HemisphereLight(0xffffff, 0xdfe6ff, 2.2);
   scene.add(hemi);
@@ -259,7 +262,7 @@ async function init(root) {
   const stem = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 1.2), mMat);
   stem.position.y = 2.4;
   marker.add(cone, stem);
-  marker.position.set(...MODES[mode].marker);
+  marker.position.set(...place(MODES[mode].marker));
   world.add(marker);
 
   /* ---------- 控制 ---------- */
@@ -377,8 +380,7 @@ async function init(root) {
     updateFx();
     syncPins();
     pinLayer.classList.add('hide');
-    const tm = tempPos([-71.9, 0, 0.2]);
-    const tc0 = [controls.target.x, controls.target.z], tc1 = MODES[next].tc === 'mid' ? [tm[0] / 2, tm[2] / 2] : [0, 0];
+    const tc0 = [controls.target.x, controls.target.z], tc1 = centerOf(next);
     grow = { outs, ins, fade, tc0, tc1, t0: performance.now(), dur: reduce ? 1 : 1400,
       v0: camView, v1: MODES[next].view, y0: camTy, y1: MODES[next].ty, k0: camTall, k1: MODES[next].tall || 1 };
     loop.kick();
