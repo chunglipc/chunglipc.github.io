@@ -2267,9 +2267,10 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .hero3d .hero3d-note { bottom: -108px; left: 0; right: 0; text-align: center; }
 }
 @media (max-width: 700px) {
-  .hero3d-view { margin-bottom: 104px; }
-  .hero3d .hero3d-ui { bottom: -62px; }
-  .hero3d .hero3d-note { bottom: -94px; }
+  /* 手機沒有 A–E／重設按鈕，說明文字緊接在 3D 畫面下方 */
+  .hero3d-view { margin-bottom: 46px; }
+  .hero3d .hero3d-ui { display: none; }
+  .hero3d .hero3d-note { bottom: auto; top: calc(100% + 12px); }
 }
 
 /* 首頁 3D 周邊建築的地圖資料來源（OpenStreetMap 授權要求標示） */
