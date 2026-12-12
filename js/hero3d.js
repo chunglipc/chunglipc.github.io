@@ -93,7 +93,7 @@ const MODES = {
       { id: 'B', pos: [22.5, 13, -8], en: 'SERVE', zh: '服務共好的中心', desc: '結合托育、日照等事工，關懷社區、回應需要。', href: 'groups.html', cta: '認識事工' },
       { id: 'C', pos: [21.5, 32, -16], en: 'DISCIPLE', zh: '培育門徒的搖籃', desc: '使信徒在真理中紮根，生命不斷成長。', href: 'groups.html#ministry', cta: '課程與小組' },
       { id: 'D', pos: [13.2, 54, -33], en: 'REBUILD', zh: '同心建造・代代蒙福', desc: '第一階段奉獻目標 1 億 7 千萬元。邀請你一同為建堂禱告、奉獻與參與。', href: 'rebuild.html', cta: '建堂計畫' },
-      { id: 'E', pos: [13.2, 46, -6], en: 'PRAY', zh: '禱告 144', desc: '一人一時段，齊心為主站立。認領禱告時段，為建堂與教會守望。', href: 'prayer.html', cta: '進入禱告 144' },
+      { id: 'E', pos: [13.2, 46, -6], en: 'PRAY', zh: '禱告 144', desc: '一人一時段，齊心為主站立。為建堂與教會守望。', href: 'prayer.html', cta: '進入禱告 144' },
     ],
   },
 };
