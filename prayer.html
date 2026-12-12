@@ -28,7 +28,7 @@
 </head>
 <body class="pr-body">
 
-<!-- 開場：144 個十分鐘的守望鐘 -->
+<!-- 開場 -->
 <section class="pr-hero">
   <div class="pr-stars" aria-hidden="true"></div>
   <div class="wrap pr-hero-in">
@@ -39,15 +39,6 @@
       <p class="pr-lead">一天有 144 個十分鐘。每一段都有人守望，禱告就不止息。現在，輪到你了。</p>
       <div class="pr-cta">
         <button class="btn primary" type="button" data-focus>開始禱告 <span class="arr">→</span></button>
-        <a class="btn ghost" href="#watch">認領守望時段</a>
-      </div>
-    </div>
-    <div class="pr-clock" id="pr-clock" role="img" aria-label="一天 144 個十分鐘的守望鐘">
-      <svg viewBox="0 0 400 400" aria-hidden="true"><g id="pr-ring"></g></svg>
-      <div class="pr-clock-c">
-        <span class="pr-now" id="pr-now">--:--</span>
-        <span class="pr-seg">第 <b id="pr-seg">--</b> / 144 段</span>
-        <span class="pr-mine" id="pr-mine-badge" hidden></span>
       </div>
     </div>
   </div>
@@ -55,7 +46,6 @@
     <a href="#worship"><b>01</b>敬拜</a>
     <a href="#meditate"><b>02</b>默想</a>
     <a href="#items"><b>03</b>代禱</a>
-    <a href="#watch"><b>04</b>守望</a>
   </nav>
 </section>
 
@@ -117,39 +107,6 @@
     </div>
     <div class="pr-cards" id="pr-cards"></div>
     <p class="pr-center reveal"><button class="btn primary" type="button" data-focus>跟著引導一項一項禱告 <span class="arr">→</span></button></p>
-  </div>
-</section>
-
-<!-- 04 守望時段 -->
-<section class="pad pr-sec pr-watch" id="watch">
-  <div class="wrap">
-    <div class="sec-title reveal"><span class="en">Keep Watch</span><span class="zh">選一個時段守望</span></div>
-    <div class="pr-watch-grid">
-      <div class="pr-picker reveal">
-        <div class="pr-ampm" role="tablist">
-          <button type="button" role="tab" data-half="0">清晨・上午<small>00–11 時</small></button>
-          <button type="button" role="tab" data-half="1">下午・夜晚<small>12–23 時</small></button>
-        </div>
-        <div class="pr-hours" id="pr-hours"></div>
-      </div>
-      <aside class="pr-mine-card reveal" id="pr-mine">
-        <p class="pr-mine-k">我的守望時段</p>
-        <p class="pr-mine-v" id="pr-mine-v">還沒選</p>
-        <p class="pr-mine-next" id="pr-mine-next">在左邊點一個十分鐘，就是你每天和上帝約好的時間。</p>
-        <div class="pr-mine-act">
-          <button class="btn" type="button" id="pr-ics" disabled>加到我的行事曆（每天提醒）</button>
-          <a class="btn primary" id="pr-claim" target="_blank" rel="noopener">向教會登記認領 <span class="arr">↗</span></a>
-        </div>
-        <p class="pr-note">「加到行事曆」只存在你自己的手機。要讓教會把你排進守望表，請按「向教會登記認領」留下名字。</p>
-      </aside>
-    </div>
-    <div class="pr-cal reveal">
-      <div class="pr-cal-h">
-        <h3>禱告時段總表</h3>
-        <p>已經有人認領的時段都在這裡，一起把空白填滿。</p>
-      </div>
-      <div class="pr-cal-box" id="pr-cal"><button type="button" class="btn" id="pr-cal-load">打開總表 <span class="arr">↓</span></button></div>
-    </div>
   </div>
 </section>
 
@@ -223,7 +180,6 @@
       <p class="pr-f-sub" id="pr-f-sum"></p>
       <div class="pr-f-nav">
         <button type="button" class="btn primary" data-close>回到頁面</button>
-        <a class="btn ghost" href="#watch" data-close>認領守望時段</a>
       </div>
     </div>
   </div>

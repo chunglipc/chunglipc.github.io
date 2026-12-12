@@ -28,7 +28,7 @@
 </head>
 <body>
 
-<section class="page-hero sky">
+<section class="page-hero sky fund-hero">
   <div class="wrap">
     <p class="eyebrow">THE NEXT 140 YEARS</p>
     <h1 class="display" style="margin-top:14px">Together We Build, Together We Bless</h1>
@@ -37,6 +37,11 @@
     <div class="chips">
       <span class="chip on">禱告</span><span class="chip">奉獻</span><span class="chip">參與</span>
     </div>
+    <!-- 分界線＝建堂奉獻進度；數字由下方「建堂奉獻」的進度條自動帶入 -->
+    <a class="fund-line" href="#fund" hidden>
+      <span class="fund-line-t"><span>建堂奉獻進度</span><b></b><span class="fund-line-go">看明細 ↓</span></span>
+      <span class="fund-line-bar" aria-hidden="true"><i></i></span>
+    </a>
   </div>
 </section>
 
@@ -250,7 +255,7 @@
 </section>
 
 <!-- 奉獻進度 -->
-<section class="pad on-ink">
+<section class="pad on-ink" id="fund">
   <div class="wrap">
     <div class="sec-title reveal"><span class="en">Building Fund</span><span class="zh">建堂奉獻</span></div>
     <div class="reveal" style="max-width:880px;margin:0 auto">
@@ -354,6 +359,16 @@
   "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"
 } }
+</script>
+<script>
+(() => {
+  const p = document.querySelector('#fund [data-progress]'), l = document.querySelector('.fund-line');
+  const v = p && parseFloat(p.dataset.progress);
+  if (!l || !(v >= 0)) return;
+  l.querySelector('b').textContent = v + '%';
+  l.style.setProperty('--fund', Math.min(100, v) + '%');
+  l.hidden = false;
+})();
 </script>
 <script src="js/main.js"></script>
 <script type="module" src="js/newchurch3d.js"></script>

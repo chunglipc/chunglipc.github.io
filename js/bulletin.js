@@ -32,6 +32,7 @@
   const yearBar = document.getElementById('bk-years');
   yearBar.innerHTML = years.map(y =>
     `<button type="button" role="tab" data-y="${y}"><b>${y}</b><small>${DATA.filter(b => b.date.startsWith(y)).length} 期</small></button>`).join('');
+  yearBar.hidden = years.length < 2;      // 只有一個年份時不用選
   yearBar.addEventListener('click', e => {
     const t = e.target.closest('[data-y]'); if (t) showYear(t.dataset.y);
   });
@@ -185,7 +186,7 @@
     const v = info.querySelector('.bk-verse');
     v.hidden = !b.verse;
     v.querySelector('p').textContent = b.verse || '';
-    v.querySelector('cite').textContent = b.verseRef ? `— ${b.verseRef}` : '';
+    v.querySelector('cite').textContent = b.verseRef || '';
     showLive(b);
     if (animate) { info.classList.remove('swap'); void info.offsetWidth; info.classList.add('swap'); }
   }
@@ -514,7 +515,11 @@
   const loadIndex = () => index ??= fetch('media/bulletin/search.json').then(r => r.json()).catch(() => []);
   sInput.addEventListener('focus', loadIndex, { once: true });
   sInput.addEventListener('input', () => { clearTimeout(sTimer); sTimer = setTimeout(search, 220); });
-  sInput.form.addEventListener('submit', e => { e.preventDefault(); search(); });
+  sInput.form.addEventListener('submit', e => {        // 按放大鏡或鍵盤的「搜尋」
+    e.preventDefault(); clearTimeout(sTimer);
+    if (!sInput.value.trim()) { sInput.focus(); return; }
+    sInput.blur(); search();
+  });
   async function search() {
     const q = sInput.value.trim();
     if (!q) { sOut.hidden = true; sOut.innerHTML = ''; return; }

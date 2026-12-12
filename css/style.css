@@ -1011,7 +1011,7 @@ body { background: var(--paper); color: var(--ink); }
 .bk-meta dd { font-weight: 700; }
 .bk-verse { margin: 26px auto 0; padding: 18px 24px; max-width: 620px; border-left: 4px solid var(--red); background: #fff8; text-align: left; border-radius: 0 12px 12px 0; }
 .bk-verse p { font-size: 17px; line-height: 1.9; }
-.bk-verse cite { display: block; margin-top: 6px; font-style: normal; font-size: 14px; color: var(--ink-soft); text-align: right; }
+.bk-verse cite { display: block; margin-top: 6px; font-style: normal; font-size: 14px; color: var(--ink-soft); text-align: center; }
 .bk-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
 .bk-actions button { font: inherit; cursor: pointer; }
 
@@ -1086,9 +1086,15 @@ body { background: var(--paper); color: var(--ink); }
 .rd-text span.hit { background: #ffd23f88; border-radius: 2px; box-shadow: 0 0 0 2px #ffd23f88; }
 .bk-search { position: relative; flex: 1; min-width: 0; }
 .bk-search input {
-  width: 100%; height: 44px; font: inherit; font-size: 16px; padding: 0 16px 0 40px; border-radius: 999px;
-  border: 1.5px solid var(--ink); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 14px 50% / 17px;
+  width: 100%; height: 44px; font: inherit; font-size: 16px; padding: 0 54px 0 18px; border-radius: 999px;
+  border: 1.5px solid var(--ink); background: #fff;
 }
+.bk-go {
+  position: absolute; top: 0; right: 0; width: 52px; height: 44px; display: grid; place-items: center; cursor: pointer;
+  border: 0; border-radius: 0 999px 999px 0; background: var(--red-strong); color: #fff;
+}
+.bk-go svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.bk-go:hover { background: var(--ink); }
 .bk-search input:focus { outline: none; box-shadow: 4px 4px 0 #ffc59c; }
 .bk-results {
   position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 20; max-height: min(60vh, 520px); overflow: auto;
@@ -2406,3 +2412,17 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 
 /* 首頁 3D 各代按鈕：第二行小字縮小，年份和中文用同一種字體 */
 .hero3d .mode-switch small { font-family: var(--font-body); font-size: 10px; font-weight: 500; line-height: 1.3; letter-spacing: .02em; margin-top: 2px; }
+
+.bk-years[hidden] { display: none; }
+
+/* 建堂頁：開場底部的分界線改成建堂奉獻進度，天空色漸漸融入下方底色 */
+.page-hero.sky.fund-hero { background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 30%, var(--sky-3) 74%, var(--paper) 100%); }
+.fund-line { display: block; margin-top: 34px; color: var(--ink); text-decoration: none; }
+.fund-line[hidden] { display: none; }
+.fund-line-t { display: flex; align-items: baseline; gap: 10px; font-size: 1rem; font-weight: 700; }
+.fund-line-t b { font-family: Inter, sans-serif; font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+.fund-line-go { margin-left: auto; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 4px; }
+.fund-line-bar { display: block; height: 18px; margin-top: 8px; border: var(--stk-w) solid var(--stk); border-radius: 999px; background: #fff; overflow: hidden; }
+.fund-line-bar i { display: block; height: 100%; width: var(--fund, 0); background: var(--red); border-right: var(--stk-w) solid var(--stk); }
+@media (prefers-reduced-motion: no-preference) { .fund-line-bar i { animation: fund-grow 1.4s cubic-bezier(.2,.7,.2,1) both; } }
+@keyframes fund-grow { from { width: 0; } }

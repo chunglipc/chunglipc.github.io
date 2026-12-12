@@ -29,21 +29,8 @@ html.pr-lock { overflow: hidden; }
 .btn[disabled] { opacity: .45; pointer-events: none; }
 
 /* 守望鐘 */
-.pr-clock { position: relative; width: min(440px, 100%); aspect-ratio: 1; margin-left: auto; }
-.pr-clock svg { width: 100%; height: 100%; }
-.pr-clock line { stroke: #ffffff2a; stroke-width: 3.2; stroke-linecap: round; transition: stroke .6s; }
-.pr-clock line.past { stroke: #ffb36b66; }
-.pr-clock line.cur { stroke: #fff; stroke-width: 5; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px var(--glow)); animation: pr-pulse 2.4s ease-in-out infinite; }
-.pr-clock line.mine { stroke: var(--gold); stroke-width: 5.5; filter: drop-shadow(0 0 8px var(--gold)); }
 @keyframes pr-pulse { 50% { opacity: .45; } }
-.pr-clock line { animation: pr-in .9s both; animation-delay: var(--d); }
-.pr-clock line.cur { animation: pr-in .9s both, pr-pulse 2.4s ease-in-out 1s infinite; animation-delay: var(--d), 1s; }
 @keyframes pr-in { from { opacity: 0; } }
-.pr-clock-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.pr-now { font-family: "Inter", sans-serif; font-weight: 300; font-size: clamp(52px, 7vw, 84px); letter-spacing: -.02em; line-height: 1; }
-.pr-seg { margin-top: 10px; font-size: 16px; color: #c9cff5; }
-.pr-seg b { font-family: "Inter", sans-serif; font-weight: 600; color: #fff; }
-.pr-mine { margin-top: 14px; padding: 5px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; background: var(--gold); color: var(--night); }
 
 .pr-steps { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: clamp(36px, 5vw, 56px) var(--gutter) 28px; }
 .pr-steps a {
@@ -125,38 +112,8 @@ html.pr-lock { overflow: hidden; }
 @keyframes pr-plus { to { transform: translate(-50%, -70px); opacity: 0; } }
 
 /* ---------- 守望時段 ---------- */
-.pr-watch { background: linear-gradient(180deg, var(--paper), #fbe9d9); }
-.pr-watch-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: start; }
-.pr-picker { background: #fff; border: 1.5px solid var(--ink); border-radius: 20px; padding: 18px; }
-.pr-ampm { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: var(--paper-2); border-radius: 14px; margin-bottom: 14px; }
-.pr-ampm button { font: inherit; font-size: 16px; font-weight: 700; border: 0; border-radius: 10px; padding: 10px 6px; cursor: pointer; background: none; color: var(--ink-soft); line-height: 1.3; }
-.pr-ampm button small { display: block; font-size: 14px; font-weight: 500; font-family: "Inter", sans-serif; }
-.pr-ampm button[aria-selected="true"] { background: var(--night); color: #fff; }
-.pr-hour { display: grid; grid-template-columns: 38px repeat(6, 1fr); gap: 5px; align-items: center; padding: 3px 0; }
-.pr-h { font-family: "Inter", sans-serif; font-weight: 600; font-size: 15px; color: var(--ink-soft); }
-.pr-chip {
-  font-family: "Inter", sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;
-  height: 36px; border-radius: 9px; border: 1px solid #0000001a; background: var(--paper); color: var(--ink);
-  transition: background .2s, color .2s, transform .15s;
-}
-.pr-chip:hover { background: #ffe2cc; }
-.pr-chip:active { transform: scale(.92); }
-.pr-chip.now { box-shadow: inset 0 0 0 2px var(--red); }
-.pr-chip.on { background: var(--night); color: var(--gold); border-color: var(--night); font-weight: 600; }
 
-.pr-mine-card { position: sticky; top: 90px; background: var(--night); color: #fff; border-radius: 22px; padding: 26px; overflow: hidden; }
-.pr-mine-card::before { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, #ffb36b55, transparent 70%); }
-.pr-mine-card.pop { animation: pr-pop .5s cubic-bezier(.3,1.6,.5,1); }
 @keyframes pr-pop { 40% { transform: scale(1.03); } }
-.pr-mine-k { font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: .1em; }
-.pr-mine-v { margin-top: 6px; font-size: clamp(26px, 3vw, 34px); font-weight: 900; font-family: "Inter", var(--font-zh); }
-.pr-mine-card:not(.has) .pr-mine-v { color: #ffffff66; }
-.pr-mine-next { margin-top: 8px; font-size: 16px; color: #dfe3ff; }
-.pr-mine-next b { color: var(--gold); }
-.pr-mine-act { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
-.pr-mine-act .btn { justify-content: center; }
-.pr-mine-act .btn:not(.primary) { background: #ffffff14; color: #fff; border-color: #ffffff55; }
-.pr-mine-card .pr-note { color: #b9bfe8; font-size: 14px; }
 
 /* ---------- 我的足跡 ---------- */
 .pr-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 860px; margin: 0 auto; }
@@ -209,16 +166,10 @@ html.pr-lock { overflow: hidden; }
 /* ---------- 響應式 ---------- */
 @media (max-width: 900px) {
   .pr-hero-in { grid-template-columns: 1fr; }
-  .pr-clock { margin: 8px auto 0; width: min(340px, 86vw); }
-  .pr-watch-grid { grid-template-columns: 1fr; }
-  .pr-mine-card { position: relative; top: auto; }   /* 不黏住，但仍是光暈的定位框，否則光暈會撐出橫向捲動 */
   .pr-stats { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 480px) {
   .pr-steps a { padding: 9px 14px; font-size: 15px; }
-  .pr-picker { padding: 12px; }
-  .pr-hour { grid-template-columns: 30px repeat(6, 1fr); gap: 4px; }
-  .pr-chip { height: 40px; font-size: 13px; }
   .pr-f-opts button b { font-size: 38px; }
   .pr-line { font-size: 22px; }
 }
@@ -312,12 +263,6 @@ html.pr-lock { overflow: hidden; }
 @media (max-width: 600px) { .pr-f-music { width: 160px; } .pr-focus-in { padding-bottom: 130px; } }
 
 /* ---------- 禱告時段總表 ---------- */
-.pr-cal { margin-top: 36px; background: #fff; border: 1.5px solid var(--ink); border-radius: 20px; padding: 22px; }
-.pr-cal-h h3 { font-size: 22px; font-weight: 900; }
-.pr-cal-h p { font-size: 15px; color: var(--ink-soft); }
-.pr-cal-box { margin-top: 16px; }
-.pr-cal-box.open { height: min(620px, 75vh); }
-.pr-cal-box iframe { width: 100%; height: 100%; border: 0; border-radius: 12px; }
 
 @media (max-width: 900px) {
   .pr-ws { grid-template-columns: 1fr; }
@@ -349,13 +294,6 @@ html.pr-lock { overflow: hidden; }
 .pr-hero .btn.ghost { color: var(--ink); border-color: var(--ink); }
 .pr-hero .btn.ghost:hover { background: var(--ink); color: #fff; }
 .pr-body .btn.primary:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
-.pr-clock line { stroke: #0000001c; }
-.pr-clock line.past { stroke: #ff6a1355; }
-.pr-clock line.cur { stroke: var(--red); filter: drop-shadow(0 0 6px #ff6a13aa); }
-.pr-clock line.mine { stroke: var(--night); filter: none; }
-.pr-seg { color: var(--ink-soft); }
-.pr-seg b { color: var(--ink); }
-.pr-mine { background: var(--ink); color: #fff; }
 .pr-steps a { border-color: #0000002e; color: var(--ink); background: #ffffff8c; }
 .pr-steps a b { color: var(--red-ink); }
 .pr-steps a:hover { background: var(--ink); color: #fff; }
@@ -378,7 +316,18 @@ html.pr-lock { overflow: hidden; }
 .pr-hero .zh-heavy br { display: none; }
 .pr-tag { margin-top: 10px; font-size: clamp(18px, 2vw, 24px); }
 .pr-cta { margin-top: 20px; }
-.pr-clock { width: min(360px, 100%); }
 @media (max-width: 900px) {
-  .pr-clock { width: min(240px, 64vw); margin-top: 4px; }
+}
+
+/* 開場只有文字，不用分兩欄 */
+.pr-hero-in { grid-template-columns: 1fr; }
+/* 完整禱告文：一句一段 */
+.pr-sheet-text span { display: block; }
+.pr-sheet-text span + span { margin-top: .7em; }
+/* 手機：卡片背面只留前四行，其餘按「讀完整禱告文」看 */
+@media (max-width: 700px) {
+  .pr-card, .pr-card-in { min-height: 310px; }
+  .pr-guide { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 1.0625rem; line-height: 1.75; }
+  .pr-more { min-height: 44px; font-size: 1rem; }
+  .pr-sheet-text { font-size: 1.125rem; line-height: 1.85; }
 }

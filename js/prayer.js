@@ -16,13 +16,11 @@
 
   /* ---------- 個人紀錄 ---------- */
   const KEY = 'clpc-pray144';
-  let S = { days: {}, slot: null, amen: 0 };
+  let S = { days: {}, amen: 0 };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const today = () => (S.days[dayKey()] ||= { items: [], min: 0 });
-  const segOf = d => d.getHours() * 6 + Math.floor(d.getMinutes() / 10);
-  const segLabel = i => `${pad(Math.floor(i / 6))}:${pad(i % 6 * 10)}–${pad(Math.floor((i + 1) / 6) % 24)}:${pad((i + 1) % 6 * 10)}`;
 
   /* ---------- 星空 ---------- */
   const stars = $('.pr-stars');
@@ -30,37 +28,6 @@
     const sh = [];
     for (let i = 0; i < 90; i++) sh.push(`${(Math.random() * 100).toFixed(2)}vw ${(Math.random() * 100).toFixed(2)}% 0 ${Math.random() < .15 ? 1 : 0}px rgba(255,255,255,${(.25 + Math.random() * .6).toFixed(2)})`);
     stars.style.boxShadow = sh.join(',');
-  }
-
-  /* ---------- 144 守望鐘 ---------- */
-  const ring = $('#pr-ring');
-  const segs = [];
-  if (ring) {
-    const NS = 'http://www.w3.org/2000/svg';
-    for (let i = 0; i < 144; i++) {
-      const l = document.createElementNS(NS, 'line');
-      const long = i % 6 === 0;
-      l.setAttribute('x1', 200); l.setAttribute('x2', 200);
-      l.setAttribute('y1', long ? 12 : 18); l.setAttribute('y2', 42);
-      l.setAttribute('transform', `rotate(${i * 2.5 + 1.25} 200 200)`);
-      l.style.setProperty('--d', `${(i * 6) % 900}ms`);
-      ring.appendChild(l); segs.push(l);
-    }
-  }
-  function tickClock() {
-    const now = new Date(), cur = segOf(now);
-    $('#pr-now').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-    $('#pr-seg').textContent = cur + 1;
-    segs.forEach((l, i) => {
-      l.classList.toggle('past', i < cur);
-      l.classList.toggle('cur', i === cur);
-      l.classList.toggle('mine', i === S.slot);
-    });
-    const b = $('#pr-mine-badge');
-    if (S.slot != null) { b.hidden = false; b.textContent = S.slot === cur ? '現在是你的守望時段' : `我的時段 ${segLabel(S.slot).slice(0, 5)}`; }
-    else b.hidden = true;
-    renderNext();
-    $$('.pr-chip').forEach(c => c.classList.toggle('now', +c.dataset.i === cur));
   }
 
   /* ---------- 默想經文 ---------- */
@@ -127,7 +94,7 @@
         <div class="pr-face back" tabindex="0" aria-label="再按一次翻回正面">
           <p class="pr-ctag">${esc(tagOf(it, i))}</p>
           <p class="pr-guide">${esc(it.guide)}</p>
-          ${it.text && it.text !== it.guide ? '<button type="button" class="pr-more">讀完整禱告文 →</button>' : ''}
+          ${it.text && (it.text !== it.guide || it.text.length > 48) ? '<button type="button" class="pr-more">讀完整禱告文 →</button>' : ''}
           <button type="button" class="pr-amen-btn">🙏 我為此禱告了</button>
         </div>
       </div>`;
@@ -166,7 +133,8 @@
     const it = D.items[sheetI = i];
     $('#pr-sheet-tag').textContent = tagOf(it, i);
     $('#pr-sheet-t').textContent = it.title;
-    $('#pr-sheet-text').textContent = it.text;
+    // 一句一段，長的禱告文比較好讀
+    $('#pr-sheet-text').innerHTML = (it.text.match(/[^。！？]+[。！？]*[」』]?/g) || [it.text]).map(t => `<span>${esc(t.trim())}</span>`).join('');
     sheet.hidden = false; document.documentElement.classList.add('pr-lock');
     requestAnimationFrame(() => sheet.classList.add('on'));
     $('[data-sheet-close]', sheet).focus();
@@ -199,75 +167,6 @@
       setTimeout(() => p.remove(), 900);
     }
   }
-
-  /* ---------- 守望時段 ---------- */
-  const hours = $('#pr-hours');
-  let half = S.slot != null ? +(S.slot >= 72) : +(new Date().getHours() >= 12);
-  function renderHours() {
-    $$('.pr-ampm button').forEach(b => b.setAttribute('aria-selected', +b.dataset.half === half));
-    const cur = segOf(new Date());
-    hours.innerHTML = '';
-    for (let h = half * 12; h < half * 12 + 12; h++) {
-      const row = document.createElement('div');
-      row.className = 'pr-hour';
-      row.innerHTML = `<span class="pr-h">${pad(h)}</span>` + [0, 1, 2, 3, 4, 5].map(m => {
-        const i = h * 6 + m;
-        return `<button type="button" class="pr-chip${i === S.slot ? ' on' : ''}${i === cur ? ' now' : ''}" data-i="${i}" aria-pressed="${i === S.slot}" aria-label="${segLabel(i)}">:${pad(m * 10)}</button>`;
-      }).join('');
-      hours.appendChild(row);
-    }
-  }
-  $$('.pr-ampm button').forEach(b => b.addEventListener('click', () => { half = +b.dataset.half; renderHours(); }));
-  hours.addEventListener('click', e => {
-    const c = e.target.closest('.pr-chip'); if (!c) return;
-    const i = +c.dataset.i;
-    S.slot = S.slot === i ? null : i; save();
-    renderHours(); renderMine(); tickClock();
-    if (S.slot != null) { burst(c); $('#pr-mine').classList.remove('pop'); void $('#pr-mine').offsetWidth; $('#pr-mine').classList.add('pop'); }
-  });
-  function renderMine() {
-    const has = S.slot != null;
-    $('#pr-mine-v').textContent = has ? `每天 ${segLabel(S.slot)}` : '還沒選';
-    $('#pr-ics').disabled = !has;
-    $('#pr-mine').classList.toggle('has', has);
-    renderNext();
-  }
-  function renderNext() {
-    const el = $('#pr-mine-next');
-    if (S.slot == null) { el.textContent = '在左邊點一個十分鐘，就是你每天和上帝約好的時間。'; return; }
-    const now = new Date(), start = new Date(now);
-    start.setHours(Math.floor(S.slot / 6), S.slot % 6 * 10, 0, 0);
-    const end = new Date(start.getTime() + 600000);
-    if (now >= start && now < end) { el.innerHTML = '<b>就是現在！</b>放下手邊的事，和上帝說說話。'; return; }
-    if (now >= end) start.setDate(start.getDate() + 1);
-    const m = Math.round((start - now) / 60000), h = Math.floor(m / 60);
-    el.innerHTML = `下一次守望還有 <b>${h ? `${h} 小時 ` : ''}${m % 60} 分鐘</b>`;
-  }
-  $('#pr-claim').href = D.claimUrl;
-  $('#pr-ics').addEventListener('click', () => {
-    if (S.slot == null) return;
-    const d = new Date(), y = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
-    const hh = Math.floor(S.slot / 6), mm = S.slot % 6 * 10, e = S.slot + 1;
-    const t = (h, m) => `${pad(h % 24)}${pad(m)}00`;
-    const ics = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CLPC//Pray144//ZH', 'CALSCALE:GREGORIAN',
-      'BEGIN:VEVENT',
-      `UID:pray144-${S.slot}-${Date.now()}@clpc`,
-      `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
-      `DTSTART;TZID=Asia/Taipei:${y}T${t(hh, mm)}`,
-      `DTEND;TZID=Asia/Taipei:${y}T${t(Math.floor(e / 6), e % 6 * 10)}`,
-      'RRULE:FREQ=DAILY',
-      'SUMMARY:禱告 144・我的守望時段',
-      `DESCRIPTION:一人一時段，齊心為主站立。\\n今天的代禱事項：${location.origin}${location.pathname}`,
-      'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:守望禱告時間到了', 'END:VALARM',
-      'END:VEVENT', 'END:VCALENDAR',
-    ].join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-    a.download = '禱告144-守望時段.ics';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  });
 
   /* ---------- 我的足跡 ---------- */
   function renderStats() {
@@ -437,16 +336,7 @@
     }, { threshold: 0 }).observe(stage);
   } else $('#worship').hidden = true;
 
-  /* 禱告時段總表（按了才載入 Google 日曆） */
-  if (D.calendar) {
-    $('#pr-cal-load').addEventListener('click', () => {
-      $('#pr-cal').innerHTML = `<iframe src="${D.calendar}&mode=WEEK&showPrint=0&showTitle=0" title="禱告時段總表" loading="lazy"></iframe>`;
-      $('#pr-cal').classList.add('open');
-    });
-  } else $('.pr-cal').hidden = true;
-
   /* ---------- 啟動 ---------- */
-  renderHours(); renderMine(); renderProgress(); tickClock();
-  setInterval(tickClock, 15000);
+  renderProgress();
   if (location.hash === '#pray') openFocus();
 })();
