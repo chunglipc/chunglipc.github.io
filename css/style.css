@@ -2491,3 +2491,15 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .page-hero .chips-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 360px; }
   .chips-grid .chip { padding: 4px 0; text-align: center; font-size: 0.875rem; min-height: 0; }
 }
+
+/* 週報閱讀器：整頁／滿寬切換、兩指縮放 */
+.rd-view { position: relative; flex: 1; min-height: 0; display: flex; }
+.reader.is-text .rd-view { display: none; }
+.rd-stage { min-width: 0; overflow: auto; touch-action: pan-x pan-y; }
+.rd-spread { max-width: none; }
+.rd-stage.is-fit { scroll-snap-type: y proximity; }
+.rd-stage.is-fit .rd-page { scroll-snap-align: center; }
+.rd-float { position: absolute; left: 0; right: 0; bottom: 12px; width: auto; max-width: 860px; margin: 0 auto; padding: 0 18px; }
+.rd-jump { width: 44px; height: 44px; min-height: 0; padding: 0; font-size: 20px; line-height: 1; }
+.rd-fit { flex: none; height: 36px; padding: 0 14px; border: 1px solid #fff5; border-radius: 999px; background: none; color: #fff; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.rd-fit:hover { background: #fff; color: #1d1712; }

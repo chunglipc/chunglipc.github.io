@@ -307,11 +307,107 @@
   const tip = rd.querySelector('.rd-tip');
   const jump = rd.querySelector('.rd-jump');
   /* 捲動時浮出「第幾頁」，停下來一會兒就淡出 */
-  let tipT = 0;
+  let tipT = 0, hintUntil = 0;
+  const pageTip = () => { if (book && curPage >= 0) tip.textContent = `${pno(book.pages[curPage])} / ${totalOf(book)}`; };
+  const showTip = ms => { tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), ms); };
+  const say = (text, ms) => { tip.textContent = text; hintUntil = performance.now() + ms; showTip(ms); };   // 短暫提示（縮放比例、操作說明）
   stage.addEventListener('scroll', () => {
-    tip.classList.add('on'); clearTimeout(tipT);
-    tipT = setTimeout(() => tip.classList.remove('on'), 1200);
+    if (performance.now() < hintUntil) return;
+    pageTip(); showTip(1200);
   }, { passive: true });
+
+  /* ---------- 大小：整頁⇄滿寬按鈕；手機兩指縮放、點兩下放大／還原；電腦 Ctrl＋滾輪 ---------- */
+  const fitBtn = rd.querySelector('.rd-fit');
+  const MAX_ZOOM = 4;
+  let zoom = 1, fit = false;
+  const ratio = () => (book && book.ratio) || 1.414;
+  const padX = () => { const c = getComputedStyle(stage); return parseFloat(c.paddingLeft) + parseFloat(c.paddingRight); };
+  const wideW = () => Math.min(860, stage.clientWidth - padX());                  // 滿寬
+  const pageW = () => Math.min(wideW(), (stage.clientHeight - 8) / ratio());  // 一頁剛好放進畫面
+  function layout() {
+    if (!stage.clientWidth) return;
+    spread.style.width = Math.floor((fit ? pageW() : wideW()) * zoom) + 'px';
+    stage.classList.toggle('is-fit', fit && zoom === 1);
+    const zoomed = zoom > 1.01;
+    fitBtn.hidden = !zoomed && pageW() > wideW() - 24;                        // 直式手機本來就看得到整頁，不需要切換
+    fitBtn.textContent = zoomed ? '還原大小' : fit ? '滿寬' : '整頁';
+    fitBtn.setAttribute('aria-label', zoomed ? '還原成原本大小' : fit ? '切換成滿寬，字比較大' : '切換成一次看一整頁');
+  }
+  /* 記住畫面上 (x, y) 指著哪一頁的哪裡；改完大小後，把同一個地方放回 (x2, y2) */
+  function anchor(x, y) {
+    const pages = [...spread.children];
+    const el = pages.find(p => p.getBoundingClientRect().bottom > y) || pages.at(-1);
+    if (!el) return () => {};
+    const r = el.getBoundingClientRect(), u = (x - r.left) / r.width, v = (y - r.top) / r.height;
+    return (x2 = x, y2 = y) => {
+      const n = el.getBoundingClientRect();
+      stage.scrollLeft += n.left + u * n.width - x2;
+      stage.scrollTop += n.top + v * n.height - y2;
+    };
+  }
+  const clampZoom = z => Math.max(1, Math.min(MAX_ZOOM, z));
+  function zoomTo(z, x, y) {
+    const put = anchor(x, y);
+    zoom = clampZoom(z); if (zoom < 1.04) zoom = 1;
+    layout(); put();
+    say(Math.round(zoom * 100) + '%', 900);
+  }
+  fitBtn.addEventListener('click', () => {
+    const k = curPage;
+    if (zoom > 1.01) { const r = stage.getBoundingClientRect(); zoomTo(1, r.left + r.width / 2, r.top + r.height / 2); }
+    else { fit = !fit; layout(); goPage(k, 'instant'); }
+    if (fitBtn.hidden) rd.querySelector('.rd-close').focus({ preventScroll: true });
+  });
+  new ResizeObserver(() => {
+    if (rd.hidden || stage.hidden || !book) return;
+    const r = stage.getBoundingClientRect(), put = anchor(r.left + r.width / 2, r.top + 20);
+    layout(); put();
+  }).observe(stage);
+
+  // 兩指縮放：過程只用 transform（順），放開才真正改大小（文字才清楚）
+  let pinch = null;
+  const two = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2, d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1 });
+  stage.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2 || pinch) return;
+    if (e.cancelable) e.preventDefault();
+    const p = two(e.touches), r = spread.getBoundingClientRect();
+    pinch = { p, z: zoom, s: 1, now: p, put: anchor(p.x, p.y) };
+    spread.style.transformOrigin = `${p.x - r.left}px ${p.y - r.top}px`;
+  }, { passive: false });
+  stage.addEventListener('touchmove', e => {
+    if (!pinch || e.touches.length < 2) return;
+    if (e.cancelable) e.preventDefault();
+    const p = two(e.touches);
+    pinch.now = p; pinch.s = clampZoom(pinch.z * p.d / pinch.p.d) / pinch.z;
+    spread.style.transform = `translate(${p.x - pinch.p.x}px, ${p.y - pinch.p.y}px) scale(${pinch.s})`;
+    say(Math.round(pinch.z * pinch.s * 100) + '%', 900);
+  }, { passive: false });
+  function endPinch() {
+    if (!pinch) return;
+    const { z, s, now, put } = pinch; pinch = null; lastTap = null;
+    spread.style.transform = spread.style.transformOrigin = '';
+    zoom = clampZoom(z * s); if (zoom < 1.04) zoom = 1;
+    layout(); put(now.x, now.y);
+  }
+  // 點兩下：放大兩倍／還原
+  let lastTap = null, tapFrom = null;
+  stage.addEventListener('touchstart', e => { tapFrom = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (pinch) { if (e.touches.length < 2) endPinch(); tapFrom = null; return; }
+    const t = e.changedTouches[0];
+    if (!tapFrom || e.touches.length || Math.hypot(t.clientX - tapFrom.x, t.clientY - tapFrom.y) > 12) { lastTap = null; return; }
+    const now = performance.now();
+    if (lastTap && now - lastTap.t < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) {
+      if (e.cancelable) e.preventDefault();
+      lastTap = null; zoomTo(zoom > 1.01 ? 1 : 2, t.clientX, t.clientY);
+    } else lastTap = { t: now, x: t.clientX, y: t.clientY };
+  }, { passive: false });
+  stage.addEventListener('touchcancel', endPinch);
+  stage.addEventListener('gesturestart', e => e.preventDefault());            // iOS：不要連整個網頁一起放大
+  stage.addEventListener('wheel', e => {
+    if (!e.ctrlKey) return;
+    e.preventDefault(); zoomTo(zoom * Math.exp(-e.deltaY / 300), e.clientX, e.clientY);
+  }, { passive: false });
   jump.addEventListener('click', () => {
     if (jump.dataset.to === 'last') goPage(book.pages.length - 1);
     else stage.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
@@ -358,10 +454,11 @@
     if (k === curPage || !book) return;
     curPage = k;
     rd.querySelector('.rd-count').textContent = `第 ${k + 1} 張／共 ${book.pages.length} 張・原刊第 ${pno(book.pages[k])} 頁`;
-    tip.textContent = `${pno(book.pages[k])} / ${totalOf(book)}`;
+    if (performance.now() >= hintUntil) pageTip();
     const first = k === 0;
     jump.dataset.to = first ? 'last' : 'top';
-    jump.innerHTML = first ? '到最後一頁 <span aria-hidden="true">↓</span>' : '回到第一頁 <span aria-hidden="true">↑</span>';
+    jump.textContent = first ? '↓' : '↑';
+    jump.setAttribute('aria-label', first ? '到最後一頁' : '回到第一頁');
     thumbs.querySelectorAll('button').forEach((t, j) => {
       const on = j === k;
       t.classList.toggle('on', on); t.setAttribute('aria-selected', on);
@@ -370,7 +467,7 @@
   }
   function goPage(k, behavior = 'smooth') {
     const el = spread.children[k]; if (!el) return;
-    stage.scrollTo({ top: el.offsetTop - 12, behavior: reduce ? 'instant' : behavior });
+    stage.scrollTo({ top: stage.scrollTop + el.getBoundingClientRect().top - stage.getBoundingClientRect().top - 4, behavior: reduce ? 'instant' : behavior });
   }
 
   function openReader(i, startPage, q = '') {
@@ -393,11 +490,13 @@
     document.documentElement.style.overflow = 'hidden';
     requestAnimationFrame(() => rd.classList.add('show'));
     [...spread.children].forEach(el => { nearIO.observe(el); seenIO.observe(el); });
-    stage.scrollTop = 0;
+    zoom = 1; layout();
+    stage.scrollTop = 0; stage.scrollLeft = 0;
     const k = Math.max(0, book.pages.indexOf(startPage));
     markPage(k);
     if (k) goPage(k, 'instant');
     rd.querySelector('.rd-close').focus({ preventScroll: true });
+    if (matchMedia('(pointer: coarse)').matches) say('兩指放大・點兩下還原', 2600);
   }
 
   function closeReader() {
