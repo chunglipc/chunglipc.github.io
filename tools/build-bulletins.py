@@ -26,7 +26,7 @@ OUT_IMG = os.path.join(ROOT, 'media', 'bulletin')
 OUT_JS = os.path.join(ROOT, 'js', 'bulletins.js')
 GROUPS = '關懷小組聚會時間地點'
 SKIP = ('奉獻報告', GROUPS)    # 含這些字的頁面不上網（奉獻名單；小組表要先遮蔽成功才放）
-ASK = ('想了解更多', '請聯絡教會', '(03) 422-4354')       # 蓋住的地方改放這幾行
+ASK = ('想了解更多', '請聯絡教會-辦公室', '(03) 422-4354')       # 蓋住的地方改放這幾行
 PAGE_W = 1100                 # 內頁寬度（px）
 COVER_W = 520                 # 書架封面寬度（px）
 
@@ -128,9 +128,11 @@ def _mask_groups(page):
     size, gap = 17, 28
     y = (box.y0 + box.y1) / 2 - gap * (len(ASK) - 1) / 2 + size * .36
     for line in ASK:
-        font = 'helv' if line.isascii() else 'china-t'      # 數字用一般字體，間距才正常
-        w = pymupdf.get_text_length(line, fontname=font, fontsize=size)
-        page.insert_text(((box.x0 + box.x1 - w) / 2, y), line, fontname=font, fontsize=size, color=(.3, .26, .22))
+        parts = [(t, 'helv' if t.isascii() else 'china-t') for t in re.findall(r'[ -~]+|[^ -~]+', line)]   # 英數用一般字體，間距才正常
+        x = (box.x0 + box.x1 - sum(pymupdf.get_text_length(t, fontname=f, fontsize=size) for t, f in parts)) / 2
+        for t, f in parts:
+            page.insert_text((x, y), t, fontname=f, fontsize=size, color=(.3, .26, .22))
+            x += pymupdf.get_text_length(t, fontname=f, fontsize=size)
         y += gap
     return True
 
