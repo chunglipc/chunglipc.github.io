@@ -2426,3 +2426,8 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .fund-line-bar i { display: block; height: 100%; width: var(--fund, 0); background: var(--red); border-right: var(--stk-w) solid var(--stk); }
 @media (prefers-reduced-motion: no-preference) { .fund-line-bar i { animation: fund-grow 1.4s cubic-bezier(.2,.7,.2,1) both; } }
 @keyframes fund-grow { from { width: 0; } }
+
+/* 頁尾聯絡資料：圖示對齊第一行文字的中線（行高 28px＋連結上方留白 8px，圖示 20px） */
+.site-footer li.ico { line-height: 28px; }
+.site-footer li.ico a { line-height: inherit; }
+.site-footer li.ico svg { margin-top: 12px; }

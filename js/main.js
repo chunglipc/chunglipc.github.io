@@ -7,7 +7,8 @@ const CHURCH = {
   name: '中壢長老教會',
   en: 'CHUNGLI PRESBYTERIAN CHURCH',
   address: '桃園市中壢區中平路 155 號 6 樓',
-  addressNote: '重建期間臨時會堂（第一銀行大樓 6 樓）',
+  placeName: '臨時會堂',
+  placeText: ['第一銀行大樓 6 樓', '（中壢區中平路 155 號）'],   // 頁尾顯示；兩段各自不拆行
   phone: '(03) 422-4354',
   email: 'chungli.pc@msa.hinet.net',
 };
@@ -147,7 +148,7 @@ function renderFooter() {
           <h4>聯絡我們</h4>
           <ul>
             <li><strong>台灣基督長老教會 中壢教會</strong></li>
-            <li class="ico">${ICON.pin}<span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CHURCH.address)}" target="_blank" rel="noopener">${CHURCH.address}</a><br><small style="opacity:.7">${CHURCH.addressNote}</small></span></li>
+            <li class="ico">${ICON.pin}<span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CHURCH.address)}" target="_blank" rel="noopener"><strong>${CHURCH.placeName}</strong><br>${CHURCH.placeText.map(t => `<span class="keep">${t}</span>`).join('')}</a></span></li>
             <li class="ico">${ICON.phone}<span><a href="tel:034224354">${CHURCH.phone}</a>・<a href="tel:034271863">(03) 427-1863</a></span></li>
             <li class="ico">${ICON.mail}<span><a href="mailto:${CHURCH.email}">${CHURCH.email}</a></span></li>
           </ul>
