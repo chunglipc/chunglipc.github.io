@@ -1,12 +1,11 @@
 /* =========================================================
    最新消息頁：依 js/news-data.js 的起迄時間分成
-   「近期活動與公告」（本週異動＋即將舉行＋進行中）與「活動回顧」
+   「近期活動與公告」（本週異動＋即將舉行＋進行中＋今天剛結束）；活動過了當天，隔天自動移除
    ========================================================= */
 (() => {
   const N = window.CHURCH_NEWS;
   const now = document.getElementById('news-now-grid');
-  const past = document.getElementById('news-past-grid');
-  if (!N || !now || !past) return;
+  if (!N || !now) return;
   const WD = '日一二三四五六';
   const md = d => { const x = new Date(d + 'T00:00:00'); return `${x.getMonth() + 1}/${x.getDate()}（${WD[x.getDay()]}）`; };
 
@@ -20,11 +19,10 @@
         <p class="news-src">資料來源：${c.source}</p>
       </div>
     </article>`).join('');
-  const cur = [...g.upcoming, ...g.ongoing];
+  // 從行事曆點進已過的活動（news.html#n2）時，仍打得開那一則；平常不顯示
+  const cur = [...g.upcoming, ...g.ongoing, ...g.done, ...g.past.filter(x => '#' + x.id === location.hash)];
   now.innerHTML = changes + (cur.length ? cur.map(it => N.card(it)).join('')
     : '<p class="home-news-none">近期沒有新的公告。可以閱讀本週週報。</p>');
-  past.innerHTML = g.past.map(it => N.card(it)).join('');
-  document.getElementById('recap').hidden = !g.past.length;
 
   // 分類篩選後，整組都沒有就收起標題
   const sync = () => document.querySelectorAll('.news-group').forEach(sec => {

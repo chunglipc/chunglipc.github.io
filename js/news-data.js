@@ -4,7 +4,8 @@
    ▸ changes：主日禮拜「時間異動／合場」。只放週報或辦公室已公告的，
      首頁從 from（公告那天；沒寫就是前 14 天）開始顯示，過了當天自動消失。
    ▸ items：消息卡片。依 start / end 自動分成
-       即將舉行（start 還沒到）→ 進行中（start～end 之間，或 end 為 null）→ 活動回顧（end 已過）
+       即將舉行（start 還沒到）→ 進行中（start～end 之間，或 end 為 null）→ 已結束（當天仍顯示）→ 隔天自動移除
+     例：12/20 的活動，12/21 零時起就不顯示（跨午夜的活動算前一天）。資料不用刪，留著備查。
      end 為 null ＝ 持續進行、結束日未定；endNote 寫下需要再確認的事。
      calendar: true 的活動也會出現在行事曆。
    ▸ label 可換掉「即將舉行／進行中」的標籤字（例如停辦通知）。
@@ -105,7 +106,7 @@ window.CHURCH_NEWS = {
       source: '2026/12/6 週報第 9 頁',
     },
 
-    /* ---------- 已結束（活動回顧） ---------- */
+    /* ---------- 已結束（不再顯示，只留紀錄） ---------- */
     {
       id: 'n4', cat: '活動', cover: 'c-blue', big: '同工<br>退修',
       title: '明年度長執同工退修／事工研討會',
@@ -133,11 +134,15 @@ window.CHURCH_NEWS = {
 /* ---------- 共用：判斷狀態、排序 ---------- */
 window.CHURCH_NEWS.status = function (it, now = new Date()) {
   const s = new Date(it.start), e = it.end ? new Date(it.end) : null;
-  if (e && e < now) return 'past';
+  if (e && e < now) {
+    const day = new Date(e - 6 * 36e5);            // 清晨 6 點前結束的，算前一天的活動
+    const gone = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+    return now >= gone ? 'past' : 'done';
+  }
   if (s > now) return 'upcoming';
   return 'ongoing';
 };
-/* 首頁和消息頁的排列：即將舉行（近的先）→ 進行中（新的先）；活動回顧（新的先） */
+/* 首頁和消息頁的排列：即將舉行（近的先）→ 進行中（新的先）→ 今天剛結束的；隔天起歸到 past，頁面不顯示 */
 window.CHURCH_NEWS.sorted = function (now = new Date()) {
   const st = it => window.CHURCH_NEWS.status(it, now);
   const list = window.CHURCH_NEWS.items.map(it => ({ ...it, status: st(it) }));
@@ -145,6 +150,7 @@ window.CHURCH_NEWS.sorted = function (now = new Date()) {
   return {
     upcoming: list.filter(x => x.status === 'upcoming').sort(by),
     ongoing: list.filter(x => x.status === 'ongoing').sort((a, b) => by(b, a)),
+    done: list.filter(x => x.status === 'done').sort(by),
     past: list.filter(x => x.status === 'past').sort((a, b) => by(b, a)),
   };
 };
@@ -160,8 +166,8 @@ window.CHURCH_NEWS.activeChanges = function (now = new Date()) {
 /* 消息卡片的 HTML（首頁用連結卡，消息頁用 article） */
 window.CHURCH_NEWS.card = function (it, { link = false } = {}) {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const LABEL = { upcoming: '即將舉行', ongoing: '進行中', past: '已結束' };
-  const past = it.status === 'past';
+  const LABEL = { upcoming: '即將舉行', ongoing: '進行中', done: '已結束', past: '已結束' };
+  const past = it.status === 'past' || it.status === 'done';
   // 手機兩欄卡片用的短日期：「2026.12.20（日）09:00」→「12/20（日）09:00」，不是今年的才保留年份
   const year = String(new Date().getFullYear());
   // 有兩個日期時省略星期，才放得進一行
@@ -174,9 +180,9 @@ window.CHURCH_NEWS.card = function (it, { link = false } = {}) {
   return `<${tag} class="news-card${past ? ' is-past' : ''}" ${attrs}>
     <div class="cover ${it.cover}"><span class="big">${it.big}</span><span class="badge">${esc(it.cat)}</span></div>
     <div class="body">
-      <p class="news-when"><span class="cat-s">#${esc(it.cat)}</span><span class="news-status s-${it.status}">${it.status !== 'past' && it.label || LABEL[it.status]}</span><span class="date">${esc(it.when)}</span><span class="date-s">${short}</span></p>
+      <p class="news-when"><span class="cat-s">#${esc(it.cat)}</span><span class="news-status s-${past ? 'past' : it.status}">${!past && it.label || LABEL[it.status]}</span><span class="date">${esc(it.when)}</span><span class="date-s">${short}</span></p>
       <h3>${esc(it.title)}</h3>
-      <p>${esc(past && it.recap ? it.recap : it.body)}</p>
+      <p>${esc(it.status === 'past' && it.recap ? it.recap : it.body)}</p>
       ${!link && it.place ? `<p class="news-meta">地點：${esc(it.place)}</p>` : ''}
       ${!link && it.endNote ? `<p class="news-meta">※ ${esc(it.endNote)}</p>` : ''}
       ${!link && it.link ? `<p class="news-meta"><a href="${it.link.href}">${esc(it.link.text)} →</a></p>` : ''}

@@ -20,7 +20,7 @@
 | `js/main.js` | 共用選單、頁尾、聯絡資訊（改這裡全站一起更新） |
 
 ## 常見修改
-- **新增消息**：改 `js/news-data.js` 的 `items`，每則寫 `start`／`end`（還沒定結束日就寫 `null`，並在 `endNote` 註明待確認）和 `source`（出處，例如「2026/12/6 週報第 8 頁」）。網站依時間自動分成「即將舉行／進行中」與「活動回顧」，首頁顯示最近的 3 則；`calendar: true` 的活動也會進行事曆。舊連結 `news.html#n1` 仍有效。
+- **新增消息**：改 `js/news-data.js` 的 `items`，每則寫 `start`／`end`（還沒定結束日就寫 `null`，並在 `endNote` 註明待確認）和 `source`（出處，例如「2026/12/6 週報第 8 頁」）。網站依時間自動顯示「即將舉行／進行中」；有結束日的活動過了當天，隔天自動從首頁和消息頁移除，`end: null` 的會一直保留；首頁顯示最近的 4 則；`calendar: true` 的活動也會進行事曆。舊連結 `news.html#n1` 仍有效。
 - **主日禮拜異動（合場、改時間）**：在 `js/news-data.js` 的 `changes` 加一筆（日期、時間、說明、`from` 公告日、出處），首頁第一屏會從公告日顯示到當天。平常的 08:30／10:15 不用動。
 - **新增講道**：在 `groups.html` 的 `#sermons` 複製一個 `<div class="sermon">`。
 - **直播連結**：`groups.html` 搜尋 `TODO`，把 `href="#"` 換成 YouTube 頻道網址。

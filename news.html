@@ -42,14 +42,10 @@
 <section class="pad">
   <div class="wrap">
     <div class="sec-title reveal"><span class="en">News</span><span class="zh">最新消息</span></div>
-    <!-- 消息內容在 js/news-data.js：新增一則就加一筆；依起迄時間自動分到「近期活動與公告」或「活動回顧」 -->
+    <!-- 消息內容在 js/news-data.js：新增一則就加一筆；活動過了當天，隔天自動移除 -->
     <div class="news-group" id="news-now">
       <h2 class="news-group-title">近期活動與公告 <small>本週異動、即將舉行與進行中的事</small></h2>
       <div class="news-grid" id="news-now-grid"></div>
-    </div>
-    <div class="news-group" id="recap">
-      <h2 class="news-group-title">活動回顧 <small>已經結束的活動</small></h2>
-      <div class="news-grid" id="news-past-grid"></div>
     </div>
     <p class="home-news-more"><a class="btn" href="bulletin.html#latest">閱讀本週週報</a></p>
   </div>
