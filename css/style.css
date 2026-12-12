@@ -2577,8 +2577,8 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .ph-more[open] > summary { margin-bottom: 18px; }
 
 /* 奉獻卡片右上的圓：經常費＝感恩豐收、建堂＝新堂 */
-.gv-card::after { width: 45cqi; height: 45cqi; right: -9cqi; top: -5cqi; z-index: 0; background: #ffe3c4 url("../media/deco/thanks.svg") center / cover no-repeat; box-shadow: 0 0 0 1.2cqi rgba(255,255,255,.22); }
-.gv-card.build::after { background: #b9d6f3 url("../media/gallery/newchurch-round.webp") center / cover no-repeat; }
+.gv-card::after { width: 23cqi; height: 23cqi; right: 5cqi; top: 5cqi; z-index: 0; border-radius: 0; background: url("../media/deco/heart.svg") center / contain no-repeat; }
+.gv-card.build::after { background-image: url("../media/deco/cross.svg"); }
 .gv-card > * { position: relative; z-index: 1; }
 .gv-card .gv-code { background: rgba(30, 22, 18, .78); border-color: rgba(255,255,255,.75); }
 .gv-card .gv-card-top { justify-content: flex-start; }
@@ -2629,3 +2629,36 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .r360-lock { overflow: hidden; }
 @media (min-width: 1000px) { .r360 { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: start; } }
 @media (max-width: 700px) { .r360-box:not(.is-full) { aspect-ratio: 1/1; } .r360-list { gap: 8px; } .r360-list button { font-size: 0.875rem; } }
+
+/* 電腦版選單：滑鼠碰到選單，所有分類一次展開 */
+.nav-mega { display: none; }
+@media (min-width: 901px) {
+  .nav-bar { position: relative; }
+  .nav-links .nav-sub { display: none !important; }
+  .mega-open .nav-mega {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 20px;
+    position: absolute; top: calc(100% + 10px); left: 0; right: 0; padding: 22px 24px 24px;
+    background: #fffaf4; border: var(--stk-w) solid var(--stk); border-radius: 22px; box-shadow: 0 6px 0 var(--stk);
+    max-height: calc(100vh - 120px); overflow-y: auto;
+  }
+  .mega-open .nav-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px; } /* 滑鼠往下移時不會斷掉 */
+  .mega-open .nav-caret { transform: rotate(180deg); }
+  .nav-mega h3 { margin: 0 0 6px; padding: 0 12px 8px; border-bottom: 2px solid var(--stk); font-size: 15px; font-weight: 900; color: var(--red-ink); }
+  .nav-mega ul { margin: 0; padding: 0; list-style: none; }
+  .nav-mega a { display: flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; font-size: 16px; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .nav-mega a:hover, .nav-mega a:focus-visible { background: #ffe8d6; }
+  .nav-mega a[aria-current="page"] { background: #fff1e5; color: var(--red-ink); font-weight: 700; }
+  .nav-mega .mega-main { display: grid; gap: 10px; align-content: start; }
+  .nav-mega .mega-main a { justify-content: center; border: 2px solid var(--stk); border-radius: 14px; min-height: 52px; background: #fff; font-weight: 700; }
+  .nav-mega .mega-main a:hover { background: #ffe8d6; }
+}
+
+/* 首頁：本週金句（自動取自最新一期週報） */
+.home-verse { padding: 48px 0; background: #ffe3cf; border-block: var(--stk-w) solid var(--stk); text-align: center; }
+.home-verse .hv-k { display: inline-block; margin: 0; padding: 4px 18px; border: 2px solid var(--stk); border-radius: 99px; background: #fff; box-shadow: 0 4px 0 var(--stk); font-size: 16px; font-weight: 900; color: var(--red-ink); }
+.home-verse blockquote { max-width: 900px; margin: 22px auto 0; font-size: clamp(22px, 3vw, 34px); font-weight: 900; line-height: 1.6; text-wrap: balance; }
+.home-verse blockquote.is-long { font-size: clamp(19px, 2.3vw, 26px); }
+.home-verse .hv-ref { margin: 12px 0 0; font-size: 17px; font-weight: 700; color: var(--red-ink); }
+.home-verse .hv-more { margin: 8px 0 0; font-size: 15px; }
+.home-verse .hv-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+@media (max-width: 700px) { .home-verse { padding: 34px 0 26px; } }

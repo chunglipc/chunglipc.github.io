@@ -1,7 +1,27 @@
 /* =========================================================
-   首頁：主日資訊的「合場／時間異動」與「最新消息」
-   資料：js/news-data.js
+   首頁：本週金句、主日資訊的「合場／時間異動」與「最新消息」
+   資料：js/bulletins.js、js/news-data.js
    ========================================================= */
+(() => {
+  // 本週金句：最新一期週報裡的「本週金句」，週報更新時自動跟著換；那一期沒讀到金句就不顯示
+  const el = document.getElementById('home-verse');
+  const b = (window.BULLETINS || [])[0];
+  if (!el || !b || !b.verse || !b.verseRef) return;
+  const text = b.verse.replace(/^[『「]+|[』」]+$/g, '');
+  const [, m, d] = b.date.split('-').map(Number);
+  el.innerHTML = `<div class="wrap">
+      <p class="hv-k">本週金句</p>
+      <blockquote></blockquote>
+      <p class="hv-ref"></p>
+      <p class="hv-more"><a href="bulletin.html#latest">${m}/${d} 主日週報 →</a></p>
+    </div>`;
+  const q = el.querySelector('blockquote');
+  q.textContent = `「${text}」`;
+  q.classList.toggle('is-long', text.length > 45);
+  el.querySelector('.hv-ref').textContent = b.verseRef;
+  el.hidden = false;
+})();
+
 (() => {
   const N = window.CHURCH_NEWS;
   if (!N) return;

@@ -24,7 +24,7 @@ const LINKS = {
   island:   'https://chungli-church-island-test.church-firebase-worker.workers.dev/town/',   // 教會島（3D 測試版）
 };
 
-/* 選單：分成幾類，桌機是下拉、手機是分組清單 */
+/* 選單：分成幾類，桌機滑鼠碰到就全部一起展開、手機是分組清單 */
 const NAV_GROUPS = [
   { href: 'news.html',   label: '最新消息' },
   { label: '認識我們', items: [
@@ -86,11 +86,15 @@ function renderHeader() {
   const caret = '<svg class="nav-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const links = NAV_GROUPS.map((g, i) => g.items
     ? `<li class="has-sub${g.items.some(n => n.href === here) ? ' is-current' : ''}">
-        <button type="button" class="nav-group" aria-expanded="false" aria-controls="nav-sub-${i}">${g.label}${caret}</button>
+        <button type="button" class="nav-group" aria-expanded="false" aria-controls="nav-mega">${g.label}${caret}</button>
         <ul class="nav-sub" id="nav-sub-${i}">${g.items.map(n => `<li><a href="${n.href}"${cur(n.href)}${ext(n)}>${n.label}${extMark(n)}</a></li>`).join('')}</ul>
       </li>`
     : `<li><a href="${g.href}"${cur(g.href)}>${g.label}</a></li>`
   ).join('');
+  // 電腦版展開面板：每個分類一欄，沒有分類的（最新消息、奉獻）放最後一欄
+  const item = n => `<a href="${n.href}"${cur(n.href)}${ext(n)}>${n.label}${extMark(n)}</a>`;
+  const mega = NAV_GROUPS.filter(g => g.items).map(g => `<div><h3>${g.label}</h3><ul>${g.items.map(n => `<li>${item(n)}</li>`).join('')}</ul></div>`).join('')
+    + `<div class="mega-main">${NAV_GROUPS.filter(g => !g.items).map(item).join('')}</div>`;
   const el = document.createElement('header');
   el.className = 'site-header';
   el.innerHTML = `
@@ -101,6 +105,7 @@ function renderHeader() {
       <ul class="nav-links">${links}</ul>
       <a class="nav-cta" href="visit.html">第一次來 →</a>
       <button class="menu-btn" aria-label="開啟選單" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div class="nav-mega" id="nav-mega">${mega}</div>
     </nav>`;
   document.body.prepend(el);
 
@@ -121,19 +126,27 @@ function renderHeader() {
     btn.setAttribute('aria-expanded', open);
   });
 
-  // 下拉：點一下開／關，一次只開一個；點外面或按 Esc 收起
+  // 電腦版：滑鼠碰到選單就把所有分類一次展開，離開頁首後收起；觸控、鍵盤則按一下開／關，Esc 收起
   const groups = [...el.querySelectorAll('.nav-group')];
-  const closeAll = except => groups.forEach(b => b !== except && b.setAttribute('aria-expanded', 'false'));
-  groups.forEach(b => b.addEventListener('click', () => {
-    const open = b.getAttribute('aria-expanded') !== 'true';
-    closeAll(b);
-    b.setAttribute('aria-expanded', String(open));
-  }));
-  document.addEventListener('click', e => { if (!e.target.closest('.has-sub')) closeAll(); });
+  const bar = el.querySelector('.nav-bar');
+  const linksEl = el.querySelector('.nav-links');
+  let timer;
+  const setMega = on => {
+    clearTimeout(timer);
+    el.classList.toggle('mega-open', on);
+    groups.forEach(b => b.setAttribute('aria-expanded', String(on)));
+  };
+  const closeAll = () => setMega(false);
+  linksEl.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') setMega(true); });
+  bar.addEventListener('pointerenter', () => clearTimeout(timer));
+  bar.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') timer = setTimeout(closeAll, 250); });
+  groups.forEach(b => b.addEventListener('click', e => setMega(e.pointerType === 'mouse' || !el.classList.contains('mega-open'))));
+  document.addEventListener('click', e => { if (!bar.contains(e.target)) closeAll(); });
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    const open = groups.find(b => b.getAttribute('aria-expanded') === 'true');
-    if (open) { closeAll(); open.focus(); }
+    if (e.key !== 'Escape' || !el.classList.contains('mega-open')) return;
+    const inside = el.querySelector('.nav-mega').contains(document.activeElement);
+    closeAll();
+    if (inside) groups[0].focus();
   });
   el.addEventListener('focusout', e => { if (!el.contains(e.relatedTarget)) closeAll(); });
 }
