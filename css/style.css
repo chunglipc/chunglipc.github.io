@@ -2588,3 +2588,19 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .news-group-title { flex-direction: column; align-items: flex-start; gap: 4px; line-height: 1.35; }
   .news-group-title small { line-height: 1.6; }
 }
+
+/* 首頁「這裡有你的位置」：和團契卡片同一種風格（米白底、深色外框、底部厚邊） */
+.tilt-card:not(.pastor), .tilt-card:not(.pastor):nth-child(n) {
+  transform: none; background: var(--cream); color: var(--ink); border: var(--stk-w) solid var(--stk); border-radius: 22px; box-shadow: 0 6px 0 var(--stk);
+  aspect-ratio: auto; min-height: 230px; gap: 24px; padding: 24px; transition: opacity .8s ease, background .25s, color .25s, transform .3s, box-shadow .3s;
+}
+.tilt-card:not(.pastor) .big { font-size: clamp(44px, 5.4vw, 72px); text-shadow: .05em .05em 0 #ffc59c; }
+.tilt-card:not(.pastor) .go { color: var(--red-ink); }
+.tilt-card:not(.pastor) .meta { color: var(--ink-soft); opacity: 1; }
+.tilt-card:not(.pastor)::after { display: none; }
+.tilt-card:not(.pastor):nth-child(n):hover { transform: translateY(-4px); background: var(--red-strong); color: #fff; box-shadow: 0 10px 0 var(--stk); }
+.tilt-card:not(.pastor):hover :is(.go, .meta) { color: #fff; }
+.tilt-card:not(.pastor):hover .big { text-shadow: none; }
+@media (max-width: 900px) { .tilt-card:not(.pastor):nth-child(n) { min-height: 190px; padding: 18px; } .tilt-card:not(.pastor) .big { font-size: 42px; } .tilt-card:not(.pastor) .go { right: 14px; top: 14px; } }
+@media (max-width: 700px) { .tilt-card:not(.pastor):nth-child(n) { min-height: 0; gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .tilt-card:not(.pastor):nth-child(n):hover { transform: none; } }
