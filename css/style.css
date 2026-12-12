@@ -2662,3 +2662,6 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .home-verse .hv-more { margin: 8px 0 0; font-size: 15px; }
 .home-verse .hv-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
 @media (max-width: 700px) { .home-verse { padding: 34px 0 26px; } }
+
+/* 很窄的手機：卡片圖案往下移，不和「代碼 011」重疊 */
+@container (max-width: 310px) { .gv-card::after { top: 17cqi; right: 4cqi; width: 21cqi; height: 21cqi; } }
