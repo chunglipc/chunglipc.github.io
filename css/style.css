@@ -2243,10 +2243,6 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .hero3d .mode-switch b { font-size: 12.5px; letter-spacing: -.02em; }
   .hero3d .mode-switch small { font-size: 0.6875rem; }
 }
-/* 很窄的手機（≤380px）：副標題不強迫在逗號後換行，讓瀏覽器自然排 */
-@media (max-width: 380px) {
-  .hero3d-sub br { display: none; }
-}
 /* 點擊目標至少 44px：選單按鈕外觀不變，只把可點範圍加大；Logo 連結也一樣 */
 .menu-btn { width: 44px; height: 44px; padding: 5px 4px; margin: -4px -4px -4px 0; }
 .site-header .brand { min-height: 44px; margin-block: -7px; }
