@@ -2549,3 +2549,13 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .tl-body h3 { font-size: 1.0625rem; line-height: 1.4; }
   :root .tl-body p { font-size: 0.9375rem; line-height: 1.6; margin-top: 2px; }
 }
+
+/* 手機：頁尾連結分兩欄，不用滑很長 */
+@media (max-width: 700px) {
+  .site-footer { padding-top: 48px; }
+  .foot-grid { gap: 26px; }
+  .site-footer h4 { margin-bottom: 4px; }
+  .foot-grid > div + div ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .foot-grid > div + div li { margin-top: 0; }
+  .foot-grid > div + div li a { display: flex; align-items: center; min-height: 44px; padding: 4px 0; font-size: 0.9375rem; line-height: 1.4; white-space: nowrap; }
+}
