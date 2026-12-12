@@ -3,6 +3,7 @@
    照片清單在 js/gallery-data.js
    ========================================================= */
 import PhotoSwipeLightbox from 'https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js';
+import { roomsHTML, initRooms } from './rooms360.js';
 
 const albums = (window.ALBUMS || []).filter(a => !a.hidden);
 const wrap = document.getElementById('albums');
@@ -22,7 +23,7 @@ albums.forEach((a, i) => {
         <p class="prose" style="margin-top:10px">${a.desc}</p>
         ${a.fb && a.fb.length ? `<p class="album-fb"><span>在教會 Facebook 看更多：</span>${a.fb.map(f => `<a href="${f.url}" target="_blank" rel="noopener">${f.label}</a>`).join('')}</p>` : ''}
       </div>
-      ${a.photos.length ? `<div class="masonry" id="g-${a.id}">${a.photos.map(p => `
+      ${a.pano ? roomsHTML(a.photos) : a.photos.length ? `<div class="masonry" id="g-${a.id}">${a.photos.map(p => `
         <a class="ph" href="${p.src}" data-pswp-width="${p.w}" data-pswp-height="${p.h}" data-tour="${p.tour || ''}">
           <img src="${p.thumb}" alt="${p.caption}" loading="lazy" width="600" height="${Math.round(600 * p.h / p.w)}">
           <span class="ph-cap">${p.caption}</span>
@@ -38,6 +39,7 @@ albums.forEach((a, i) => {
   chip.addEventListener('click', () => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   filter.append(chip);
 
+  if (a.pano) { initRooms(sec, a.photos); return; }
   if (!a.photos.length) return;
   const lb = new PhotoSwipeLightbox({
     gallery: `#g-${a.id}`,

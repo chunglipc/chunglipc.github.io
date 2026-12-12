@@ -23,6 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;500;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.min.css">
   <link rel="stylesheet" href="css/style.css">
   <script>try{var a=localStorage.getItem('clpc-a11y');if(a)document.documentElement.className+=' '+a}catch(e){}</script>
 </head>
@@ -33,7 +34,7 @@
     <p class="eyebrow">PHOTOS</p>
     <h1 class="display" style="margin-top:14px">Our Family Album</h1>
     <p class="zh-heavy">家裡的<br>相簿</p>
-    <p class="lead">點一下照片可以放大，左右滑動看下一張。</p>
+    <p class="lead">按住畫面拖曳，就能 360° 環顧舊堂；點照片換房間。</p>
     <div class="chips" id="album-filter"></div>
   </div>
 </section>
@@ -52,6 +53,13 @@
   </div>
 </section>
 
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+  "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+  "@photo-sphere-viewer/autorotate-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/autorotate-plugin@5.15.1/index.module.js"
+} }
+</script>
 <script src="js/main.js"></script>
 <script src="js/gallery-data.js"></script>
 <script type="module" src="js/gallery.js"></script>

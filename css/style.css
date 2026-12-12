@@ -2604,3 +2604,28 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 @media (max-width: 900px) { .tilt-card:not(.pastor):nth-child(n) { min-height: 190px; padding: 18px; } .tilt-card:not(.pastor) .big { font-size: 42px; } .tilt-card:not(.pastor) .go { right: 14px; top: 14px; } }
 @media (max-width: 700px) { .tilt-card:not(.pastor):nth-child(n) { min-height: 0; gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .tilt-card:not(.pastor):nth-child(n):hover { transform: none; } }
+
+/* 相簿：舊堂房間的 360° 全景 */
+.r360 { display: grid; gap: 18px; }
+.r360-box { position: relative; aspect-ratio: 16/10; border: var(--stk-w) solid var(--stk); border-radius: 22px; box-shadow: 0 6px 0 var(--stk); overflow: hidden; background: #2e2622; }
+.r360-stage, .r360-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.r360-stage { cursor: grab; }
+.r360-stage .psv-container { background: #2e2622; }
+.r360-poster { object-fit: cover; transition: opacity .6s; pointer-events: none; }
+.r360-box.is-ready .r360-poster { opacity: 0; }
+.r360-cap { position: absolute; left: 14px; bottom: 14px; max-width: calc(100% - 90px); margin: 0; padding: 6px 14px; border-radius: 14px; background: rgba(46,38,34,.82); color: #fff; font-size: 15px; font-weight: 700; line-height: 1.5; pointer-events: none; }
+.r360-hint { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); padding: 6px 16px; border-radius: 99px; background: #fff; color: var(--ink); border: 2px solid var(--stk); font-size: 14px; font-weight: 700; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.r360-box.is-ready:not(.is-touched) .r360-hint { opacity: 1; }
+.r360-ctl { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 8px; }
+.r360-ctl button { width: 44px; height: 44px; border: 2px solid var(--stk); border-radius: 50%; background: #fff; color: var(--ink); font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; }
+.r360-ctl button:hover { background: #ffe8d6; }
+.r360-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: space-between; }
+.r360-list button { display: flex; flex-direction: column; padding: 0; border: 2px solid var(--stk); border-radius: 14px; overflow: hidden; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; line-height: 1.35; cursor: pointer; text-align: center; }
+.r360-list img { width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; display: block; }
+.r360-list span { flex: 1; display: grid; place-items: center; padding: 6px 4px; }
+.r360-list button:hover { background: #ffe8d6; }
+.r360-list button[aria-pressed="true"] { background: var(--red-strong); color: #fff; }
+.r360-box.is-full { position: fixed; inset: 0; z-index: 10000; aspect-ratio: auto; border: 0; border-radius: 0; }
+.r360-lock { overflow: hidden; }
+@media (min-width: 1000px) { .r360 { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: start; } }
+@media (max-width: 700px) { .r360-box:not(.is-full) { aspect-ratio: 1/1; } .r360-list { gap: 8px; } .r360-list button { font-size: 0.875rem; } }
