@@ -4,9 +4,10 @@
    ========================================================= */
 import PhotoSwipeLightbox from 'https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js';
 
-const albums = window.ALBUMS || [];
+const albums = (window.ALBUMS || []).filter(a => !a.hidden);
 const wrap = document.getElementById('albums');
 const filter = document.getElementById('album-filter');
+filter.hidden = albums.length < 2;   // 只有一本相簿時不需要跳轉按鈕
 
 albums.forEach((a, i) => {
   const sec = document.createElement('section');
@@ -26,7 +27,7 @@ albums.forEach((a, i) => {
           <img src="${p.thumb}" alt="${p.caption}" loading="lazy" width="600" height="${Math.round(600 * p.h / p.w)}">
           <span class="ph-cap">${p.caption}</span>
         </a>`).join('')}</div>`
-      : `<div class="album-empty">📷<p>這本相簿還在等你的照片。</p><a class="btn" href="#share">分享照片</a></div>`}
+      : `<div class="album-empty">📷<p>這本相簿還在等你的照片。</p></div>`}
     </div>`;
   wrap.append(sec);
 

@@ -6,11 +6,13 @@
    - caption：照片說明
    新增相簿：複製一整個 { id, title, … } 區塊
    - fb：在教會 Facebook 上的相關相簿（照片還沒放進網站前，先連過去看）
+   - hidden: true：先不顯示這本相簿；要放回來就把這一行刪掉
    - 只放可以長久留存的照片；活動海報、報名通知這類有時效的不放
    ========================================================= */
 window.ALBUMS = [
   {
     id: 'aerial',
+    hidden: true,
     title: '從天空看舊堂',
     en: 'AERIAL',
     desc: '2025 年拆除前，用空拍機留下中平路上白色鐘塔的模樣。',
@@ -41,6 +43,7 @@ window.ALBUMS = [
   },
   {
     id: 'feasts',
+    hidden: true,
     title: '節期與特別主日',
     en: 'FEASTS',
     desc: '受難復活、待降節點燈、聖誕報佳音，還有收割主日、福音主日、青年主日——一年四季一起記念上帝的作為。',
@@ -56,6 +59,7 @@ window.ALBUMS = [
   },
   {
     id: 'camps',
+    hidden: true,
     title: '營會與退修',
     en: 'CAMPS & RETREATS',
     desc: '營會、領袖生命更新營、長執同工退修會，在主裡一起被更新。',
@@ -68,6 +72,7 @@ window.ALBUMS = [
   },
   {
     id: 'outreach',
+    hidden: true,
     title: '福音與社區',
     en: 'OUTREACH',
     desc: '社區福音音樂會、報佳音，把好消息帶到中壢的街頭巷尾。',
@@ -78,6 +83,7 @@ window.ALBUMS = [
   },
   {
     id: 'life',
+    hidden: true,
     title: '教會生活',
     en: 'CHURCH LIFE',
     desc: '主日、團契小組、愛宴聚餐、受洗、見證分享……歡迎把你手機裡的教會照片分享給我們。',

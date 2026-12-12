@@ -34,7 +34,7 @@
     <h1 class="display" style="margin-top:14px">Worship With Us</h1>
     <p class="zh-heavy">主日<br>見個面</p>
     <p class="lead">第一次來、好久沒來、或只是想找個地方安靜坐一下，都很好。主日有台語、華語兩堂禮拜，我們會在門口等你。</p>
-    <div class="chips">
+    <div class="chips chips-grid">
       <span class="chip on">台語</span><span class="chip">華語</span><span class="chip">客語</span><span class="chip">兒童</span><span class="chip">青年</span><span class="chip">松年</span>
     </div>
   </div>
@@ -45,15 +45,9 @@
   <div class="wrap split">
     <div class="reveal">
       <p class="eyebrow">SUNDAY SERVICE</p>
-      <div style="display:flex;gap:clamp(20px,4vw,56px);flex-wrap:wrap;margin-top:18px">
-        <div>
-          <div style="font-family:Inter,sans-serif;font-weight:800;font-size:clamp(64px,9vw,112px);line-height:.9;letter-spacing:-.03em">08:30</div>
-          <div class="zh-heavy" style="font-size:22px;margin-top:8px">台語禮拜</div>
-        </div>
-        <div>
-          <div style="font-family:Inter,sans-serif;font-weight:800;font-size:clamp(64px,9vw,112px);line-height:.9;letter-spacing:-.03em;color:var(--blue)">10:15</div>
-          <div class="zh-heavy" style="font-size:22px;margin-top:8px">華語禮拜</div>
-        </div>
+      <div class="sun-times">
+        <p><b>08:30</b><span>台語禮拜</span></p>
+        <p><b>10:15</b><span>華語禮拜</span></p>
       </div>
     </div>
     <div class="reveal prose">
@@ -67,7 +61,7 @@
 <!-- 一週聚會表 -->
 <section class="pad">
   <div class="wrap">
-    <div class="sec-title reveal"><span class="en">This Week</span><span class="zh">這一週，我們在這裡</span></div>
+    <div class="sec-title reveal"><span class="en">This Week</span><span class="zh"><span class="keep">這一週，</span><span class="keep">我們在這裡</span></span></div>
     <div class="schedule reveal">
       <div class="day">
         <div class="day-head"><span class="z">主日</span><span class="d">SUN</span></div>
@@ -108,9 +102,9 @@
           <a class="rm-go" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E4%B8%AD%E5%B9%B3%E8%B7%AF155%E8%99%9F" aria-label="用 Google 地圖導航（另開視窗）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z"/></svg></a>
         </div>
       <ul class="rm-legend">
-        <li><a class="rm-l rm-mrt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E6%A9%9F%E5%A0%B4%E6%8D%B7%E9%81%8B%E8%80%81%E8%A1%97%E6%BA%AA%E7%AB%99&amp;destination=%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E4%B8%AD%E5%B9%B3%E8%B7%AF155%E8%99%9F&amp;travelmode=walking"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/><path d="M4 10h16M8 17l-2 4M16 17l2 4M12 3v7"/><path d="M15.5 2 18 0" opacity="0"/></svg>機捷</b>A22 老街溪站下車，步行約 500 公尺（約 7 分鐘）<span class="arr" aria-hidden="true">↗</span></a></li>
-        <li><a class="rm-l rm-tra" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E4%B8%AD%E5%A3%A2%E7%81%AB%E8%BB%8A%E7%AB%99&amp;destination=%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E4%B8%AD%E5%B9%B3%E8%B7%AF155%E8%99%9F&amp;travelmode=walking"><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8 16l-2 4M16 16l2 4"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg>台鐵</b>中壢車站下車，步行約 500 公尺（約 7 分鐘）<span class="arr" aria-hidden="true">↗</span></a></li>
-        <li><b>P</b>附近有路邊停車格與收費停車場</li>
+        <li><a class="rm-l rm-mrt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E6%A9%9F%E5%A0%B4%E6%8D%B7%E9%81%8B%E8%80%81%E8%A1%97%E6%BA%AA%E7%AB%99&amp;destination=%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E4%B8%AD%E5%B9%B3%E8%B7%AF155%E8%99%9F&amp;travelmode=walking"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/><path d="M4 10h16M8 17l-2 4M16 17l2 4M12 3v7"/><path d="M15.5 2 18 0" opacity="0"/></svg>機捷</b><span class="rm-t"><span class="keep">A22 老街溪站下車，</span><span class="keep">步行約 500 公尺</span><span class="keep">（約 7 分鐘）</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+        <li><a class="rm-l rm-tra" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E4%B8%AD%E5%A3%A2%E7%81%AB%E8%BB%8A%E7%AB%99&amp;destination=%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E4%B8%AD%E5%B9%B3%E8%B7%AF155%E8%99%9F&amp;travelmode=walking"><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8 16l-2 4M16 16l2 4"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg>台鐵</b><span class="rm-t"><span class="keep">中壢車站下車，</span><span class="keep">步行約 500 公尺</span><span class="keep">（約 7 分鐘）</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+        <li class="rm-p"><b>P</b><span class="rm-t"><span class="keep">附近有路邊停車格</span><span class="keep">與收費停車場</span></span></li>
       </ul>
       </figure>
     </div>
@@ -118,9 +112,9 @@
       <h2 class="stack-title">交通資訊</h2>
       <p class="zh-sub">第一次來？別緊張，我們陪你。</p>
       <div class="prose">
-        <p><strong style="color:var(--ink)">地址</strong>　桃園市中壢區中平路 155 號 6 樓<br><small>重建期間的臨時會堂，位於第一銀行大樓 6 樓</small></p>
-        <p><strong style="color:var(--ink)">電話</strong>　<a href="tel:034224354">(03) 422-4354</a></p>
-        <p><strong style="color:var(--ink)">信箱</strong>　<a href="mailto:chungli.pc@msa.hinet.net">chungli.pc@msa.hinet.net</a></p>
+        <p class="ad-row"><b>地址</b><span class="ad"><span class="keep">桃園市中壢區</span><span class="keep">中平路 155 號 6 樓</span><small><span class="keep">重建期間的臨時會堂，</span><span class="keep">位於第一銀行大樓 6 樓</span></small></span></p>
+        <p class="ad-row"><b>電話</b><span class="ad"><a href="tel:034224354">(03) 422-4354</a></span></p>
+        <p class="ad-row"><b>信箱</b><span class="ad"><a href="mailto:chungli.pc@msa.hinet.net">chungli.pc@msa.hinet.net</a></span></p>
         <p>建議提早 10 分鐘到達，招待同工會在門口迎接你，帶你找座位、介紹聚會。第一次來？先看看<a href="visit.html">新朋友指南</a>。</p>
       </div>
       <p style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap">

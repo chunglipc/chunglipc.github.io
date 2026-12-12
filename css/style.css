@@ -2430,3 +2430,64 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .site-footer li.ico { line-height: 28px; }
 .site-footer li.ico a { line-height: inherit; }
 .site-footer li.ico svg { margin-top: 12px; }
+
+/* =========================================================
+   手機排版精簡（2026-12-12）：關於我們、聚會、第一次來、相簿
+   ========================================================= */
+.ad-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; }
+.ad-row > b { color: var(--ink); white-space: nowrap; }
+.ad-row small { display: block; }
+.ad-row .ad { overflow-wrap: anywhere; }
+.sun-times { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; max-width: 440px; }
+.sun-times b { display: block; font-family: Inter, sans-serif; font-weight: 800; font-size: clamp(34px, 5vw, 60px); line-height: 1.05; letter-spacing: -.03em; }
+.sun-times p + p b { color: var(--blue); }
+.sun-times span { display: block; margin-top: 4px; font-weight: 900; font-size: 1.125rem; }
+.tilt-row.pastors { grid-template-columns: repeat(2, 1fr); max-width: 860px; margin: 0 auto; }
+.info-rows { grid-template-columns: 1fr 1fr; gap: 16px; }
+.share-at { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; }
+.share-at a { font-weight: 700; color: var(--red-ink); }
+.rm-l b, .rm-legend b { flex: none; white-space: nowrap; }
+.rm-l b svg { flex: none; }
+@media (max-width: 700px) {
+  .btn.btn-1l { display: flex; white-space: nowrap; font-size: 0.9375rem; padding-left: 10px; padding-right: 10px; gap: 6px; letter-spacing: 0; }
+
+  /* 信仰四格 → 一項一列 */
+  .info-rows { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--line-soft); border-radius: 18px; background: var(--cream); overflow: hidden; }
+  .pad .info-rows .info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: center; padding: 12px 14px; border: 0; border-radius: 0; box-shadow: none; }
+  .pad .info-rows .info + .info { border-top: 1px dashed var(--line-soft); }
+  .info-rows .info h3 { display: none; }
+  .info-rows .info .zh { margin: 0; font-size: 1.125rem; white-space: nowrap; }
+  .info-rows .info p:not(.zh) { font-size: 0.9375rem; line-height: 1.55; }
+
+  /* 牧者：文字全部放到照片下緣，不擋臉 */
+  .tilt-row.pastors { gap: 14px; }
+  .pastors .tilt-card.pastor { aspect-ratio: 3 / 4; min-height: 0; padding: 12px; gap: 5px; justify-content: flex-end; }
+  .pastors .tilt-card.pastor .p-role { font-size: 0.75rem; letter-spacing: .06em; padding: 2px 8px; }
+  .pastors .tilt-card.pastor .zh { font-size: clamp(1rem, 5.4vw, 1.5rem); letter-spacing: 0; white-space: nowrap; }
+  .pastors .tilt-card.pastor .p-en { font-size: 0.875rem; margin-top: 3px; }
+
+  /* 一週聚會表：一個聚會一行 */
+  .schedule { gap: 12px; }
+  .day-head { padding: 8px 14px; }
+  .day-head .z { font-size: 1.25rem; }
+  .day-head .d { font-size: 0.875rem; }
+  .slot { display: flex; align-items: baseline; gap: 10px; padding: 9px 14px; }
+  .slot .t { flex: none; width: 6.05em; font-size: 0.9375rem; letter-spacing: -.02em; }
+  .slot .n { font-size: 1rem; line-height: 1.4; white-space: nowrap; }
+  .slot .w { margin-left: auto; font-size: 0.8125rem; white-space: nowrap; }
+
+  /* 交通方式：圖示在左、文字在右 */
+  .rm-legend { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .rm-legend li { display: flex; border-radius: 16px; padding: 10px 12px; gap: 12px; }
+  .rm-legend li:has(> .rm-l) { padding: 0; }
+  .rm-l { display: flex; flex: 1; padding: 10px 12px; gap: 12px; border-radius: 14px; }
+  .rm-legend .rm-l b, .rm-legend .rm-p b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: 66px; padding: 4px 0; }
+  .rm-t { flex: 1; min-width: 0; font-size: 0.9375rem; line-height: 1.5; }
+
+  .ad-row { font-size: 0.9375rem; }
+  .ad-row small { font-size: 0.875rem; line-height: 1.6; margin-top: 2px; }
+
+  /* 不能點的小標籤排成整齊的三欄 */
+  .page-hero .chips-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 360px; }
+  .chips-grid .chip { padding: 4px 0; text-align: center; font-size: 0.875rem; min-height: 0; }
+}
