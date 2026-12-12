@@ -8,7 +8,7 @@
 
 - 自動讀出日期、週數、講題、經文、講員、本週金句
 - 「奉獻報告」（姓名與金額）自動略過，不放上網站
-- 「關懷小組聚會時間地點」只公開組別、時間、地點；電話、主理者、司會者、出席人數和個人住家先從 PDF 刪掉再轉圖，
+- 「關懷小組聚會時間地點」只公開組別、時間、地點；電話、主理者、司會者、出席人數先從 PDF 刪掉再轉圖，
   認不出表格時整頁不放
 - 已上架的週次會重新產生（覆蓋）
 - 每頁另存文字位置（text.json），網頁上可以選取、複製、搜尋
@@ -26,7 +26,7 @@ OUT_IMG = os.path.join(ROOT, 'media', 'bulletin')
 OUT_JS = os.path.join(ROOT, 'js', 'bulletins.js')
 GROUPS = '關懷小組聚會時間地點'
 SKIP = ('奉獻報告', GROUPS)    # 含這些字的頁面不上網（奉獻名單；小組表要先遮蔽成功才放）
-PLACES = re.compile(r'(\d{3}教室|\d樓(副堂|親子室)|線上|視訊|教會|普慶公園)')   # 可公開的地點，其他（住家、姓名）一律遮掉
+ASK = ('想了解更多', '請聯絡教會', '(03) 422-4354')       # 蓋住的地方改放這幾行
 PAGE_W = 1100                 # 內頁寬度（px）
 COVER_W = 520                 # 書架封面寬度（px）
 
@@ -80,7 +80,7 @@ def mask_groups(page):
 
 
 def _mask_groups(page):
-    """關懷小組表：刪掉電話以右的欄位和個人住家。成功回傳 True；有任何一點對不上就回傳 False（整頁不放）"""
+    """關懷小組表：刪掉電話以右的欄位（地點照原刊公開）。成功回傳 True；有任何一點對不上就回傳 False（整頁不放）"""
     t = flat(page.get_text())
     if GROUPS not in t or '奉獻' in t or page.get_images():
         return False
@@ -116,26 +116,23 @@ def _mask_groups(page):
     top = max((y for y in rows if y < tel.y0), default=None)
     if top is None or len(rows) < 8:
         return False
-    body = [y for y in rows if y > tel.y0]
-    boxes = [pymupdf.Rect(left, top, right, rows[-1])]
-    for a, b in zip(body, body[1:]):
-        cell = pymupdf.Rect(place, a, left, b)
-        if not PLACES.fullmatch(flat(page.get_text(clip=cell))):
-            boxes.append(cell)
-    for b in boxes:
-        page.add_redact_annot(b + (.6, .6, -.6, -.6), fill=(.93, .91, .88))
+    box = pymupdf.Rect(left, top, right, rows[-1])
+    page.add_redact_annot(box + (.6, .6, -.6, -.6), fill=(.93, .91, .88))
     page.apply_redactions()
-    for k, b in enumerate(boxes):                    # 遮住的地方標示清楚，不會看成缺字
-        label, size = ('聯絡資料不公開', 16) if k == 0 else ('不公開', 10)
-        page.insert_text(((b.x0 + b.x1 - size * len(label)) / 2, (b.y0 + b.y1) / 2 + size * .36), label,
-                         fontname='china-t', fontsize=size, color=(.42, .38, .34))
-    # 最後再查一次：遮蔽範圍內沒有原來的字，整頁也沒有電話號碼
+    # 再查一次：遮蔽範圍內沒有任何原來的字，整頁也沒有電話號碼
     t = flat(page.get_text())
     if re.search(r'\d{3,4}-\d{3,4}|\d{7,}', t) or any(k in t for k in ('電話', '主理者', '司會者')):
         return False
-    box = boxes[0]
-    inside = ''.join(w[4] for w in page.get_text('words') if w[2] > box.x0 + 1 and w[0] < box.x1 and w[3] > box.y0 + 2 and w[1] < box.y1 - 2)
-    return flat(inside) == '聯絡資料不公開'
+    if any(w[2] > box.x0 + 1 and w[0] < box.x1 and w[3] > box.y0 + 2 and w[1] < box.y1 - 2 for w in page.get_text('words')):
+        return False
+    size, gap = 17, 28
+    y = (box.y0 + box.y1) / 2 - gap * (len(ASK) - 1) / 2 + size * .36
+    for line in ASK:
+        font = 'helv' if line.isascii() else 'china-t'      # 數字用一般字體，間距才正常
+        w = pymupdf.get_text_length(line, fontname=font, fontsize=size)
+        page.insert_text(((box.x0 + box.x1 - w) / 2, y), line, fontname=font, fontsize=size, color=(.3, .26, .22))
+        y += gap
+    return True
 
 
 def cover_palette(img, n=6):
