@@ -9,7 +9,7 @@
     python tools/fetch-prayer.py --wix 存下來的.html    # 用存下來的 Wix 網頁測試
     python tools/fetch-prayer.py --file 範本.txt       # 用本機文字檔（Google 文件格式）測試
 
-- 內容跟上一版一樣時不改檔（更新日期、分類、和合本都保留）
+- 內容跟上一版一樣時不改檔（更新日期、分類都保留；只有缺台語經文時會補上）
 
 - Google 文件要設成「知道連結的任何人都能檢視」，不需要帳號或金鑰
 - 文件格式見 tools/prayer-template.txt（用【】標出每一段）
@@ -98,9 +98,9 @@ def parse(text):
 
     ref, lines = pick('經文', '默想經文')
     data['verse'] = {'ref': ref, 'lines': verses(lines)}
-    cuv = pick('和合本')[1]
-    if cuv:
-        data['verse']['cuv'] = verses(cuv)
+    tai = pick('台語')[1]
+    if tai:
+        data['verse']['tai'] = verses(tai)
     ask = pick('默想', '默想問題', '提問')
     if ask[0] or ask[1]:
         data['verse']['ask'] = ' '.join(filter(None, [ask[0]] + ask[1]))
@@ -127,6 +127,9 @@ BOOKS = ('創世記 出埃及記 利未記 民數記 申命記 約書亞記 士�
          '阿摩司書 俄巴底亞書 約拿書 彌迦書 那鴻書 哈巴谷書 西番雅書 哈該書 撒迦利亞書 瑪拉基書 馬太福音 馬可福音 路加福音 約翰福音 '
          '使徒行傳 羅馬書 哥林多前書 哥林多後書 加拉太書 以弗所書 腓立比書 歌羅西書 帖撒羅尼迦前書 帖撒羅尼迦後書 提摩太前書 提摩太後書 '
          '提多書 腓利門書 希伯來書 雅各書 彼得前書 彼得後書 約翰一書 約翰二書 約翰三書 猶大書 啟示錄').split()
+# 信望愛網站用的書卷縮寫，順序和 BOOKS 一樣
+ABBR = ('創 出 利 民 申 書 士 得 撒上 撒下 王上 王下 代上 代下 拉 尼 斯 伯 詩 箴 傳 歌 賽 耶 哀 結 但 何 珥 摩 俄 拿 彌 鴻 哈 番 該 亞 瑪 '
+        '太 可 路 約 徒 羅 林前 林後 加 弗 腓 西 帖前 帖後 提前 提後 多 門 來 雅 彼前 彼後 約一 約二 約三 猶 啟').split()
 # 分類（兩個字）：依標題關鍵字，第一個對到的為準；都沒對到就只顯示編號
 TAGS = [('建堂', '建堂'), ('未得之民|宣教', '宣教'), ('聖誕', '聖誕'), ('台海|兩岸|區域安全', '台海'), ('校園|學生', '校園'),
         ('教會|聖靈|同工|小組', '教會'), ('經濟|產業|青年|就業', '經濟'), ('龍捲風|風暴|洪|颱風|颶風|地震|災', '災害'),
@@ -177,14 +180,25 @@ def join_sents(parts):
     return out
 
 
-def cuv_lines(book, ch, v1, v2):
-    """和合本（公版）經文：bolls.life 的 CUV；抓不到就不提供切換"""
+def tai_lines(book, ch, v1, v2):
+    """台語經文：信望愛網站的「聖經公會巴克禮台漢本」（tghg）；抓不到就不提供切換，下次執行再補"""
     try:
-        bn = BOOKS.index(book) + 1
-        vs = json.loads(get(f'https://bolls.life/get-text/CUV/{bn}/{ch}/'))
-        return [{'n': v['verse'], 't': re.sub(r'<[^>]+>|\s+', '', v['text'])} for v in vs if v1 <= v['verse'] <= v2]
+        abbr = ABBR[BOOKS.index(book)]
+        d = json.loads(get(f'https://bible.fhl.net/json/qb.php?chineses={urllib.parse.quote(abbr)}&chap={ch}&sec={v1}-{v2}&version=tghg&gb=0'))
+        rows = [r for r in d['record'] if r['chineses'] == abbr and r['chap'] == ch and v1 <= r['sec'] <= v2]
+        if d.get('version') != 'tghg' or len(rows) != v2 - v1 + 1:
+            raise ValueError(f"回傳的版本或節數不對（{d.get('version')}，{len(rows)} 節）")
+        out = [{'n': r['sec'], 't': re.sub(r'<[^>]+>', '', r['bible_text']).strip()} for r in rows]
+        # 只取幾節時，引號常常只剩一半：拿掉開頭或結尾落單的那個
+        for a, b in ('「」', '『』'):
+            full = ''.join(v['t'] for v in out)
+            if full.count(b) > full.count(a) and out[-1]['t'].endswith(b):
+                out[-1]['t'] = out[-1]['t'][:-1]
+            elif full.count(a) > full.count(b) and out[0]['t'].startswith(a):
+                out[0]['t'] = out[0]['t'][1:]
+        return out
     except Exception as e:
-        print('和合本經文抓不到，這週不提供切換：', e)
+        print('台語經文抓不到，先不提供切換：', e)
         return []
 
 
@@ -209,9 +223,9 @@ def parse_wix(page, video=None):
         body = [m.group(5)] + body
     text = ''.join(body).strip().rstrip('」』"”').strip()
     data['verse'] = {'ref': f'{book} {ch}:{v1}' + (f'–{v2}' if v2 != v1 else ''), 'lines': [{'n': v1, 't': text}] if v1 == v2 else [{'t': text}]}
-    cuv = cuv_lines(book, ch, v1, v2)
-    if cuv:
-        data['verse']['cuv'] = cuv
+    tai = tai_lines(book, ch, v1, v2)
+    if tai:
+        data['verse']['tai'] = tai
 
     items, subs = [], []
     for l in L[ii + 1:end]:
@@ -253,6 +267,11 @@ def main():
         if not data or len(data['items']) < 3 or not data['verse']['lines'][0]['t']:
             sys.exit('Wix 網站的版面跟預期不同（找不到默想經文或代禱事項），網站沿用上一版')
         cur = load_current()
+        if cur and same_content(cur, data) and 'tai' in data['verse'] and 'tai' not in cur['verse']:
+            cur['verse'].pop('cuv', None)
+            cur['verse']['tai'] = data['verse']['tai']
+            write(cur, '教會禱告 144 網站（' + WIX_URL + '）')
+            return
         if cur and same_content(cur, data):
             print(f"禱告 144 內容沒變（{cur.get('updated')}），沿用上一版")
             return

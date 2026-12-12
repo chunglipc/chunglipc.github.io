@@ -323,3 +323,5 @@ html.pr-lock { overflow: hidden; }
   .pr-row-t b { font-size: 0.9375rem; }
   .pr-mark i { width: 22px; height: 22px; }
 }
+.pr-src { margin-top: 10px; font-size: 0.8125rem; line-height: 1.6; color: var(--ink-soft); }
+.pr-line .rm { font-size: .62em; font-weight: 500; white-space: nowrap; color: var(--ink-soft); }   /* 台語的羅馬拼音：整組不拆行 */

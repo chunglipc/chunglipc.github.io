@@ -35,18 +35,18 @@
   $('#pr-ask').textContent = D.verse.ask || '';
   $('#pr-ask').hidden = !D.verse.ask;              // 這週沒有默想問題就不顯示
   const lines = $('#pr-lines');
-  if (!D.verse.cuv) $('#pr-ver').hidden = true;
+  if (!D.verse.tai) $('#pr-ver').hidden = true;
   $$('#pr-ver button').forEach(b => b.addEventListener('click', () => {
     $$('#pr-ver button').forEach(x => x.setAttribute('aria-selected', x === b));
     lines.classList.add('fade');
-    setTimeout(() => { renderVerse(D.verse[b.dataset.v]); lines.classList.remove('fade'); }, 250);
+    setTimeout(() => { renderVerse(D.verse[b.dataset.v]); $('#pr-src').hidden = b.dataset.v !== 'tai'; lines.classList.remove('fade'); }, 250);
   }));
   function renderVerse(list) {
   lines.innerHTML = ''; lines.classList.remove('has-lit', 'slow');
   list.forEach(v => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pr-line';
-    b.innerHTML = (v.n ? `<sup>${esc(v.n)}</sup>` : '') + [...v.t].map((ch, k) => `<span style="--k:${k}">${esc(ch)}</span>`).join('');
+    b.innerHTML = (v.n ? `<sup>${esc(v.n)}</sup>` : '') + (v.t.match(/\([^)]*\)|./gsu) || []).map((ch, k) => `<span${ch.length > 2 ? ' class="rm"' : ''} style="--k:${k}">${esc(ch)}</span>`).join('');
     b.addEventListener('click', () => {
       const on = !b.classList.contains('lit');
       $$('.pr-line', lines).forEach(x => x.classList.remove('lit'));
