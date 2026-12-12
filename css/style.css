@@ -2323,3 +2323,29 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .hero3d-intro .zh-heavy { font-size: 64px; }
   .hero3d-intro .zh-heavy br { display: none; }
 }
+
+/* 教會歷史頁：通往「壢歷在目－特展」的傳送門（拱門裡是舊禮拜堂） */
+.ex-gate-sec { padding-bottom: 0; }
+.ex-gate {
+  display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: clamp(24px, 6vw, 80px); align-items: center;
+  max-width: 980px; margin: 0 auto; padding: clamp(28px, 4vw, 48px) clamp(24px, 6vw, 72px) 0;
+  border: var(--stk-w) solid var(--stk); border-radius: 28px; box-shadow: 0 6px 0 var(--stk);
+  background: linear-gradient(180deg, #ffe2cc, #ffc49a); color: var(--ink); text-decoration: none; overflow: hidden;
+}
+.ex-gate-door {
+  display: block; aspect-ratio: 3 / 4; overflow: hidden; background: #fff6ec;
+  border: 10px solid #fffaf3; border-bottom: 0; border-radius: 999px 999px 0 0;
+  box-shadow: 0 0 0 var(--stk-w) var(--stk), 0 0 60px 14px rgba(255, 250, 235, .9);
+}
+.ex-gate-door img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform .6s ease; }
+.ex-gate-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-bottom: clamp(28px, 4vw, 48px); }
+.ex-gate-k { font-size: 1rem; font-weight: 700; }
+.ex-gate-t { font-size: clamp(34px, 5vw, 60px); font-weight: 900; line-height: 1.25; }
+.ex-gate-txt .btn { margin-top: 8px; }
+.ex-gate:focus-visible { outline: 3px solid var(--red-strong); outline-offset: 4px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .ex-gate:hover .ex-gate-door img { transform: scale(1.06); } }
+@media (max-width: 700px) {
+  .ex-gate { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 22px; padding-bottom: 0; }
+  .ex-gate-txt { order: -1; align-items: center; padding-bottom: 0; gap: 10px; }
+  .ex-gate-door { width: min(220px, 70%); }
+}

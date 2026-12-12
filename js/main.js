@@ -28,7 +28,6 @@ const NAV_GROUPS = [
   { label: '認識我們', items: [
     { href: 'about.html',   label: '關於我們' },
     { href: 'history.html', label: '教會歷史' },
-    { href: 'exhibition.html', label: '壢歷在目' },
     { href: 'rebuild.html', label: '建堂計畫' },
   ] },
   { label: '聚會', items: [
@@ -76,7 +75,8 @@ const PIXEL_CROSS = `
 </svg>`;
 
 function renderHeader() {
-  const here = location.pathname.split('/').pop() || 'index.html';
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const here = page === 'exhibition.html' ? 'history.html' : page;   // 壢歷在目特展從「教會歷史」進入，選單亮教會歷史
   const cur = h => (h === here ? ' aria-current="page"' : '');
   const caret = '<svg class="nav-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const links = NAV_GROUPS.map((g, i) => g.items
