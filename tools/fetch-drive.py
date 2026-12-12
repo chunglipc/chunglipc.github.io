@@ -5,7 +5,7 @@
 
 - 讀取資料夾裡「YYYY年M月」的子資料夾（含之後新增的月份），找出「主日週報*.pdf」
 - 已上架過的檔案記在 media/bulletin/sources.json，只下載新的
-- 下載後交給 build-bulletins.py 轉檔（同樣會略過奉獻報告、關懷小組聯絡頁）
+- 下載後交給 build-bulletins.py 轉檔（同樣會略過奉獻報告、遮掉關懷小組的聯絡資料）
 - 資料夾是公開分享的，不需要帳號或金鑰
 GitHub Actions 每週六晚上、週日會自動執行（.github/workflows/deploy.yml）
 """

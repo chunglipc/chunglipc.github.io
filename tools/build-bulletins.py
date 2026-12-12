@@ -7,7 +7,9 @@
     python tools/build-bulletins.py D:/某資料夾 --text   # 只更新文字層與搜尋索引（不重轉圖片）
 
 - 自動讀出日期、週數、講題、經文、講員、本週金句
-- 「奉獻報告」（姓名與金額）、「關懷小組聚會時間地點」（電話、住家）自動略過，不放上網站
+- 「奉獻報告」（姓名與金額）自動略過，不放上網站
+- 「關懷小組聚會時間地點」只公開組別、時間、地點；電話、主理者、司會者、出席人數和個人住家先從 PDF 刪掉再轉圖，
+  認不出表格時整頁不放
 - 已上架的週次會重新產生（覆蓋）
 - 每頁另存文字位置（text.json），網頁上可以選取、複製、搜尋
 需要：pip install pymupdf pillow
@@ -22,7 +24,9 @@ TEXT_ONLY = '--text' in sys.argv
 SRC = ARGS[0] if ARGS else os.path.dirname(ROOT)
 OUT_IMG = os.path.join(ROOT, 'media', 'bulletin')
 OUT_JS = os.path.join(ROOT, 'js', 'bulletins.js')
-SKIP = ('奉獻報告', '關懷小組聚會時間地點')   # 含這些字的頁面不上網（奉獻名單、小組聯絡電話）
+GROUPS = '關懷小組聚會時間地點'
+SKIP = ('奉獻報告', GROUPS)    # 含這些字的頁面不上網（奉獻名單；小組表要先遮蔽成功才放）
+PLACES = re.compile(r'(\d{3}教室|\d樓(副堂|親子室)|線上|視訊|教會|普慶公園)')   # 可公開的地點，其他（住家、姓名）一律遮掉
 PAGE_W = 1100                 # 內頁寬度（px）
 COVER_W = 520                 # 書架封面寬度（px）
 
@@ -65,6 +69,73 @@ def is_private(i, page):
     t = flat(page.get_text())
     return (any(k in t for k in SKIP) or (i > 0 and len(t) < 20)
             or len(re.findall(r'\$\d', t)) >= 5)          # 一頁出現很多「$金額」也視為奉獻名單
+
+
+def mask_groups(page):
+    try:
+        return _mask_groups(page)
+    except Exception as e:                           # 出錯就整頁不放，不影響其他頁上架
+        print('  小組表遮蔽失敗，整頁不放：', e)
+        return False
+
+
+def _mask_groups(page):
+    """關懷小組表：刪掉電話以右的欄位和個人住家。成功回傳 True；有任何一點對不上就回傳 False（整頁不放）"""
+    t = flat(page.get_text())
+    if GROUPS not in t or '奉獻' in t or page.get_images():
+        return False
+    heads = [page.search_for(k) for k in ('電話', '主理者', '司會者')]
+    if any(len(h) != 1 for h in heads):
+        return False
+    xs, hs = set(), []                               # 表格的直線、橫線
+    for d in page.get_drawings():
+        for it in d['items']:
+            if it[0] == 'l':
+                a, b = it[1], it[2]
+                if abs(a.x - b.x) < 1:
+                    xs.add(a.x)
+                elif abs(a.y - b.y) < 1:
+                    hs.append((a.y, min(a.x, b.x), max(a.x, b.x)))
+            elif it[0] == 're':
+                if it[1].width < 2:
+                    xs.add(it[1].x0)
+                if it[1].height < 2:
+                    hs.append((it[1].y0, it[1].x0, it[1].x1))
+    tel = heads[0][0]
+    if not xs or not any(x < tel.x0 - 5 for x in xs) or max(xs) < heads[2][0].x1:
+        return False
+    left = max(x for x in xs if x < tel.x0)          # 電話欄的左邊線
+    place = max((x for x in xs if x < left - 5), default=None)
+    right = max(xs)
+    if place is None:
+        return False
+    rows = []                                        # 橫跨「地點」欄的橫線
+    for y in sorted(y for y, a, b in hs if a <= place + 2 and b >= left - 2):
+        if not rows or y - rows[-1] > 8:
+            rows.append(y)
+    top = max((y for y in rows if y < tel.y0), default=None)
+    if top is None or len(rows) < 8:
+        return False
+    body = [y for y in rows if y > tel.y0]
+    boxes = [pymupdf.Rect(left, top, right, rows[-1])]
+    for a, b in zip(body, body[1:]):
+        cell = pymupdf.Rect(place, a, left, b)
+        if not PLACES.fullmatch(flat(page.get_text(clip=cell))):
+            boxes.append(cell)
+    for b in boxes:
+        page.add_redact_annot(b + (.6, .6, -.6, -.6), fill=(.93, .91, .88))
+    page.apply_redactions()
+    for k, b in enumerate(boxes):                    # 遮住的地方標示清楚，不會看成缺字
+        label, size = ('聯絡資料不公開', 16) if k == 0 else ('不公開', 10)
+        page.insert_text(((b.x0 + b.x1 - size * len(label)) / 2, (b.y0 + b.y1) / 2 + size * .36), label,
+                         fontname='china-t', fontsize=size, color=(.42, .38, .34))
+    # 最後再查一次：遮蔽範圍內沒有原來的字，整頁也沒有電話號碼
+    t = flat(page.get_text())
+    if re.search(r'\d{3,4}-\d{3,4}|\d{7,}', t) or any(k in t for k in ('電話', '主理者', '司會者')):
+        return False
+    box = boxes[0]
+    inside = ''.join(w[4] for w in page.get_text('words') if w[2] > box.x0 + 1 and w[0] < box.x1 and w[3] > box.y0 + 2 and w[1] < box.y1 - 2)
+    return flat(inside) == '聯絡資料不公開'
 
 
 def cover_palette(img, n=6):
@@ -135,7 +206,7 @@ def build(path, issues):
             print('  尚未上架，略過：', os.path.basename(path)); return
         for i, p in enumerate(doc):
             name = f'{i + 1:02d}.webp'
-            if not is_private(i, p) and name in issues[info['date']]['pages']:
+            if (not is_private(i, p) or mask_groups(p)) and name in issues[info['date']]['pages']:
                 texts[name] = text_layer(p)
         json.dump(texts, open(os.path.join(folder, 'text.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         print(f"  {info['date']} 文字層：{len(texts)} 頁")
@@ -143,7 +214,7 @@ def build(path, issues):
     for f in glob.glob(os.path.join(folder, '*.webp')):
         os.remove(f)
     for i, p in enumerate(doc):
-        if is_private(i, p):
+        if is_private(i, p) and not mask_groups(p):
             skipped.append(i + 1)
             continue
         texts[f'{i + 1:02d}.webp'] = text_layer(p)
@@ -164,7 +235,7 @@ def build(path, issues):
     issues[info['date']] = info
     json.dump(texts, open(os.path.join(folder, 'text.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f"  {info['date']} 第{info['week']}週 {info.get('title', '')}：{len(pages)} 頁" +
-          (f"（略過第 {', '.join(map(str, skipped))} 頁：奉獻報告／小組聯絡資料）" if skipped else ''))
+          (f"（略過第 {', '.join(map(str, skipped))} 頁：奉獻報告等不公開的頁面）" if skipped else ''))
 
 
 def main():
