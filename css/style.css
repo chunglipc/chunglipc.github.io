@@ -2635,8 +2635,7 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .nav-bar { position: relative; }
   .nav-links .nav-sub { display: none !important; }
   .nav-mega {
-    display: grid; grid-template-columns: repeat(4, auto); gap: 6px;
-    position: absolute; top: calc(100% + 10px); left: var(--mega-x, 0); width: max-content; max-width: 100%; padding: 14px 14px 16px;
+    display: block; box-sizing: border-box; position: absolute; top: calc(100% + 10px);
     background: #fffaf4; border: var(--stk-w) solid var(--stk); border-radius: 22px; box-shadow: 0 6px 0 var(--stk);
     max-height: calc(100vh - 120px); overflow-y: auto;
     /* 從上往下拉開；收起時往上收 */
@@ -2648,23 +2647,20 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
     transition: clip-path .42s cubic-bezier(.2,.7,.2,1), transform .42s cubic-bezier(.2,.7,.2,1), visibility 0s;
   }
   /* 項目跟著由上而下一個一個出現 */
-  .nav-mega :is(h3, li, .mega-main a) { opacity: 0; transform: translateY(-10px); }
-  .mega-open .nav-mega :is(h3, li, .mega-main a) { opacity: 1; transform: none; transition: opacity .28s ease, transform .28s ease, background .15s; transition-delay: .06s; }
-  .mega-open .nav-mega :is(li:nth-child(1), .mega-main a:nth-child(2)) { transition-delay: .1s; }
+  .nav-mega li { opacity: 0; transform: translateY(-10px); }
+  .mega-open .nav-mega li { opacity: 1; transform: none; transition: opacity .28s ease, transform .28s ease, background .15s; transition-delay: .06s; }
   .mega-open .nav-mega li:nth-child(2) { transition-delay: .14s; }
   .mega-open .nav-mega li:nth-child(3) { transition-delay: .18s; }
   .mega-open .nav-mega li:nth-child(4) { transition-delay: .22s; }
   .mega-open .nav-mega li:nth-child(5) { transition-delay: .26s; }
   .mega-open .nav-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px; } /* 滑鼠往下移時不會斷掉 */
   .mega-open .nav-caret { transform: rotate(180deg); }
-  .nav-mega h3 { margin: 0 0 4px; padding: 0 12px 5px; border-bottom: 2px solid var(--stk); font-size: 15px; font-weight: 900; color: var(--red-ink); }
-  .nav-mega ul { margin: 0; padding: 0; list-style: none; }
-  .nav-mega a { display: flex; align-items: center; min-height: 36px; padding: 3px 12px; border-radius: 10px; font-size: 16px; line-height: 1.4; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .nav-mega ul { position: absolute; top: 10px; width: max-content; margin: 0; padding: 0; list-style: none; }
+  .nav-mega a { display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 3px 9px; border-radius: 10px; font-size: 15px; line-height: 1.4; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap; }
   .nav-mega a:hover, .nav-mega a:focus-visible { background: #ffe8d6; }
   .nav-mega a[aria-current="page"] { background: #fff1e5; color: var(--red-ink); font-weight: 700; }
-  .nav-mega .mega-main { display: grid; gap: 8px; padding-left: 8px; align-content: start; }
-  .nav-mega .mega-main a { justify-content: center; border: 2px solid var(--stk); border-radius: 12px; min-height: 42px; background: #fff; font-weight: 700; }
-  .nav-mega .mega-main a:hover { background: #ffe8d6; }
+  .nav-links { gap: clamp(10px, 1.6vw, 32px); }
+  .has-sub { min-width: 64px; text-align: center; }
 }
 
 /* 首頁：本週金句（自動取自最新一期週報） */
@@ -2678,5 +2674,12 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 @media (max-width: 700px) { .home-verse { padding: 34px 0 26px; } }
 
 /* 減少動態的人：選單直接出現 */
-@media (prefers-reduced-motion: reduce) { .site-header .nav-mega, .site-header .nav-mega :is(h3, li, a) { transition: none !important; transform: none !important; } }
-html.a11y-motion .site-header .nav-mega, html.a11y-motion .site-header .nav-mega :is(h3, li, a) { transition: none !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) { .site-header .nav-mega, .site-header .nav-mega :is(li, a) { transition: none !important; transform: none !important; } }
+html.a11y-motion .site-header .nav-mega, html.a11y-motion .site-header .nav-mega :is(li, a) { transition: none !important; transform: none !important; }
+
+/* 第一次來：電話、LINE 圖示按鈕 */
+.vt-call { display: grid; place-items: center; width: 60px; height: 60px; border: var(--stk-w) solid var(--stk); border-radius: 50%; background: #fff; color: var(--red-ink); box-shadow: 0 4px 0 var(--stk); transition: background .2s, color .2s, transform .15s; }
+.vt-call.line { color: #067a3c; }
+.vt-call svg { width: 30px; height: 30px; }
+.vt-call:hover { background: var(--red-strong); color: #fff; transform: translateY(-2px); }
+.vt-call.line:hover { background: #067a3c; }

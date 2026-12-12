@@ -91,10 +91,9 @@ function renderHeader() {
       </li>`
     : `<li><a href="${g.href}"${cur(g.href)}>${g.label}</a></li>`
   ).join('');
-  // 電腦版展開面板：每個分類一欄，沒有分類的（最新消息、奉獻）放最後一欄
+  // 電腦版展開面板：每個分類一欄，對齊上方的選單文字（位置由 alignMega 計算）
   const item = n => `<a href="${n.href}"${cur(n.href)}${ext(n)}>${n.label}${extMark(n)}</a>`;
-  const mega = NAV_GROUPS.filter(g => g.items).map(g => `<div><h3>${g.label}</h3><ul>${g.items.map(n => `<li>${item(n)}</li>`).join('')}</ul></div>`).join('')
-    + `<div class="mega-main">${NAV_GROUPS.filter(g => !g.items).map(item).join('')}</div>`;
+  const mega = NAV_GROUPS.filter(g => g.items).map(g => `<ul aria-label="${g.label}">${g.items.map(n => `<li>${item(n)}</li>`).join('')}</ul>`).join('');
   const el = document.createElement('header');
   el.className = 'site-header';
   el.innerHTML = `
@@ -131,14 +130,29 @@ function renderHeader() {
   const bar = el.querySelector('.nav-bar');
   const linksEl = el.querySelector('.nav-links');
   let timer;
+  // 每一欄的中線對準上方分類文字的中線（不含小箭頭）
+  const megaEl = el.querySelector('.nav-mega');
+  const alignMega = () => {
+    const x0 = bar.getBoundingClientRect().left + bar.clientLeft;
+    const cols = [...megaEl.children].map((ul, i) => {
+      const r = document.createRange();
+      r.selectNodeContents(groups[i].firstChild);
+      const t = r.getBoundingClientRect();
+      return { ul, w: ul.offsetWidth, x: t.left + t.width / 2 - x0 - ul.offsetWidth / 2 };
+    });
+    const pad = 14;
+    const left = cols[0].x - pad;
+    megaEl.style.left = `${left}px`;
+    megaEl.style.width = `${cols.at(-1).x + cols.at(-1).w + pad - left}px`;
+    megaEl.style.height = `${Math.max(...cols.map(c => c.ul.offsetHeight)) + 26}px`;
+    cols.forEach(c => { c.ul.style.left = `${c.x - left - megaEl.clientLeft}px`; });
+  };
+  addEventListener('resize', () => { if (el.classList.contains('mega-open')) alignMega(); });
   const setMega = on => {
     clearTimeout(timer);
     el.classList.toggle('mega-open', on);
     groups.forEach(b => b.setAttribute('aria-expanded', String(on)));
-    if (on) {   // 面板對齊選單文字，右邊不超出頁首
-      const m = el.querySelector('.nav-mega');
-      m.style.setProperty('--mega-x', `${Math.max(0, Math.min(linksEl.offsetLeft - 26, bar.clientWidth - m.offsetWidth))}px`);
-    }
+    if (on) alignMega();
   };
   const closeAll = () => setMega(false);
   linksEl.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') setMega(true); });
