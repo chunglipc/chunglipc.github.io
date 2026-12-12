@@ -7,6 +7,7 @@
        即將舉行（start 還沒到）→ 進行中（start～end 之間，或 end 為 null）→ 活動回顧（end 已過）
      end 為 null ＝ 持續進行、結束日未定；endNote 寫下需要再確認的事。
      calendar: true 的活動也會出現在行事曆。
+   ▸ label 可換掉「即將舉行／進行中」的標籤字（例如停辦通知）。
    ▸ 每一則都寫 source（出處），方便日後核對。
    ========================================================= */
 window.CHURCH_NEWS = {
@@ -22,6 +23,13 @@ window.CHURCH_NEWS = {
       when: '2026.12.20（日）09:00', start: '2026-12-20T09:00', end: '2026-12-20T11:30', place: '6 樓大堂',
       body: '當天兩堂合為一場，9:00 開始。禮拜後 12:00 有愛宴（錦家御宴，採報名制，每人 300 元）。',
       source: '2026/12/6 週報第 9 頁',
+    },
+    {
+      id: 'n15', cat: '活動', cover: 'c-paper', big: '禱告會<br>休息', calendar: false,
+      title: '12/22、12/29 禱告會休息',
+      when: '2026.12.22（二）、12.29（二）', label: '暫停通知', start: '2026-12-22T00:00', end: '2026-12-29T21:30',
+      body: '這兩週的週二禱告會暫停。歡迎參加 12/24（四）19:00 報佳音，以及 12/31（四）22:00 跨年禱告會。',
+      source: '2026/12/13 週報第 8 頁',
     },
     {
       id: 'n8', cat: '活動', cover: 'c-sky', big: '報<br>佳音', calendar: true,
@@ -159,7 +167,7 @@ window.CHURCH_NEWS.card = function (it, { link = false } = {}) {
   return `<${tag} class="news-card${past ? ' is-past' : ''}" ${attrs}>
     <div class="cover ${it.cover}"><span class="big">${it.big}</span><span class="badge">${esc(it.cat)}</span></div>
     <div class="body">
-      <p class="news-when"><span class="news-status s-${it.status}">${LABEL[it.status]}</span><span class="date">${esc(it.when)}</span></p>
+      <p class="news-when"><span class="news-status s-${it.status}">${it.status !== 'past' && it.label || LABEL[it.status]}</span><span class="date">${esc(it.when)}</span></p>
       <h3>${esc(it.title)}</h3>
       <p>${esc(past && it.recap ? it.recap : it.body)}</p>
       ${!link && it.place ? `<p class="news-meta">地點：${esc(it.place)}</p>` : ''}
