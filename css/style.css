@@ -2403,3 +2403,6 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .hi-actions .btn:not(.primary) { gap: 5px; padding-inline: 4px; white-space: nowrap; }
   .hi-actions .btn:not(.primary) .arr { display: none; }
 }
+
+/* 首頁 3D 各代按鈕：第二行小字縮小，年份和中文用同一種字體 */
+.hero3d .mode-switch small { font-family: var(--font-body); font-size: 10px; font-weight: 500; line-height: 1.3; letter-spacing: .02em; margin-top: 2px; }
