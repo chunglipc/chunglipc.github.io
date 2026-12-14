@@ -85,7 +85,7 @@
 2. 到 repository 的 **Settings → Pages**，Source 選 **GitHub Actions**。
 3. 到 **Actions** 分頁，打開「Deploy site」，按 **Run workflow**。完成後會顯示網址。
 4. 之後每週日 13:00、20:00 會自動抓 YouTube 新影片並重新部署，本機排程可以停用。
-5. 部署時會自動：把 `og:image` 改成完整網址、產生 `sitemap.xml`、填好 `robots.txt`。
+5. 部署時會自動：把 `og:image` 改成完整網址、GitHub 版加 `noindex` 並用 canonical 指向正式站 https://clpc.myds.me 、填好 `robots.txt`。網站地圖 `sitemap.xml` 由 NAS 同步腳本產生（正式站才給 Google 收錄）。
 6. 要用自己的網域：Settings → Pages → Custom domain 填網域，再到網域商設定 DNS（CNAME 指向 `帳號.github.io`）。
 
 ## 本機預覽

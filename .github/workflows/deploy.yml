@@ -1,7 +1,7 @@
 # 自動部署到 GitHub Pages
 # - 推送到 main、每天 07:00、週二週三 10:00 / 13:00、每週六 20:00、週日 13:00 / 20:00（台灣時間）、或手動按 Run workflow 時執行
 # - 每次部署前先從 Google Drive 抓新週報上架、從教會禱告 144 網站（Wix）更新代禱事項、從 YouTube RSS 更新影片清單（電腦不用開機）
-# - 自動把 og:image 改成完整網址，並產生 sitemap.xml
+# - 自動把 og:image 改成完整網址；GitHub 版加 noindex 並標明正式網址（clpc.myds.me）
 name: Deploy site
 
 on:
@@ -67,23 +67,19 @@ jobs:
         run: ./update-videos.ps1
         continue-on-error: true   # YouTube 暫時連不上時，沿用上一版清單
 
-      - name: og:image 改成完整網址、產生 sitemap
+      - name: og:image 改成完整網址、GitHub 版不收錄
         env:
           BASE: ${{ steps.pages.outputs.base_url }}
         run: |
           rm -rf tour.html js/tour.js media/pano js/drone.js media/drone   # 360° 舊堂、舊堂空拍捲動先不上線（檔案保留在程式庫，之後要恢復再拿掉這行）
           sed -i "s|content=\"media/og.jpg\"|content=\"$BASE/media/og.jpg\"|" *.html
-          sed -i "s|__SITE__|$BASE|g" robots.txt llms.txt
-          today=$(date +%F)
-          {
-            echo '<?xml version="1.0" encoding="UTF-8"?>'
-            echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            for f in *.html; do
-              p="$f"; [ "$f" = "index.html" ] && p=""
-              echo "  <url><loc>$BASE/$p</loc><lastmod>$today</lastmod></url>"
-            done
-            echo '</urlset>'
-          } > sitemap.xml
+          # 正式站是 NAS（clpc.myds.me）：GitHub 版不給搜尋引擎收錄，每頁標明正式網址，避免兩個網站搶排名
+          SITE=https://clpc.myds.me
+          for f in *.html; do
+            case "$f" in index.html) p="" ;; bulletin.html) p="weekly.html" ;; *) p="$f" ;; esac
+            sed -i "s|</head>|  <meta name=\"robots\" content=\"noindex, follow\">\n  <link rel=\"canonical\" href=\"$SITE/$p\">\n</head>|" "$f"
+          done
+          sed -i "s|__SITE__|$SITE|g" robots.txt llms.txt   # 網站地圖由 NAS 同步時產生
           # 網站自己的 JS／CSS 加上 ?v=提交代號，更新後瀏覽器馬上抓新檔（不沿用 10 分鐘快取）
           python tools/stamp-assets.py "${GITHUB_SHA::8}"
           rm -rf .github serve.ps1 tools
