@@ -144,7 +144,7 @@ function renderHeader() {
     const left = cols[0].x - pad;
     megaEl.style.left = `${left}px`;
     megaEl.style.width = `${cols.at(-1).x + cols.at(-1).w + pad - left}px`;
-    megaEl.style.height = `${Math.max(...cols.map(c => c.ul.offsetHeight)) + 26}px`;
+    megaEl.style.height = `${Math.max(...cols.map(c => c.ul.offsetHeight)) + 30 + (megaEl.classList.contains('has-art') ? 96 : 0)}px`;
     cols.forEach(c => { c.ul.style.left = `${c.x - left - megaEl.clientLeft}px`; });
   };
   addEventListener('resize', () => { if (el.classList.contains('mega-open')) alignMega(); });

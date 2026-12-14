@@ -2638,24 +2638,22 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
     display: block; box-sizing: border-box; position: absolute; top: calc(100% + 10px);
     background: #fffaf4; border: var(--stk-w) solid var(--stk); border-radius: 22px; box-shadow: 0 6px 0 var(--stk);
     max-height: calc(100vh - 120px); overflow-y: auto;
-    /* 從上往下拉開；收起時往上收 */
-    visibility: hidden; clip-path: inset(0 -30px 100% -30px); transform: translateY(-10px);
-    transition: clip-path .22s ease-in, transform .22s ease-in, visibility 0s .22s;
+    /* 整塊面板由上往下拉開，項目跟著面板一起露出；收起時往上收 */
+    visibility: hidden; clip-path: inset(0 -30px 100% -30px);
+    transition: clip-path .25s ease-in, visibility 0s .25s;
   }
   .mega-open .nav-mega {
-    visibility: visible; clip-path: inset(0 -30px -30px -30px); transform: none;
-    transition: clip-path .42s cubic-bezier(.2,.7,.2,1), transform .42s cubic-bezier(.2,.7,.2,1), visibility 0s;
+    visibility: visible; clip-path: inset(0 -30px -30px -30px);
+    transition: clip-path .45s cubic-bezier(.25,.8,.25,1), visibility 0s;
   }
-  /* 項目跟著由上而下一個一個出現 */
-  .nav-mega li { opacity: 0; transform: translateY(-10px); }
-  .mega-open .nav-mega li { opacity: 1; transform: none; transition: opacity .28s ease, transform .28s ease, background .15s; transition-delay: .06s; }
-  .mega-open .nav-mega li:nth-child(2) { transition-delay: .14s; }
-  .mega-open .nav-mega li:nth-child(3) { transition-delay: .18s; }
-  .mega-open .nav-mega li:nth-child(4) { transition-delay: .22s; }
-  .mega-open .nav-mega li:nth-child(5) { transition-delay: .26s; }
+  /* 面板底部的插圖（之後放 media/nav-art.webp；沒有圖時不佔空間） */
+  .nav-mega.has-art { background: #fffaf4 var(--mega-art) center bottom / auto 96px no-repeat; padding-bottom: 96px; }
+  /* 滑到的分類：文字下方出現較粗的橘色底線 */
+  .nav-group::after { height: 4px; bottom: -4px; border-radius: 4px; }
+  .mega-open .nav-group:hover::after, .mega-open .nav-group:focus-visible::after { right: 16px; }
   .mega-open .nav-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px; } /* 滑鼠往下移時不會斷掉 */
   .mega-open .nav-caret { transform: rotate(180deg); }
-  .nav-mega ul { position: absolute; top: 10px; width: max-content; margin: 0; padding: 0; list-style: none; }
+  .nav-mega ul { position: absolute; top: 14px; width: max-content; margin: 0; padding: 0; list-style: none; }
   .nav-mega a { display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 3px 9px; border-radius: 10px; font-size: 15px; line-height: 1.4; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap; }
   .nav-mega a:hover, .nav-mega a:focus-visible { background: #ffe8d6; }
   .nav-mega a[aria-current="page"] { background: #fff1e5; color: var(--red-ink); font-weight: 700; }
