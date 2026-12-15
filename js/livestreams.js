@@ -23,7 +23,7 @@ window.LIVESTREAMS = {
   },
   "台語": {
    "id": "dlnBVhSlL-w",
-   "title": ""
+   "title": "專一的心志"
   }
  },
  "2026-12-06": {
