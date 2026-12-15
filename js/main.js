@@ -21,7 +21,7 @@ const LINKS = {
   line:     'https://lin.ee/EyG9WRlk',
   prayer:   'prayer.html',
   giving:   'giving.html',
-  island:   'https://chungli-church-island-test.church-firebase-worker.workers.dev/town/',   // 教會島（3D 測試版）
+  island:   'https://chungli-church-island-3d-test.himori0710.chatgpt.site/',   // 教會島（3D 測試版）
 };
 
 /* 選單：分成幾類，桌機滑鼠碰到就全部一起展開、手機是分組清單 */
