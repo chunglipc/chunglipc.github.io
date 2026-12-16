@@ -3,5 +3,6 @@
 
 User-agent: *
 Allow: /
+Disallow: /models/
 
 Sitemap: __SITE__/sitemap.xml
