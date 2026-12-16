@@ -221,7 +221,7 @@ def parse_wix(page, video=None):
     v2 = int(m.group(4) or v1)
     if m.group(5):
         body = [m.group(5)] + body
-    text = ''.join(body).strip().rstrip('」』"”').strip()
+    text = ''.join(body).strip().strip('「」『』"“”').strip()
     data['verse'] = {'ref': f'{book} {ch}:{v1}' + (f'–{v2}' if v2 != v1 else ''), 'lines': [{'n': v1, 't': text}] if v1 == v2 else [{'t': text}]}
     tai = tai_lines(book, ch, v1, v2)
     if tai:
