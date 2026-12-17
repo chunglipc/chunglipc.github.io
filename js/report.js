@@ -15,8 +15,6 @@
       t.classList.toggle('on', k === i);
       t.setAttribute('aria-selected', k === i);
     });
-    const tab = tabs[i];
-    tab.parentNode.scrollTo({ left: tab.offsetLeft - tab.parentNode.clientWidth / 2 + tab.offsetWidth / 2, behavior: 'smooth' });
     fit();
   }
 

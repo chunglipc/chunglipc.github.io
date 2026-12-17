@@ -1236,8 +1236,9 @@ p[style*="font-size:13"], p[style*="font-size:14px"], p > small, .site-footer sm
   .rp-list li::before { left: 10px; top: 13px; width: 26px; height: 26px; font-size: 13px; }
 }
 /* 建堂月報：月份切換（左右滑動） */
-.rp-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin-bottom: 6px; }
-.rp-tabs::-webkit-scrollbar { display: none; }
+/* 頁籤全部顯示，畫面窄就換行（不再藏在左右捲動裡） */
+.rp-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 2px 6px; margin-bottom: 6px; }
+@media (max-width: 520px) { .rp-tabs { gap: 6px; } .rp-tabs .rp-tab { padding: 5px 11px; font-size: 14px; } }
 .rp-tab { flex: none; padding: 6px 14px; border-radius: 999px; border: 1.2px solid var(--line-soft); background: #fff; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
 .rp-tab.on { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
 .rp-hint { font-size: 13px; color: var(--ink-soft); margin-bottom: 12px; }
