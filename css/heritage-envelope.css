@@ -1,0 +1,136 @@
+/* 文物典藏：信封與明信片（互動展品）
+   場景用固定的設計座標 640×760，再依容器寬度與視窗高度整體縮放（--k）。 */
+.ev-sec .ev-intro { color: var(--ink-soft); max-width: 40em; margin: 6px 0 clamp(14px, 2.4vw, 24px); }
+.ev { --k: 1; --paper-in: #f3efe6; position: relative; }
+.ev-stage { position: relative; width: 100%; max-width: 640px; margin: 0 auto; height: calc(760px * var(--k)); overflow: visible;
+  transition: height var(--t-move, .8s) cubic-bezier(.4, 0, .2, 1);
+  border-radius: 22px; background: radial-gradient(120% 80% at 50% 70%, #fff 0%, var(--cream, #fff9f1) 55%, var(--paper-2, #f4eadb) 100%); }
+.ev-scene { position: absolute; left: 50%; top: 0; width: 640px; height: 760px; margin-left: -320px;
+  transform: scale(var(--k)); transform-origin: 50% 0; perspective: 1800px;
+  transition: transform var(--t-move, .8s) cubic-bezier(.4, 0, .2, 1); }
+/* 明信片攤開時：打開的信封縮小留在上方，下面排出全部明信片 */
+.ev.is-spread .ev-stage { height: calc(402px * var(--k) + 16px); }
+.ev.is-spread .ev-scene { transform: translateY(calc(-4px * var(--k))) scale(calc(var(--k) * .55)); }
+
+/* 信封：外層管位置與縮放，內層管翻面 */
+.ev-env { position: absolute; left: 40px; top: 160px; width: 560px; height: 439px;
+  transform-origin: 50% 100%; transition: transform var(--t-move, .8s) cubic-bezier(.4, 0, .2, 1); }
+.ev.is-open .ev-env { transform: translateY(141px) scale(.9); }
+.ev-flip { position: absolute; inset: 0; transform-style: preserve-3d;
+  transition: transform var(--t-flip, .9s) cubic-bezier(.45, .05, .25, 1); }
+.ev.is-back .ev-flip { transform: rotateY(180deg); }
+.ev-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 6px; overflow: hidden; box-shadow: 0 14px 30px rgba(60, 40, 20, .18), 0 2px 6px rgba(60, 40, 20, .12); }
+/* 正面掃描上緣被掃描範圍切掉約 2.6 mm：圖片貼底，上方補紙色，不拉伸 */
+.ev-face.front { background: #fbfbf8; display: flex; align-items: flex-end; }
+.ev-face.front img { display: block; width: 100%; height: auto; }
+.ev-face.back { transform: rotateY(180deg); background: #fbfbf8 center / 100% 100% no-repeat; }
+
+/* 翻到背面後換成平面圖層，封口與抽卡都在這層做 */
+.ev-open { position: absolute; inset: 0; visibility: hidden; perspective: 1400px; perspective-origin: 50% 0; }
+.ev.is-flat .ev-open { visibility: visible; }
+.ev.is-flat .ev-flip { visibility: hidden; }
+.ev-inside { position: absolute; inset: 0; z-index: 1; border-radius: 6px;
+  background: linear-gradient(180deg, #e3ddd0 0%, var(--paper-in) 40%, #f7f4ee 100%); }
+.ev-body { position: absolute; inset: 0; z-index: 4; border-radius: 6px; background: #fbfbf8 center / 100% 100% no-repeat;
+  box-shadow: 0 14px 30px rgba(60, 40, 20, .18);
+  clip-path: polygon(0% 0%, .4% 0%, 2% 9%, 10% 24%, 29.5% 50%, 32.5% 54.3%, 67.5% 54.3%, 70% 50.5%, 89% 24%, 98% 9%, 99.6% 0%, 100% 0%, 100% 100%, 0% 100%); }
+/* 封口：沿上緣摺線往上掀，外側是真的掃描，內側是示意紙色 */
+.ev-flap { position: absolute; left: 0; top: 0; width: 100%; height: 54.5%; z-index: 5;
+  transform-origin: 50% 0; transform-style: preserve-3d;
+  transition: transform var(--t-flap, .75s) cubic-bezier(.5, 0, .3, 1); }
+.ev.flap-open .ev-flap { transform: rotateX(180deg); }
+.ev.flap-behind .ev-flap { z-index: 2; }
+.ev-flap > i { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ev-flap .out { background: #fbfbf8 top center / 100% calc(100% / .545) no-repeat;
+  clip-path: polygon(.4% 0%, 2% 16.5%, 10% 44%, 29.5% 91.7%, 32.5% 99.6%, 67.5% 99.6%, 70% 92.7%, 89% 44%, 98% 16.5%, 99.6% 0%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .12)); }
+.ev-flap .in { transform: rotateX(180deg);
+  background: linear-gradient(0deg, #ddd6c8 0%, #f1ece2 35%, #f8f5ef 100%);
+  clip-path: polygon(.4% 100%, 2% 83.5%, 10% 56%, 29.5% 8.3%, 32.5% .4%, 67.5% .4%, 70% 7.3%, 89% 56%, 98% 83.5%, 99.6% 100%); }
+
+/* 明信片：在信封裡的位置（信封座標 560×439） */
+.ev-card { position: absolute; left: 25px; top: 61px; width: 510px; height: 361px; z-index: 3;
+  padding: 0; border: 0; background: none; cursor: pointer; perspective: 1600px; -webkit-tap-highlight-color: transparent;
+  transform: translate(0, 0) scale(1); transform-origin: 50% 50%;
+  transition: transform var(--t-card, .9s) cubic-bezier(.45, .05, .25, 1); }
+.ev-card[hidden] { display: none; }
+.ev.card-up .ev-card { transform: translate(0, -428px) scale(1); }
+.ev.card-out .ev-card { z-index: 6; }
+.ev-card:focus-visible { outline: none; }
+.ev-card:focus-visible .ev-card-in { box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--red); }
+.ev-card-in { position: absolute; inset: 0; transform-style: preserve-3d; border-radius: 4px;
+  transform: rotateZ(var(--cr, 0deg)) rotateY(var(--cf, 0deg));
+  transition: transform var(--t-turn, .8s) cubic-bezier(.45, .05, .25, 1), box-shadow .2s; }
+.ev-card-in > span { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: #fff; border-radius: 4px; overflow: hidden; box-shadow: 0 10px 26px rgba(40, 25, 10, .22), 0 1px 3px rgba(40, 25, 10, .2); }
+.ev-card-in > span img { display: block; width: 100%; height: 100%; object-fit: contain; transition: opacity .25s; }
+.ev-card-in > .b { transform: rotateY(180deg); }
+.ev-card-in > .f { box-shadow: 3px 3px 0 #fff, 4px 4px 0 #d9d2c6, 7px 7px 0 #fff, 8px 8px 0 #d9d2c6, 0 10px 26px rgba(40, 25, 10, .22); overflow: visible; }
+.ev-card-in > .f img { border-radius: 4px; }
+.ev.is-spread .ev-card { visibility: hidden; }
+.ev.is-spread.gathering .ev-card { visibility: visible; }
+
+/* 攤開的明信片：每張點一下就翻面 */
+.ev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; margin-top: 18px; }
+.ev-grid[hidden] { display: none; }
+@media (min-width: 720px) { .ev-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 22px; } }
+@media (min-width: 1060px) { .ev-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.ev-gc { position: relative; margin: 0; }
+.ev-gc-card { position: relative; display: block; width: 100%; aspect-ratio: 148 / 105; padding: 0; border: 0; background: none;
+  cursor: pointer; perspective: 1200px; transform-origin: 0 0; -webkit-tap-highlight-color: transparent; }
+.ev-gc-card.fly { transition: transform var(--t-card, .9s) cubic-bezier(.3, .1, .2, 1); }
+.ev-gc-card:focus-visible { outline: none; }
+.ev-gc-card:focus-visible .ev-gc-in { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--red); }
+.ev-gc-in { position: absolute; inset: 0; display: block; transform-style: preserve-3d; border-radius: 4px;
+  transform: rotateZ(var(--r, 0deg)) scale(var(--s, 1)) rotateY(var(--f, 0deg));
+  transition: transform var(--t-turn, .8s) cubic-bezier(.45, .05, .25, 1); }
+.ev-gc-in > span { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: #fff; border-radius: 4px; overflow: hidden; box-shadow: 0 6px 16px rgba(40, 25, 10, .2), 0 1px 3px rgba(40, 25, 10, .18); }
+.ev-gc-in > span img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ev-gc-in > .b { transform: rotateY(180deg); }
+.ev-gc-card:hover .ev-gc-in { box-shadow: 0 0 0 2px rgba(242, 107, 29, .5); }
+.ev-gc-zoom { position: absolute; right: -6px; top: -8px; z-index: 2; width: 36px; height: 36px; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: rgba(46, 38, 34, .78); color: #fff; cursor: pointer; transition: opacity .3s; }
+.ev-gc-zoom:hover { background: var(--red); }
+.ev-gc-zoom:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.ev-gc figcaption { margin-top: 8px; text-align: center; font-size: 13px; line-height: 1.4; color: var(--ink-soft); transition: opacity .3s; }
+.ev-gc figcaption b { display: block; color: var(--ink); font-size: 14px; }
+.ev-grid.landing .ev-gc-zoom, .ev-grid.landing figcaption { opacity: 0; }
+
+/* 控制列 */
+.ev-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 14px; }
+.ev-bar .btn { padding: 10px 18px; font-size: 15px; }
+.ev-bar .btn[disabled] { opacity: .45; cursor: default; pointer-events: none; }
+.ev-bar [hidden] { display: none; }
+.ev-cap { text-align: center; margin-top: 10px; min-height: 1.6em; font-weight: 700; }
+.ev-cap small { display: block; font-weight: 400; color: var(--ink-soft); font-size: 13px; margin-top: 2px; }
+.ev-note { margin-top: 14px; color: var(--ink-soft); font-size: 13px; text-align: center; }
+
+/* 放大檢視 */
+.ev-zoom { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
+  border: 0; background: rgba(20, 16, 13, .94); color: #fff; }
+.ev-zoom::backdrop { background: rgba(20, 16, 13, .6); }
+.ev-zoom-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; gap: 10px; justify-content: flex-end; align-items: center;
+  padding: 10px 12px; background: linear-gradient(rgba(20, 16, 13, .9), rgba(20, 16, 13, 0)); }
+.ev-zoom-top b { margin-right: auto; font-size: 15px; }
+.ev-zoom-top button { width: 44px; height: 44px; padding: 0; display: inline-grid; place-items: center; color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid #fff6;
+  border-radius: 50%; cursor: pointer; }
+.ev-zoom-top button:hover { background: rgba(255, 255, 255, .24); }
+.ev-zoom-top button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.ev-zoom-sc { position: absolute; inset: 0; overflow: auto; display: grid; place-items: center; padding: 58px 10px 10px; }
+.ev-zoom-sc img { display: block; max-width: 100%; max-height: calc(100vh - 70px); cursor: zoom-in; background: #fff; }
+.ev-zoom.full .ev-zoom-sc { place-items: start; }
+.ev-zoom.full .ev-zoom-sc img { max-width: none; max-height: none; width: auto; cursor: zoom-out; }
+
+/* 減少動態效果：不做旋轉與抽出，狀態直接切換 */
+.ev.reduce, .ev.reduce * { --t-move: 0s; --t-flip: 0s; --t-flap: 0s; --t-card: 0s; --t-turn: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .ev, .ev * { --t-move: 0s; --t-flip: 0s; --t-flap: 0s; --t-card: 0s; --t-turn: 0s; }
+}
+
+/* 信封闔著時，點信封本身就能打開 */
+.ev:not(.is-open) .ev-env { cursor: pointer; }
+.ev:not(.is-open) .ev-env:hover .ev-face.front { box-shadow: 0 18px 36px rgba(60, 40, 20, .24), 0 0 0 3px rgba(242, 107, 29, .35); }
+.ev-bar .btn.ev-ic { width: 48px; height: 48px; padding: 0; display: inline-grid; place-items: center; }
+.ev-bar .btn.ev-ic[hidden] { display: none; }

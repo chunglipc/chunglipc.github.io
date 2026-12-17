@@ -1,0 +1,33 @@
+{
+  "_說明": "文物典藏書目清單。新增一期：把掃描 PDF 放在本機（不要放進網站資料夾），在 issues 加一筆，再執行 python tools/build-heritage.py。欄位說明見 build-heritage.py 開頭。",
+  "collections": [
+    {
+      "id": "huoshuiquan",
+      "title": "活水泉",
+      "en": "Living Water",
+      "intro": "中壢教會早期的教會刊物，收錄講道、見證、團契消息與詩文。",
+      "split": true,
+      "issues": [
+        { "id": "hsq-2002-spring", "title": "活水泉 2002 春季號", "label": "2002 春季號", "year": 2002,
+          "pdf": "D:/CLPC/教會歷史/紙本文件_掃描/活水泉2002春季號.pdf", "cover": { "page": 2, "side": "right" },
+          "exclude": [1], "notes": "第 1 張是封面內頁的黑白重複掃描，未放上" },
+        { "id": "hsq-2002-summer", "title": "活水泉 2002 夏季號", "label": "2002 夏季號", "year": 2002,
+          "pdf": "D:/CLPC/教會歷史/紙本文件_掃描/活水泉2002夏季號.pdf", "cover": { "page": 2, "side": "right" },
+          "exclude": [1, 6, 7], "notes": "第 1 張（黑白重複的封面內頁）與第 6、7 張（與第 4、5 張重複）未放上" },
+        { "id": "hsq-2002-autumn", "title": "活水泉 2002 秋季號", "label": "2002 秋季號", "year": 2002,
+          "pdf": "D:/CLPC/教會歷史/紙本文件_掃描/活水泉2002秋季號.pdf", "cover": { "page": 1, "side": "right" },
+          "exclude": [3], "crop": { "2": [0.298, 0, 1, 0.718] },
+          "notes": "第 3、4 張重複掃描第 3–4 頁，留下透字較少的第 4 張；第 2 張是用 A3 掃的，刊物只在右上角，先裁出來" },
+        { "id": "hsq-2003-spring", "title": "活水泉 2003 春季號", "label": "2003 春季號", "year": 2003,
+          "pdf": "D:/CLPC/教會歷史/紙本文件_掃描/2003春。活水泉.pdf", "cover": { "page": 2, "side": "right" },
+          "exclude": [1], "notes": "第 1、2 張是同一個封面，留第 2 張" },
+        { "id": "hsq-2003-summer", "title": "活水泉 2003 夏季號", "label": "2003 夏季號", "year": 2003,
+          "pdf": "D:/CLPC/教會歷史/紙本文件_掃描/活水泉2003夏季號.pdf", "cover": { "page": 2, "side": "right" },
+          "exclude": [1], "notes": "第 1、2 張是同一個封面，留第 2 張" },
+        { "id": "hsq-2003-winter", "title": "活水泉 2003 冬季號", "label": "2003 冬季號", "year": 2003,
+          "pdf": "D:/CLPC/教會歷史/紙本文件_掃描/活水泉2003冬季號.pdf", "cover": { "page": 2, "side": "right" },
+          "exclude": [1], "notes": "第 1 張是掃壞（變黑）的封面，留第 2 張" }
+      ]
+    }
+  ]
+}

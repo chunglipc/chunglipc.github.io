@@ -317,6 +317,12 @@
 
   /* ---------- 大小：整頁⇄滿寬按鈕；手機兩指縮放、點兩下放大／還原；電腦 Ctrl＋滾輪 ---------- */
   const fitBtn = rd.querySelector('.rd-fit');
+  const svg = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const FIT_ICONS = {
+    page: svg('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'),
+    wide: svg('<path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/>'),
+    reset: svg('<circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M16 16l4.5 4.5"/>'),
+  };
   const MAX_ZOOM = 4;
   let zoom = 1, fit = false;
   const ratio = () => (book && book.ratio) || 1.414;
@@ -329,7 +335,10 @@
     stage.classList.toggle('is-fit', fit && zoom === 1);
     const zoomed = zoom > 1.01;
     fitBtn.hidden = !zoomed && pageW() > wideW() - 24;                        // 直式手機本來就看得到整頁，不需要切換
-    fitBtn.textContent = zoomed ? '還原大小' : fit ? '滿寬' : '整頁';
+    // 只放圖示：整頁＝四角往內收、滿寬＝左右撐開、還原＝放大鏡減號（文字放在 aria-label 和 title）
+    const kind = zoomed ? 'reset' : fit ? 'wide' : 'page';
+    if (fitBtn.dataset.icon !== kind) { fitBtn.dataset.icon = kind; fitBtn.innerHTML = FIT_ICONS[kind]; }
+    fitBtn.title = zoomed ? '還原大小' : fit ? '滿寬' : '整頁';
     fitBtn.setAttribute('aria-label', zoomed ? '還原成原本大小' : fit ? '切換成滿寬，字比較大' : '切換成一次看一整頁');
   }
   /* 記住畫面上 (x, y) 指著哪一頁的哪裡；改完大小後，把同一個地方放回 (x2, y2) */

@@ -2500,7 +2500,8 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .rd-stage.is-fit .rd-page { scroll-snap-align: center; }
 .rd-float { position: absolute; left: 0; right: 0; bottom: 12px; width: auto; max-width: 860px; margin: 0 auto; padding: 0 18px; }
 .rd-jump { width: 44px; height: 44px; min-height: 0; padding: 0; font-size: 20px; line-height: 1; }
-.rd-fit { flex: none; height: 36px; padding: 0 14px; border: 1px solid #fff5; border-radius: 999px; background: none; color: #fff; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.rd-fit { flex: none; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 1px solid #fff5; border-radius: 50%; background: none; color: #fff; cursor: pointer; }
+.rd-fit[hidden] { display: none; }
 .rd-fit:hover { background: #fff; color: #1d1712; }
 
 /* 手機：消息卡片左右少留空白；很窄的螢幕聚會地點分兩行 */
