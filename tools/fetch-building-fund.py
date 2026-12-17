@@ -130,11 +130,14 @@ def report_html(date, img):
     return issue or '建堂專欄', body
 
 
-def year_issues(year):
-    """這一年每個月第一份有「建堂進度／建堂專欄」的週報（有時不在第一週，例如 4 月刊在 4/12）"""
+ARCHIVE = os.path.join(ROOT, 'tools', 'building-report-archive.json')
+
+
+def month_issues():
+    """每個月第一份有「建堂進度／建堂專欄」的週報（有時不在第一週，例如 4 月刊在 4/12），不分年份"""
     found = {}
     for d in sorted(os.listdir(BULLETIN)):
-        m = re.fullmatch(rf'{year}-(\d{{2}})-\d{{2}}', d)
+        m = re.fullmatch(r'(\d{4}-\d{2})-\d{2}', d)
         tj = os.path.join(BULLETIN, d, 'text.json')
         if not m or m.group(1) in found or not os.path.exists(tj):
             continue
@@ -146,24 +149,52 @@ def year_issues(year):
     return [found[k] for k in sorted(found)]
 
 
+def archive_cards():
+    """2024–2025 的建堂專欄：那時的週報沒有放上網站，內容另外整理在 building-report-archive.json（照週報原文）"""
+    if not os.path.exists(ARCHIVE):
+        return []
+    cards = []
+    for it in json.load(open(ARCHIVE, encoding='utf-8')):
+        y, mo, d = (int(x) for x in it['date'].split('-'))
+        issue = (CN[mo - 1] if mo <= 10 else '十' + CN[mo - 11]) + '月刊'
+        head = [f'<p class="rp-issue">{issue}</p>']
+        if it.get('tag'):
+            head.append(f'<p class="rp-tag">{esc(it["tag"])}</p>')
+        if it.get('verse'):
+            head.append(it['verse'])
+        body = '\n'.join(head) + '\n<div class="rp-body">\n' + '\n'.join(it['body']) + '\n</div>'
+        body += f'\n<p class="rp-src">資料來源：{y} 年 {mo} 月 {d} 日週報封底</p>'
+        cards.append((it['date'], (issue, body)))
+    return cards
+
+
 def section_html(date):
-    year = date[:4]
-    cards = [(d, report_html(d, img)) for d, img in year_issues(year)]
+    cards = [(d, report_html(d, img)) for d, img in month_issues()]
     cards = [(d, c) for d, c in cards if c]
     if not cards:
         return None
+    have = {d[:7] for d, _ in cards}
+    cards = [c for c in archive_cards() if c[0][:7] not in have] + cards
+    cards.sort(key=lambda c: c[0])
     last = len(cards) - 1
+    years = sorted({d[:4] for d, _ in cards})
+    ly = cards[last][0][:4]
+    yrs = ''.join(
+        f'<button type="button" class="rp-year{" on" if y == ly else ""}" data-y="{y}">{y}</button>'
+        for y in years)
     tabs = ''.join(
-        f'<button type="button" class="rp-tab{" on" if i == last else ""}" data-i="{i}">{esc(t)}</button>'
+        f'<button type="button" class="rp-tab{" on" if i == last else ""}" data-i="{i}" data-y="{d[:4]}"'
+        f'{"" if d[:4] == ly else " hidden"}>{esc(t)}</button>'
         for i, (d, (t, c)) in enumerate(cards))
     panels = ''.join(
-        f'<article class="rp-card rp-panel" data-i="{i}" aria-label="{esc(t)}">\n{c}\n</article>\n'
+        f'<article class="rp-card rp-panel" data-i="{i}" aria-label="{d[:4]} 年{esc(t)}">\n{c.replace(f">{t}</p>", f">{d[:4]} 年{t}</p>", 1)}\n</article>\n'
         for i, (d, (t, c)) in enumerate(cards))
-    return f'''{R_START} 由 tools/fetch-building-fund.py 依每月第一週週報封底「建堂進度」自動更新 -->
+    return f'''{R_START} 由 tools/fetch-building-fund.py 依每月第一週週報封底「建堂進度」自動更新（2024–2025 取自 tools/building-report-archive.json） -->
 <section class="pad rp" id="report">
 <div class="wrap rp-wrap">
 <div class="sec-title reveal"><span class="en">Building Report</span><span class="zh">建堂月報</span></div>
-<div class="rp-tabs" role="tablist" aria-label="{year} 年建堂月報">{tabs}</div>
+<div class="rp-years" role="group" aria-label="年份">{yrs}</div>
+<div class="rp-tabs" role="tablist" aria-label="建堂月報月份">{tabs}</div>
 <div class="rp-track" tabindex="0">
 {panels}</div>
 </div>
