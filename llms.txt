@@ -16,7 +16,7 @@
 ## 網站頁面 Pages
 
 - [首頁](__SITE__/index.html)
-- [第一次來](__SITE__/visit.html)：第一次來教會的介紹
+- [第一次來](__SITE__/visit.html)：第一次來教會的介紹與新朋友常見問題
 - [聚會資訊](__SITE__/worship.html)
 - [最新消息](__SITE__/news.html)
 - [主日週報](__SITE__/bulletin.html)
@@ -27,6 +27,7 @@
 - [關於我們](__SITE__/about.html)
 - [教會歷史](__SITE__/history.html)
 - [壢歷在目：138 週年歷史策展](__SITE__/exhibition.html)
+- [文物典藏](__SITE__/heritage.html)：早期教會刊物《活水泉》電子書、歷史明信片
 - [建堂計畫](__SITE__/rebuild.html)
 - [相簿](__SITE__/photos.html)
 - [奉獻](__SITE__/giving.html)

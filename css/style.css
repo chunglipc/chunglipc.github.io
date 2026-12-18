@@ -2693,3 +2693,13 @@ html.a11y-motion .site-header .nav-mega, html.a11y-motion .site-header .nav-mega
 .vt-call svg { width: 30px; height: 30px; }
 .vt-call:hover { background: var(--red-strong); color: #fff; transform: translateY(-2px); }
 .vt-call.line:hover { background: #067a3c; }
+
+/* 2026-12 好用性：手機小字至少 12–13px；按鈕、電話連結的點擊範圍加大（外觀不變） */
+.sec-title h1.zh { margin-bottom: 0; margin-inline: 0; }
+.news-grid .date-s { font-size: 0.8125rem; }
+.gv-card .gv-card-top { font-size: clamp(12px, 3.9cqi, 14px); }
+.gv-card .gv-card-kind { font-size: clamp(12px, 3.9cqi, 15px); }
+.gv-card .gv-card-foot { font-size: clamp(11px, 3.5cqi, 13px); }
+.gv-copy { position: relative; }
+.gv-copy::after { content: ""; position: absolute; inset: -8px -4px; }
+.gv-contact a { display: inline-block; padding: 8px 0; margin: -8px 0; }
