@@ -134,6 +134,15 @@
   .hq-book, .hq-cover, .hq-fan { transition: none !important; }
 }
 /* 雙頁攤開：兩頁靠在一起，中間書脊有陰影，像翻開的書 */
-.hq-spread.two .hq-pg::after { content: ''; position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; }
-.hq-spread.two .hq-pg:first-child::after { right: 0; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.22)); }
-.hq-spread.two .hq-pg:last-child::after { left: 0; background: linear-gradient(270deg, rgba(0,0,0,0), rgba(0,0,0,.26)); }
+.hq-spread.two .hq-zl > .hq-pg::after, .hq-leaf .hq-pg::after { content: ''; position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; }
+.hq-spread.two .hq-zl > .hq-pg:first-child::after, .hq-leaf.l .front::after, .hq-leaf.r .back::after { right: 0; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.22)); }
+.hq-spread.two .hq-zl > .hq-pg:nth-child(2)::after, .hq-leaf.r .front::after, .hq-leaf.l .back::after { left: 0; background: linear-gradient(270deg, rgba(0,0,0,0), rgba(0,0,0,.26)); }
+/* 雙頁翻頁的那張紙：以書脊為軸翻，正面是現在的頁、背面是下一組的另一邊 */
+.hq-spread.book .hq-zl { position: relative; }
+.hq-spread.book .hq-zl > .hq-pg::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(0,0,0,var(--shade, 0)); }
+.hq-leaf { position: absolute; z-index: 2; transform-style: preserve-3d; will-change: transform; }
+.hq-leaf.r { transform-origin: 0 50%; }
+.hq-leaf.l { transform-origin: 100% 50%; }
+.hq-leaf .hq-pg { position: absolute; inset: 0; width: 100% !important; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.hq-leaf .back { transform: rotateY(180deg); }
+.hq-leaf .hq-pg::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,var(--shade, 0))); }

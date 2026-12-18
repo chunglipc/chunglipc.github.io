@@ -2703,3 +2703,14 @@ html.a11y-motion .site-header .nav-mega, html.a11y-motion .site-header .nav-mega
 .gv-copy { position: relative; }
 .gv-copy::after { content: ""; position: absolute; inset: -8px -4px; }
 .gv-contact a { display: inline-block; padding: 8px 0; margin: -8px 0; }
+
+/* 2026-12 圖示：線條風格，跟著文字顏色與大小 */
+.ic2 { display: inline-block; width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; }
+.ic2 .fill { fill: currentColor; stroke: none; }
+.btn .ic2, .gv-copy .ic2 { margin-right: .4em; }
+.ad-row > b { display: inline-flex; align-items: flex-start; padding-top: .2em; color: var(--red-ink, var(--ink)); }
+.ad-row > b .ic2 { width: 1.3em; height: 1.3em; vertical-align: 0; }
+.slot .t .ic2 { width: .62em; height: .62em; margin-right: .25em; vertical-align: .02em; opacity: .55; }
+.slot .w .ic2 { width: 1.05em; height: 1.05em; margin-right: .2em; vertical-align: -.18em; opacity: .7; }
+.rm-legend .rm-p b .ic2 { width: 16px; height: 16px; }
+.rm-legend .rm-p b { display: inline-flex; align-items: center; gap: 4px; }

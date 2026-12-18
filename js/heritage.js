@@ -201,9 +201,9 @@
         if (b) b.textContent = b.parentNode.title = document.fullscreenElement ? '離開全螢幕' : '全螢幕';
         if (!el.hidden) requestAnimationFrame(() => zoom.fit());
       });
-      addEventListener('resize', () => { if (!el.hidden) { updateTwo(); zoom.fit(); placeSides(); } });
+      addEventListener('resize', () => { if (!el.hidden) { finishFlip(); updateTwo(); zoom.fit(); placeSides(); } });
       addEventListener('popstate', () => { if (!el.hidden && pushed) { pushed = false; close(true); } });
-      zoom = Zoom(el.querySelector('.hq-stage'), dir => go(dir),
+      zoom = Zoom(el.querySelector('.hq-stage'), (dir, c) => go(dir, c),
         { begin: flipBegin, move: flipDrag, end: flipEnd });
     }
 
@@ -322,12 +322,15 @@
     /* 單頁翻頁：像紙本一樣，頁面以左邊（書背）為軸整頁翻過去，翻到一半後看到紙的背面。
        往後翻＝目前這頁翻走、露出下一頁；往前翻＝上一頁從左邊翻回來。
        手指滑動時頁面跟著手指走；放開時依拉的距離和速度決定翻過去或落回，收尾的速度接著手指的速度 */
+    /* c：抓的位置（-1 上角、0 中間、1 下角）。抓角落翻時，那個角先翻起來，紙會斜斜地翻過去 */
     let flip = null;
-    function flipBegin(dir) {
+    function flipBegin(dir, c = .35) {
       finishFlip();
       if (mode !== 'single' || !motion()) return false;
       const gs = groups(), gi = groupOf(idx), ti = gi + dir;
-      if (ti < 0 || ti >= gs.length || gs[gi].length > 1 || gs[ti].length > 1) return false;
+      if (ti < 0 || ti >= gs.length) return false;
+      if (gs[gi].length > 1 && gs[ti].length > 1) return bookBegin(dir, c, gs, ti);
+      if (gs[gi].length > 1 || gs[ti].length > 1) return false;
       el.querySelectorAll('.hq-spread.leaving').forEach(x => x.remove());
       const cur = el.querySelector('.hq-spread');
       cur.getAnimations().forEach(a => a.finish());
@@ -336,7 +339,32 @@
       const top = dir > 0 ? cur : nxt, under = dir > 0 ? nxt : cur;
       top.classList.add('leaf'); under.classList.add('under');
       nxt.setAttribute('aria-hidden', 'true');
-      flip = { dir, gs, ti, cur, nxt, top, under, p: 0, want: 0, raf: 0 };
+      flip = { dir, gs, ti, cur, nxt, top, under, c, p: 0, want: 0, raf: 0 };
+      leafAt(0);
+      return true;
+    }
+    /* 雙頁翻頁：像翻開的書，右頁（往後翻）或左頁（往前翻）以中間書脊為軸翻到另一邊；
+       紙的正面是現在這頁，背面是下一組的另一邊；翻起來時底下露出的頁先畫好 */
+    function bookBegin(dir, c, gs, ti) {
+      const a = gs[groupOf(idx)], b = gs[ti];
+      el.querySelectorAll('.hq-spread.leaving').forEach(x => x.remove());
+      const cur = el.querySelector('.hq-spread');
+      cur.getAnimations().forEach(x => x.finish());
+      const nxt = makeSpread(dir > 0 ? [a[0], b[1]] : [b[0], a[1]]);
+      nxt.classList.add('book');
+      nxt.setAttribute('aria-hidden', 'true');
+      const zl = nxt.querySelector('.hq-zl');
+      const leaf = document.createElement('div');
+      leaf.className = 'hq-leaf ' + (dir > 0 ? 'r' : 'l');
+      const front = pageImg(dir > 0 ? a[1] : a[0]), back = pageImg(dir > 0 ? b[0] : b[1]);
+      front.classList.add('front'); back.classList.add('back');
+      leaf.append(front, back);
+      front.load(); back.load();
+      zl.appendChild(leaf);
+      cur.replaceWith(nxt);
+      const ref = zl.children[dir > 0 ? 1 : 0];
+      Object.assign(leaf.style, { left: ref.offsetLeft + 'px', top: ref.offsetTop + 'px', width: ref.offsetWidth + 'px', height: ref.offsetHeight + 'px' });
+      flip = { book: true, dir, gs, ti, cur, nxt, leaf, c, p: 0, want: 0, raf: 0 };
       leafAt(0);
       return true;
     }
@@ -344,8 +372,15 @@
     function leafAt(p) {
       const f = flip;
       f.p = p = Math.max(0, Math.min(1, p));
+      if (f.book) {
+        const k = Math.sin(p * Math.PI);
+        f.leaf.style.transform = `perspective(2400px) rotateY(${(f.dir * -180 * p).toFixed(2)}deg) skewY(${(f.dir * f.c * 9 * k).toFixed(2)}deg)`;
+        f.leaf.style.setProperty('--shade', (k * .35).toFixed(3));
+        f.nxt.style.setProperty('--shade', ((1 - p) * .3).toFixed(3));
+        return;
+      }
       const q = f.dir > 0 ? p : 1 - p;   // 上面那一頁翻了多少（0 平放、1 翻到左邊）
-      f.top.style.transform = `perspective(1800px) rotateY(${(-180 * q).toFixed(2)}deg)`;
+      f.top.style.transform = `perspective(1800px) rotateY(${(-180 * q).toFixed(2)}deg) skewY(${(f.c * 9 * Math.sin(q * Math.PI)).toFixed(2)}deg)`;
       f.top.style.opacity = q > .82 ? ((1 - q) / .18).toFixed(3) : '';   // 快翻完時淡掉，不會突然消失
       f.top.style.setProperty('--shade', (Math.sin(q * Math.PI) * .4).toFixed(3));
       f.under.style.setProperty('--shade', ((1 - q) * .5).toFixed(3));
@@ -387,6 +422,12 @@
       const f = flip;
       flip = null;
       cancelAnimationFrame(f.raf);
+      if (f.book) {
+        const keep = f.commit ? makeSpread(f.gs[f.ti]) : f.cur;
+        f.nxt.replaceWith(keep);
+        if (f.commit) settle(f.gs, f.ti, keep); else placeSides();
+        return;
+      }
       const keep = f.commit ? f.nxt : f.cur, drop = f.commit ? f.cur : f.nxt;
       drop.remove();
       keep.classList.remove('leaf', 'under');
@@ -397,11 +438,11 @@
       if (f.commit) settle(f.gs, f.ti, keep);
     }
 
-    function go(dir) {
+    function go(dir, c) {
       if (mode === 'scroll') { scrollTo(Math.max(0, Math.min(issue.pages.length - 1, idx + dir))); return; }
       const gs = groups(), gi = groupOf(idx) + dir;
       if (gi < 0 || gi >= gs.length) return;
-      if (flipBegin(dir)) flipEnd(true);   // 按鈕、方向鍵也用同樣的翻頁
+      if (flipBegin(dir, c)) flipEnd(true);   // 按鈕、方向鍵也用同樣的翻頁
       else show(gs[gi][0], dir);
     }
 
@@ -538,6 +579,8 @@
       if (s === 1) { x = 0; y = 0; }
       apply(anim);
     }
+    // 抓的位置在頁面的哪個高度：-1 上緣、0 中間、1 下緣
+    const corner = cy => { const r = (target || stage).getBoundingClientRect(); return Math.max(-1, Math.min(1, ((cy - r.top) / r.height - .5) * 2)); };
     const centre = () => { const r = stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
     stage.addEventListener('pointerdown', e => {
@@ -567,7 +610,7 @@
         if (s > 1.01) { x = start.ox + dx; y = start.oy + dy; apply(false); }
         else {
           if (!dragDir && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-            dragDir = drag.begin(dx < 0 ? 1 : -1) ? (dx < 0 ? 1 : -1) : 'nudge';
+            dragDir = drag.begin(dx < 0 ? 1 : -1, corner(start.y)) ? (dx < 0 ? 1 : -1) : 'nudge';
             trail = [];
           }
           if (dragDir === 'nudge') { if (target) target.style.transform = `translateX(${dx * 0.35}px)`; }
@@ -597,7 +640,7 @@
         drag.end(commit, v);
       } else if (s <= 1.01) {
         if (target) target.style.transform = '';
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && (fast || Math.abs(dx) > 120)) flipPage(dx < 0 ? 1 : -1);
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && (fast || Math.abs(dx) > 120)) flipPage(dx < 0 ? 1 : -1, corner(start.y));
       }
       dragDir = 0;
       if (!moved && e.type === 'pointerup' && (e.pointerType !== 'mouse' || e.button === 0)) {
@@ -606,8 +649,8 @@
         if (Date.now() - lastTap < 300) { zoomAt(s > 1.01 ? 1 : 2.5, e.clientX, e.clientY, true); lastTap = 0; }
         else {
           lastTap = Date.now();
-          const cx = e.clientX, r = stage.getBoundingClientRect();
-          if (s <= 1.01) tapTimer = setTimeout(() => { lastTap = 0; if (s <= 1.01) flipPage(cx < r.left + r.width / 2 ? -1 : 1); }, 260);
+          const cx = e.clientX, c = corner(e.clientY), r = stage.getBoundingClientRect();
+          if (s <= 1.01) tapTimer = setTimeout(() => { lastTap = 0; if (s <= 1.01) flipPage(cx < r.left + r.width / 2 ? -1 : 1, c); }, 260);
         }
       }
       start = null;
