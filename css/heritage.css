@@ -153,3 +153,4 @@
 .hq-flap { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 3px 10px rgba(0,0,0,.4)); }
 .hq-leaf.curl .back { transform-origin: 0 0; }
 .hq-leaf.curl .back::before { background: linear-gradient(90deg, rgba(0,0,0,var(--fold, 0)), rgba(255,255,255,.08) 40%, rgba(0,0,0,0)); }
+.hq-leaf .hq-paper { background: linear-gradient(90deg, #ddd3c4, #f6f1e7 25%, #f4eee3 80%, #e2d9ca); }

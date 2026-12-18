@@ -319,8 +319,7 @@
       settle(gs, gi, next);
     }
 
-    /* 單頁翻頁：像紙本一樣，頁面以左邊（書背）為軸整頁翻過去，翻到一半後看到紙的背面。
-       往後翻＝目前這頁翻走、露出下一頁；往前翻＝上一頁從左邊翻回來。
+    /* 翻頁：
        手指滑動時頁面跟著手指走；放開時依拉的距離和速度決定翻過去或落回，收尾的速度接著手指的速度 */
     /* c：抓的位置（-1 上角、0 中間、1 下角）。抓角落翻時，那個角先翻起來，紙會斜斜地翻過去 */
     let flip = null;
@@ -331,15 +330,36 @@
       if (ti < 0 || ti >= gs.length) return false;
       if (gs[gi].length > 1 && gs[ti].length > 1) return bookBegin(dir, c, gs, ti);
       if (gs[gi].length > 1 || gs[ti].length > 1) return false;
+      return singleBegin(dir, c, gs, ti);
+    }
+    /* 單頁翻頁（手機、直向）：頁面以左邊為軸，書角沿折線折起，背面是紙色。
+       往後翻＝現在這頁折走、露出下一頁；往前翻＝上一頁從左邊攤回來蓋住現在這頁 */
+    function singleBegin(dir, c, gs, ti) {
+      const gi = groupOf(idx);
+      const topI = gs[dir > 0 ? gi : ti][0], underI = gs[dir > 0 ? ti : gi][0];
       el.querySelectorAll('.hq-spread.leaving').forEach(x => x.remove());
       const cur = el.querySelector('.hq-spread');
-      cur.getAnimations().forEach(a => a.finish());
-      const nxt = makeSpread(gs[ti]);
-      if (dir > 0) cur.before(nxt); else cur.after(nxt);
-      const top = dir > 0 ? cur : nxt, under = dir > 0 ? nxt : cur;
-      top.classList.add('leaf'); under.classList.add('under');
+      cur.getAnimations().forEach(x => x.finish());
+      const nxt = makeSpread([underI]);
+      nxt.classList.add('book');
       nxt.setAttribute('aria-hidden', 'true');
-      flip = { dir, gs, ti, cur, nxt, top, under, c, p: 0, want: 0, raf: 0 };
+      const zl = nxt.querySelector('.hq-zl');
+      const leaf = document.createElement('div');
+      leaf.className = 'hq-leaf curl r';
+      const front = pageImg(topI), back = document.createElement('div');
+      front.classList.add('front'); back.className = 'hq-pg back hq-paper';
+      const flap = document.createElement('div');
+      flap.className = 'hq-flap';
+      flap.appendChild(back);
+      leaf.append(front, flap);
+      front.load();
+      zl.appendChild(leaf);
+      cur.replaceWith(nxt);
+      const ref = zl.children[0];
+      const W = ref.offsetWidth, H = ref.offsetHeight;
+      Object.assign(leaf.style, { left: ref.offsetLeft + 'px', top: ref.offsetTop + 'px', width: W + 'px', height: H + 'px' });
+      const k = Math.max(-1, Math.min(1, c)), cy = Math.abs(k) > .5 ? (k > 0 ? H : 0) : H * (k + 1) / 2;
+      flip = { book: true, single: true, dir, gs, ti, cur, nxt, leaf, front, back, W, H, cy, lift: Math.abs(k), c, p: 0, want: 0, raf: 0 };
       leafAt(0);
       return true;
     }
@@ -378,18 +398,15 @@
     function leafAt(p) {
       const f = flip;
       f.p = p = Math.max(0, Math.min(1, p));
-      if (f.book) { curlAt(f, p); return; }
-      const q = f.dir > 0 ? p : 1 - p;   // 上面那一頁翻了多少（0 平放、1 翻到左邊）
-      f.top.style.transform = `perspective(1800px) rotateY(${(-180 * q).toFixed(2)}deg) skewY(${(f.c * 9 * Math.sin(q * Math.PI)).toFixed(2)}deg)`;
-      f.top.style.opacity = q > .82 ? ((1 - q) / .18).toFixed(3) : '';   // 快翻完時淡掉，不會突然消失
-      f.top.style.setProperty('--shade', (Math.sin(q * Math.PI) * .4).toFixed(3));
-      f.under.style.setProperty('--shade', ((1 - q) * .5).toFixed(3));
+      curlAt(f, p);
     }
     /* 書角彎曲：抓住的角（C）被拉到 P，紙沿 C、P 的垂直平分線折起來。
        折線靠書脊這邊是還沒翻的正面；另一邊翻到折線另一側，露出紙背（下一組的另一頁）。
        p＝0 平放，p＝1 整張翻到書脊另一邊 */
     function curlAt(f, p) {
-      const { W, H, cy, dir } = f, k = Math.sin(p * Math.PI);
+      const { W, H, cy } = f, dir = f.single ? 1 : f.dir;
+      if (f.single && f.dir < 0) p = 1 - p;   // 單頁往前翻：上一頁從翻走的位置攤回來
+      const k = Math.sin(p * Math.PI);
       const cx = dir > 0 ? W : 0;
       const px = dir > 0 ? W - 2 * W * p : 2 * W * p;
       const py = cy + (cy > H / 2 ? -1 : cy < H / 2 ? 1 : 0) * H * .1 * f.lift * k;   // 角翻起來時往中間微微抬高
@@ -453,20 +470,9 @@
       const f = flip;
       flip = null;
       cancelAnimationFrame(f.raf);
-      if (f.book) {
-        const keep = f.commit ? makeSpread(f.gs[f.ti]) : f.cur;
-        f.nxt.replaceWith(keep);
-        if (f.commit) settle(f.gs, f.ti, keep); else placeSides();
-        return;
-      }
-      const keep = f.commit ? f.nxt : f.cur, drop = f.commit ? f.cur : f.nxt;
-      drop.remove();
-      keep.classList.remove('leaf', 'under');
-      keep.removeAttribute('aria-hidden');
-      keep.style.transform = '';
-      keep.style.opacity = '';
-      keep.style.removeProperty('--shade');
-      if (f.commit) settle(f.gs, f.ti, keep);
+      const keep = f.commit ? makeSpread(f.gs[f.ti]) : f.cur;
+      f.nxt.replaceWith(keep);
+      if (f.commit) settle(f.gs, f.ti, keep); else placeSides();
     }
 
     function go(dir, c) {
