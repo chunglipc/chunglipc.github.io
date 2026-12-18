@@ -182,7 +182,7 @@
     if (!ol) return;                            // 影音專欄頁沒有清單
     const years = [...new Set(items.map(x => x.date.slice(0, 4)))].sort().reverse();
     sel.innerHTML = '<option value="">全部年份</option>' + years.map(y => `<option>${y}</option>`).join('');
-    let shown = 20;
+    let shown = 12;
     function render() {
       const k = q.value.trim().toLowerCase();
       const hit = items.filter(x => (!sel.value || x.date.startsWith(sel.value)) &&
@@ -191,19 +191,19 @@
       more.hidden = hit.length <= shown;
       more.textContent = `看更多（還有 ${hit.length - shown} 則）`;
     }
-    q.addEventListener('input', () => { shown = 20; render(); });
-    sel.addEventListener('change', () => { shown = 20; render(); });
-    more.addEventListener('click', () => { shown += 30; render(); });
+    q.addEventListener('input', () => { shown = 12; render(); });
+    sel.addEventListener('change', () => { shown = 12; render(); });
+    more.addEventListener('click', () => { shown += 24; render(); });
     render();
   }
+  // 一則講道／靈修：像 YouTube 一樣的縮圖卡片（有台語禮拜的另外放一個「台語」按鈕）
   const row = x => {
     const [y, m, d] = x.date.split('-').map(Number);
     const t = [x.title, x.who].filter(Boolean).map(esc).join('｜');
-    return `<li class="md-li"><button type="button" class="md-row" data-play data-v="${x.id}" data-title="${t}">
-      <span class="md-date">${y}<b>${m}/${d}</b></span>
-      <span class="md-main"><b>${esc(x.title)}</b><small>${[x.who, x.verse].filter(Boolean).map(esc).join('・')}</small></span>
-      <span class="md-go" aria-hidden="true">▶</span></button>${x.tw ? `
-      <button type="button" class="md-tw" data-play data-v="${x.tw}" data-title="${t}（台語）" aria-label="台語禮拜：${esc(x.title)}">台語</button>` : ''}</li>`;
+    return `<li class="md-vc"><button type="button" class="md-vc-main" data-play data-v="${x.id}" data-title="${t}">
+      <span class="md-thumb"><img src="${thumb(x.id)}" alt="" loading="lazy" width="320" height="180"><i>▶</i><em>${y}/${m}/${d}</em></span>
+      <b>${esc(x.title)}</b><small>${[x.who, x.verse].filter(Boolean).map(esc).join('・')}</small></button>${x.tw ? `
+      <button type="button" class="md-vc-tw" data-play data-v="${x.tw}" data-title="${t}（台語）" aria-label="台語禮拜：${esc(x.title)}">台語</button>` : ''}</li>`;
   };
   /* 舊網站／YouTube 封存只到 2025；之後的主日由直播清單＋週報講題補上 */
   (() => {
@@ -220,6 +220,7 @@
     });
     D.sermons = add.concat(D.sermons).sort((x, y) => y.date.localeCompare(x.date));
   })();
+  window.MD_DATA = D;   // 頁面上方的全站搜尋要用
   listing('sm', D.sermons, row);
   listing('dv', D.devotions, row);
 

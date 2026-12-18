@@ -1,8 +1,9 @@
 /* =========================================================
-   影音專欄（videos.html）的瀏覽輔助
+   影音專欄（videos.html）、講道與靈修（media.html）共用的瀏覽輔助
    - 最新主日禮拜先顯示 4 支，按「看更多」再展開
    - 分區按鈕（直播／牧師聊聊天／回顧影片）往下捲時固定在畫面上方，目前所在的區會亮起來
-   - 搜尋：在所有播放清單的影片標題裡找（資料：js/playlist-items.js、js/livestreams.js）
+   - 搜尋：在講道資料庫、每日靈修（media.html 才有）和所有播放清單的影片標題裡找
+     （資料：js/media-data.js、js/playlist-items.js、js/livestreams.js）
    播放一律交給 js/media.js（點 data-play 的按鈕就會開播放視窗）
    ========================================================= */
 (function () {
@@ -29,6 +30,7 @@
 
   /* ---------- 固定的分區列 ---------- */
   const nav = document.querySelector('.md-nav');
+  if (!nav) return;
   const header = document.querySelector('.site-header');
   const chips = [...nav.querySelectorAll('.chip')];
   const secs = chips.map(c => document.querySelector(c.getAttribute('href')));
@@ -80,6 +82,14 @@
     const names = {};
     Object.values(window.MD_PLAYLISTS || {}).flat().forEach(p => { if (p.list) names[p.list] = p.t; });
     const seen = new Set(), out = [];
+    // 講道與每日靈修（只有講道與靈修頁有這份資料）
+    const md = window.MD_DATA || {};
+    const ymd = d => { const [y, m, dd] = d.split('-').map(Number); return `${y}/${m}/${dd}`; };
+    [['sermons', '主日講道'], ['devotions', '每日靈修']].forEach(([key, label]) => (md[key] || []).forEach(x => {
+      if (!x.id || seen.has(x.id)) return;
+      seen.add(x.id);
+      out.push({ v: x.id, t: x.title || label, from: [ymd(x.date), label, x.who, x.verse].filter(Boolean).join('・') });
+    }));
     const live = window.LIVESTREAMS || {}, today = new Date().toISOString().slice(0, 10);
     Object.keys(live).filter(d => d <= today).sort().reverse().forEach(d => {
       const [y, m, dd] = d.split('-').map(Number);
