@@ -43,6 +43,7 @@ const NAV_GROUPS = [
     { href: 'media.html',    label: '講道靈修' },
     { href: 'videos.html',   label: '影音專欄' },
     { href: 'photos.html',   label: '相簿' },
+    { href: 'events.html',   label: '活動回顧' },
     { href: 'heritage.html', label: '文物典藏' },
     { href: LINKS.island,    label: '教會島', ext: true },   // ext：外部網站，另開分頁
   ] },

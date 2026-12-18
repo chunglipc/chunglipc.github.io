@@ -22,6 +22,7 @@
 - [主日週報](__SITE__/bulletin.html)
 - [講道與靈修](__SITE__/media.html)
 - [影音專欄](__SITE__/videos.html)
+- [活動回顧](__SITE__/events.html)：教會歷年活動（營會、夏令營、節期、GLS 開放場等）的照片與影片
 - [團契小組](__SITE__/groups.html)
 - [禱告 144](__SITE__/prayer.html)
 - [關於我們](__SITE__/about.html)

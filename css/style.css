@@ -2748,3 +2748,52 @@ html.a11y-motion .site-header .nav-mega, html.a11y-motion .site-header .nav-mega
   .md-vc-main b { font-size: 14.5px; }
   .md-vc-main small { font-size: 12.5px; }
 }
+
+/* 活動回顧（events.html / js/events.js） */
+.ev-year + .ev-year { margin-top: 48px; }
+.ev-y { font-family: var(--font-display); font-size: clamp(30px, 5vw, 44px); line-height: 1; margin: 0 0 18px; color: var(--ink); }
+.ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px 16px; }
+.ev-card { display: flex; flex-direction: column; gap: 4px; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; }
+.ev-cover { position: relative; display: block; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; background: #222; transition: transform .2s, box-shadow .2s; }
+.ev-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ev-cover.none { display: grid; place-items: center; padding: 16px; background: linear-gradient(135deg, var(--red), #f6a04d); color: #fff; font-weight: 900; font-size: 18px; text-align: center; line-height: 1.4; }
+.ev-card:hover .ev-cover, .ev-card:focus-visible .ev-cover { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--red); }
+.ev-card small { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+.ev-card b { font-size: 16.5px; line-height: 1.45; }
+.ev-card em { font-style: normal; font-size: 13px; color: var(--red); }
+.ev-dlg { position: fixed; inset: 0; z-index: 200; background: #000c; display: grid; place-items: center; padding: 16px; }
+.ev-dlg[hidden], .ev-lb[hidden] { display: none; }
+.ev-dlg-in { width: min(960px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: var(--paper); border-radius: 18px; }
+.ev-dlg-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px; background: var(--paper); border-bottom: 1px solid var(--line-soft); }
+.ev-dlg-head small { color: var(--ink-soft); font-size: 13.5px; }
+.ev-dlg-head h2 { font-size: clamp(19px, 3vw, 24px); font-weight: 900; margin: 2px 0 0; line-height: 1.35; }
+.ev-dlg-head .md-x { flex: none; background: var(--ink); color: #fff; }
+.ev-dlg-body { padding: 18px 20px 24px; }
+.ev-desc { font-size: 16px; line-height: 1.9; margin: 0 0 18px; }
+.ev-video { aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #000; }
+.ev-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+.ev-vlist { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; }
+.ev-vlist button { flex: none; width: 128px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #222; cursor: pointer; }
+.ev-vlist button[aria-current] { border-color: var(--red); }
+.ev-vlist img { width: 100%; height: auto; display: block; }
+.ev-h { font-size: 18px; font-weight: 900; margin: 22px 0 10px; }
+.ev-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.ev-photos button { padding: 0; border: 0; border-radius: 8px; overflow: hidden; aspect-ratio: 4/3; background: #ddd; cursor: zoom-in; }
+.ev-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ev-fb { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+.ev-lb { position: fixed; inset: 0; z-index: 210; background: #000e; display: grid; place-items: center; }
+.ev-lb img { max-width: 94vw; max-height: 88dvh; object-fit: contain; }
+.ev-lb button { position: absolute; color: #fff; background: #0008; border: 0; border-radius: 50%; width: 46px; height: 46px; font-size: 28px; cursor: pointer; }
+.ev-lb-p { left: 12px; top: 50%; transform: translateY(-50%); }
+.ev-lb-n { right: 12px; top: 50%; transform: translateY(-50%); }
+.ev-lb-x { top: 14px; right: 14px; }
+@media (max-width: 520px) {
+  .ev-grid { grid-template-columns: 1fr 1fr; gap: 16px 10px; }
+  .ev-card b { font-size: 14.5px; }
+  .ev-cover.none { font-size: 14px; padding: 10px; }
+  .ev-dlg { padding: 0; }
+  .ev-dlg-in { max-height: 100dvh; height: 100dvh; border-radius: 0; }
+}
+.ev-nav .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding: 2px 0 4px; }
+.ev-nav .chips::-webkit-scrollbar { display: none; }
+.ev-nav .chip { flex: none; }
