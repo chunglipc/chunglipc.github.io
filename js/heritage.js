@@ -145,7 +145,8 @@
   /* ---------- 閱讀器 ---------- */
   const Reader = (() => {
     let el, issue, book, idx = 0, mode = 'single', twoUp = false, zoom = null, lastFocus = null, closing = false, pushed = false;
-    const wide = () => matchMedia('(min-width: 1100px) and (min-aspect-ratio: 4/3)').matches;
+    // 電腦（橫向、夠寬）像真的書一樣左右兩頁攤開；手機、直向螢幕一次一頁
+    const wide = () => matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
     const src = (p, size) => `${issue.dir}${p.src}-${size}.webp`;
     const pageAlt = p => `${issue.title} 第 ${p.n} 張掃描${p.side ? (p.side === 'L' ? '左頁' : '右頁') : ''}（掃描影像，無文字版）`;
 
@@ -474,11 +475,11 @@
 
     async function open(it, from) {
       if (!el) build();
-      issue = it; book = from; lastFocus = from; idx = it.start || 0; twoUp = false;   // 從封面那一頁開始
+      issue = it; book = from; lastFocus = from; idx = it.start || 0; twoUp = true;   // 從封面那一頁開始；電腦版預設雙頁
       el.querySelector('.hq-rd-title').textContent = it.title;
       el.querySelector('.hq-total').textContent = it.pages.length;
       el.querySelector('.hq-jump input').max = it.pages.length;
-      el.querySelector('[data-act="two"]').setAttribute('aria-pressed', 'false');
+      el.querySelector('[data-act="two"]').setAttribute('aria-pressed', 'true');
       root.classList.add('hq-lock');
       history.pushState({ hq: it.id }, ''); pushed = true;
       el.hidden = false;

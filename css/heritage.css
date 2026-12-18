@@ -133,3 +133,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hq-book, .hq-cover, .hq-fan { transition: none !important; }
 }
+/* 雙頁攤開：兩頁靠在一起，中間書脊有陰影，像翻開的書 */
+.hq-spread.two .hq-pg::after { content: ''; position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; }
+.hq-spread.two .hq-pg:first-child::after { right: 0; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.22)); }
+.hq-spread.two .hq-pg:last-child::after { left: 0; background: linear-gradient(270deg, rgba(0,0,0,0), rgba(0,0,0,.26)); }
