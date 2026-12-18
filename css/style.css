@@ -2714,3 +2714,20 @@ html.a11y-motion .site-header .nav-mega, html.a11y-motion .site-header .nav-mega
 .slot .w .ic2 { width: 1.05em; height: 1.05em; margin-right: .2em; vertical-align: -.18em; opacity: .7; }
 .rm-legend .rm-p b .ic2 { width: 16px; height: 16px; }
 .rm-legend .rm-p b { display: inline-flex; align-items: center; gap: 4px; }
+
+/* 影音專欄：分區列＋搜尋，往下捲時固定在上方（js/videos-page.js） */
+.md-nav { position: sticky; top: var(--md-top, 0px); z-index: 40; background: var(--paper); border-bottom: 1px solid transparent; transition: top .3s ease, border-color .2s; }
+.md-nav.stuck { border-bottom-color: var(--line-soft); box-shadow: 0 6px 16px rgba(0,0,0,.05); }
+.md-nav-in { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 12px; padding-bottom: 12px; }
+.md-nav .chips { flex: none; }
+.md-search { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1.5px solid var(--line-soft); border-radius: 999px; padding: 0 14px; color: var(--ink-soft); }
+.md-search:focus-within { border-color: var(--red); }
+.md-search input { flex: 1; min-width: 0; font: inherit; font-size: 16px; border: 0; outline: 0; background: transparent; padding: 10px 0; color: var(--ink); }
+.md-results-k { color: var(--ink-soft); margin-bottom: 14px; }
+.md-row-v img { flex: none; width: 112px; height: 63px; object-fit: cover; border-radius: 8px; background: #222; }
+.md-card[hidden], .pad[hidden] { display: none; }
+@media (max-width: 520px) {
+  .md-nav-in { gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+  .md-nav .chip { padding: 6px 12px; font-size: 14px; }
+  .md-row-v img { width: 88px; height: 50px; }
+}

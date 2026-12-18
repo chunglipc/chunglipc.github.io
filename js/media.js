@@ -75,6 +75,7 @@
     ],
   };
 
+  window.MD_PLAYLISTS = PLAYLISTS;   // 影音專欄的搜尋要用播放清單名稱
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const thumb = v => `https://i.ytimg.com/vi/${v}/mqdefault.jpg`;
   const D = window.OLD_MEDIA || { sermons: [], devotions: [] };

@@ -35,37 +35,53 @@
     <h1 class="display" style="margin-top:14px">Watch &amp; Remember</h1>
     <p class="zh-heavy">影音<br>專欄</p>
     <p class="lead">主日禮拜與禱告會直播、牧師聊聊天，還有建堂、團契與節期活動的回顧影片。</p>
+  </div>
+</section>
+
+<!-- 分區切換＋搜尋：往下捲時固定在畫面上方 -->
+<nav class="md-nav" aria-label="影音分區">
+  <div class="wrap md-nav-in">
     <div class="chips">
-      <a class="chip on" href="#talk">牧師聊聊天</a><a class="chip" href="#review">回顧影片</a><a class="chip" href="#live">直播</a>
+      <a class="chip on" href="#live">直播</a><a class="chip" href="#talk">牧師聊聊天</a><a class="chip" href="#review">回顧影片</a>
     </div>
+    <label class="md-search"><span class="sr-only">搜尋影片</span>
+      <svg class="ic2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input type="search" id="md-q" placeholder="搜尋影片，例如：夏令營、聖誕" autocomplete="off">
+    </label>
   </div>
-</section>
-
-<!-- 牧師聊聊天 -->
-<section class="pad" id="talk">
+</nav>
+<!-- 搜尋結果（有輸入關鍵字時才出現） -->
+<section class="pad md-results" id="md-results" hidden aria-live="polite">
   <div class="wrap">
-    <div class="sec-title reveal"><span class="en">Pastor Talks</span><span class="zh">牧師聊聊天</span></div>
-    <div class="md-grid" data-playlists="talk"></div>
+    <p class="md-results-k" id="md-results-k"></p>
+    <ul class="md-list" id="md-results-list"></ul>
+    <p class="md-more"><button type="button" class="btn" id="md-results-more" hidden>看更多</button></p>
   </div>
 </section>
-
-<!-- 回顧影片 -->
-<section class="pad on-white" id="review">
-  <div class="wrap">
-    <div class="sec-title reveal"><span class="en">Look Back</span><span class="zh">回顧影片</span></div>
-    <div class="md-grid" data-playlists="review"></div>
-  </div>
-</section>
-
 <!-- 直播 -->
 <section class="pad" id="live">
   <div class="wrap">
     <div class="sec-title reveal"><span class="en">Live</span><span class="zh">直播</span></div>
     <h3 class="md-h">最新主日禮拜</h3>
-    <div class="md-latest" id="md-latest"></div>
+    <div class="md-latest" id="md-latest" data-limit="4"></div>
+    <p class="md-more"><button type="button" class="btn" id="md-latest-more" hidden>看更多最近的禮拜</button></p>
     <p class="md-note">每主日 08:30 台語禮拜、10:15 華語禮拜同步直播。所有直播都在 <a href="https://www.youtube.com/@clpc_church/streams" target="_blank" rel="noopener">YouTube 頻道 ↗</a>；講道依講題搜尋請到<a href="media.html#sermons">講道靈修</a>。</p>
     <h3 class="md-h">歷年禮拜與禱告會</h3>
     <div class="md-grid" data-playlists="live"></div>
+  </div>
+</section>
+<!-- 牧師聊聊天 -->
+<section class="pad on-white" id="talk">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Pastor Talks</span><span class="zh">牧師聊聊天</span></div>
+    <div class="md-grid" data-playlists="talk"></div>
+  </div>
+</section>
+<!-- 回顧影片 -->
+<section class="pad" id="review">
+  <div class="wrap">
+    <div class="sec-title reveal"><span class="en">Look Back</span><span class="zh">回顧影片</span></div>
+    <div class="md-grid" data-playlists="review"></div>
   </div>
 </section>
 
@@ -81,6 +97,7 @@
 <script src="js/main.js"></script>
 <script src="js/livestreams.js"></script>
 <script src="js/media.js"></script>
+<script src="js/videos-page.js"></script>
 </body>
 <!--
   馬太福音 3:2　天國近了，你們應當悔改！
