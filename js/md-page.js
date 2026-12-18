@@ -100,6 +100,12 @@
         out.push({ v: w.id, t: `${y}/${m}/${dd} ${k}禮拜${w.title ? `｜${w.title}` : ''}`, from: `${y} 年主日禮拜` });
       });
     });
+    // 單支影片的卡片（沒有播放清單）
+    Object.values(window.MD_PLAYLISTS || {}).flat().forEach(p => {
+      if (p.list || !p.v || seen.has(p.v)) return;
+      seen.add(p.v);
+      out.push({ v: p.v, t: p.t, from: p.who || '' });
+    });
     Object.entries(window.PLAYLIST_ITEMS || {}).forEach(([lid, items]) => items.forEach(([v, t]) => {
       if (seen.has(v)) return;
       seen.add(v);

@@ -77,6 +77,7 @@
       { list: 'PLbNPhdWaXbY-9_1TXWIAkqdOJrIGkYiFS', v: 'Lh80nPjd99Y', t: '2022 聖誕節', n: 5 },
       { list: 'PLbNPhdWaXbY9VQblSQ_dc6kvPrS9u5FM4', v: 'BP0Us4w1I3I', t: '2021 聖誕節活動', n: 12 },
       { list: 'PLbNPhdWaXbY8G6gIi6dnU1_dMnA4X0shZ', v: 'Q7PhL37mgfg', t: '感恩禮拜', n: 1 },
+      { v: 'nVk_QHuFyxU', t: '【2023/24GLS台灣領袖高峰會】中壢開放場-精彩回顧' },
     ],
     reviewChurch: [
       { list: 'PLbNPhdWaXbY97MVGykAgUZ6R23_HFzXoz', v: 'dcJphHWN56g', t: '建堂', n: 6 },
