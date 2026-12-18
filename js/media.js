@@ -60,18 +60,27 @@
       { list: 'PLbNPhdWaXbY_XdB-EOzRqQmTQheBoF1Av', v: 'ANPsRf9Fly0', t: 'Ya 牧師！', n: 2 },
       { list: 'PLbNPhdWaXbY_7pa98sO4yuDlF0htPZDHl', v: 'Y5Vkf7zDrl8', t: '10 問安', n: 13 },
     ],
-    review: [
-      { list: 'PLbNPhdWaXbY87_pceBVUgcZ84E0tmKhJ9', v: 'vCPrAS7wuGs', t: '中壢教會影片集錦', n: 31 },
-      { list: 'PLbNPhdWaXbY97MVGykAgUZ6R23_HFzXoz', v: 'dcJphHWN56g', t: '建堂', n: 6 },
+    /* 回顧影片分 5 組（2026-12 使用者確認） */
+    reviewCamp: [
       { list: 'PLbNPhdWaXbY-lo15RGYHdk9hJNarkn4z-', v: 'FjQTvLyrY-Q', t: '團契活動', n: 10 },
+      { list: 'PLbNPhdWaXbY8AzpC2RBpLuboylD8ceywh', v: '7gUF40Dkq8o', t: '【傳說對決】營會', n: 2 },
+    ],
+    reviewKids: [
       { list: 'PLbNPhdWaXbY-bwlB7NqJrOGWoQdCKFb0p', v: 'hPepsIa_CEY', t: '兒童主日學', n: 11 },
+    ],
+    reviewWitness: [
+      { list: 'PLbNPhdWaXbY-aNLEz71pxYua_c8JnC0AM', v: 'g5K5AeL5c3A', t: '彩虹雲集', n: 64 },
       { list: 'PLbNPhdWaXbY8VJ_YDrO9OLLUvmkrKYIRW', v: 'sq0F3g11_SQ', t: '新媒體小組訪談集', n: 6 },
+      { list: 'PLbNPhdWaXbY-XgeoFcoO0r5FKtTfL96Nv', v: 'jIqi6g6h57s', t: '每日靈修．七週年特輯', n: 3 },
+    ],
+    reviewSeason: [
       { list: 'PLbNPhdWaXbY-9_1TXWIAkqdOJrIGkYiFS', v: 'Lh80nPjd99Y', t: '2022 聖誕節', n: 5 },
       { list: 'PLbNPhdWaXbY9VQblSQ_dc6kvPrS9u5FM4', v: 'BP0Us4w1I3I', t: '2021 聖誕節活動', n: 12 },
-      { list: 'PLbNPhdWaXbY-XgeoFcoO0r5FKtTfL96Nv', v: 'jIqi6g6h57s', t: '每日靈修．七週年特輯', n: 3 },
-      { list: 'PLbNPhdWaXbY8AzpC2RBpLuboylD8ceywh', v: '7gUF40Dkq8o', t: '【傳說對決】營會', n: 2 },
       { list: 'PLbNPhdWaXbY8G6gIi6dnU1_dMnA4X0shZ', v: 'Q7PhL37mgfg', t: '感恩禮拜', n: 1 },
-      { list: 'PLbNPhdWaXbY-aNLEz71pxYua_c8JnC0AM', v: 'g5K5AeL5c3A', t: '彩虹雲集', n: 64 },
+    ],
+    reviewChurch: [
+      { list: 'PLbNPhdWaXbY97MVGykAgUZ6R23_HFzXoz', v: 'dcJphHWN56g', t: '建堂', n: 6 },
+      { list: 'PLbNPhdWaXbY87_pceBVUgcZ84E0tmKhJ9', v: 'vCPrAS7wuGs', t: '中壢教會影片集錦', n: 31 },
     ],
   };
 
