@@ -324,7 +324,7 @@
        手指滑動時頁面跟著手指走；放開時依拉的距離和速度決定翻過去或落回，收尾的速度接著手指的速度 */
     /* c：抓的位置（-1 上角、0 中間、1 下角）。抓角落翻時，那個角先翻起來，紙會斜斜地翻過去 */
     let flip = null;
-    function flipBegin(dir, c = .35) {
+    function flipBegin(dir, c = .8) {
       finishFlip();
       if (mode !== 'single' || !motion()) return false;
       const gs = groups(), gi = groupOf(idx), ti = gi + dir;
@@ -355,16 +355,22 @@
       nxt.setAttribute('aria-hidden', 'true');
       const zl = nxt.querySelector('.hq-zl');
       const leaf = document.createElement('div');
-      leaf.className = 'hq-leaf ' + (dir > 0 ? 'r' : 'l');
+      leaf.className = 'hq-leaf curl ' + (dir > 0 ? 'r' : 'l');
       const front = pageImg(dir > 0 ? a[1] : a[0]), back = pageImg(dir > 0 ? b[0] : b[1]);
       front.classList.add('front'); back.classList.add('back');
-      leaf.append(front, back);
+      const flap = document.createElement('div');   // 折起來那一角（紙的背面），帶一點陰影
+      flap.className = 'hq-flap';
+      flap.appendChild(back);
+      leaf.append(front, flap);
       front.load(); back.load();
       zl.appendChild(leaf);
       cur.replaceWith(nxt);
       const ref = zl.children[dir > 0 ? 1 : 0];
-      Object.assign(leaf.style, { left: ref.offsetLeft + 'px', top: ref.offsetTop + 'px', width: ref.offsetWidth + 'px', height: ref.offsetHeight + 'px' });
-      flip = { book: true, dir, gs, ti, cur, nxt, leaf, c, p: 0, want: 0, raf: 0 };
+      const W = ref.offsetWidth, H = ref.offsetHeight;
+      Object.assign(leaf.style, { left: ref.offsetLeft + 'px', top: ref.offsetTop + 'px', width: W + 'px', height: H + 'px' });
+      // 抓靠上、靠下就從那個角折起來；抓中間就整邊直直翻
+      const k = Math.max(-1, Math.min(1, c)), cy = Math.abs(k) > .5 ? (k > 0 ? H : 0) : H * (k + 1) / 2;
+      flip = { book: true, dir, gs, ti, cur, nxt, leaf, front, back, W, H, cy, lift: Math.abs(k), c, p: 0, want: 0, raf: 0 };
       leafAt(0);
       return true;
     }
@@ -372,18 +378,43 @@
     function leafAt(p) {
       const f = flip;
       f.p = p = Math.max(0, Math.min(1, p));
-      if (f.book) {
-        const k = Math.sin(p * Math.PI);
-        f.leaf.style.transform = `perspective(2400px) rotateY(${(f.dir * -180 * p).toFixed(2)}deg) skewY(${(f.dir * f.c * 9 * k).toFixed(2)}deg)`;
-        f.leaf.style.setProperty('--shade', (k * .35).toFixed(3));
-        f.nxt.style.setProperty('--shade', ((1 - p) * .3).toFixed(3));
-        return;
-      }
+      if (f.book) { curlAt(f, p); return; }
       const q = f.dir > 0 ? p : 1 - p;   // 上面那一頁翻了多少（0 平放、1 翻到左邊）
       f.top.style.transform = `perspective(1800px) rotateY(${(-180 * q).toFixed(2)}deg) skewY(${(f.c * 9 * Math.sin(q * Math.PI)).toFixed(2)}deg)`;
       f.top.style.opacity = q > .82 ? ((1 - q) / .18).toFixed(3) : '';   // 快翻完時淡掉，不會突然消失
       f.top.style.setProperty('--shade', (Math.sin(q * Math.PI) * .4).toFixed(3));
       f.under.style.setProperty('--shade', ((1 - q) * .5).toFixed(3));
+    }
+    /* 書角彎曲：抓住的角（C）被拉到 P，紙沿 C、P 的垂直平分線折起來。
+       折線靠書脊這邊是還沒翻的正面；另一邊翻到折線另一側，露出紙背（下一組的另一頁）。
+       p＝0 平放，p＝1 整張翻到書脊另一邊 */
+    function curlAt(f, p) {
+      const { W, H, cy, dir } = f, k = Math.sin(p * Math.PI);
+      const cx = dir > 0 ? W : 0;
+      const px = dir > 0 ? W - 2 * W * p : 2 * W * p;
+      const py = cy + (cy > H / 2 ? -1 : cy < H / 2 ? 1 : 0) * H * .1 * f.lift * k;   // 角翻起來時往中間微微抬高
+      const dx = cx - px, dy = cy - py, len = Math.hypot(dx, dy);
+      f.nxt.style.setProperty('--shade', ((1 - p) * .28).toFixed(3));
+      if (len < .5) { f.front.style.clipPath = ''; f.back.style.clipPath = 'polygon(0 0,0 0,0 0)'; return; }
+      const nx = dx / len, ny = dy / len, mx = (cx + px) / 2, my = (cy + py) / 2;
+      const side = ([x, y]) => (x - mx) * nx + (y - my) * ny;
+      // 紙張矩形用折線切成兩塊
+      const cut = keep => {
+        const r = [[0, 0], [W, 0], [W, H], [0, H]], out = [];
+        r.forEach((a, i) => {
+          const b = r[(i + 1) % 4], sa = side(a) * (keep ? -1 : 1), sb = side(b) * (keep ? -1 : 1);
+          if (sa >= 0) out.push(a);
+          if ((sa >= 0) !== (sb >= 0)) { const t = sa / (sa - sb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+        });
+        return out;
+      };
+      const poly = pts => pts.length ? `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})` : 'polygon(0 0,0 0,0 0)';
+      f.front.style.clipPath = poly(cut(true));
+      // 紙背：背面那頁左右相反地貼在紙的另一面，再沿折線鏡射到折線另一側
+      f.back.style.clipPath = poly(cut(false).map(([x, y]) => [W - x, y]));
+      const a11 = 1 - 2 * nx * nx, a12 = -2 * nx * ny, a22 = 1 - 2 * ny * ny, d = mx * nx + my * ny;
+      f.back.style.transform = `matrix(${-a11},${-a12},${a12},${a22},${a11 * W + 2 * d * nx},${a12 * W + 2 * d * ny})`;
+      f.back.style.setProperty('--fold', (k * .3).toFixed(3));
     }
     // 手指移動時只記下位置，每個畫面更新一次，比較順
     function flipDrag(p) {
