@@ -2842,3 +2842,6 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
 .ev-y.zh { font-family: var(--font-zh); font-weight: 900; font-size: clamp(24px, 4vw, 34px); line-height: 1.25; }
 @media (max-width: 700px) { .ev-nav .chips { flex-basis: 100%; } }
 .ev-nav + .pad { padding-top: clamp(32px, 4vw, 56px); }
+/* 歷史頁開頭：女皇飯店＋第一代禮拜堂兩張老照片；平板並排、手機與電腦上下排 */
+.hist-pair { display: grid; gap: 24px; }
+@media (min-width: 601px) and (max-width: 900px) { .hist-pair { grid-template-columns: 1fr 1fr; gap: 16px; } }
