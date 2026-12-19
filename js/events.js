@@ -1,7 +1,7 @@
 /* =========================================================
    活動回顧（events.html）
    資料：js/events-data.js；照片放 media/events/<活動 id>/
-   - 依年份分區、新的在上面；年份列往下捲時固定在上方
+   - 可切換「依年份」或「依類型」（網址 ?by=type），新的在上面；分區列往下捲時固定在上方
    - 點活動卡片開視窗：介紹、影片、照片（可放大）、Facebook 相簿
    ========================================================= */
 (function () {
@@ -22,26 +22,47 @@
   const ys = Object.keys(years).sort().reverse();
   ys.forEach(y => years[y].sort((a, b) => (b.date.length > 4 && a.date.length > 4 ? b.date.localeCompare(a.date) : 0) || a._i - b._i));
 
-  const list = document.getElementById('ev-list');
-  list.innerHTML = ys.map(y => `
-    <section class="ev-year" id="y${y}">
-      <h2 class="ev-y">${y}</h2>
-      <div class="ev-grid">${years[y].map(e => {
-        const n = [e.photos?.length && `${e.photos.length} 張照片`, e.videos?.length && `${e.videos.length} 支影片`, !e.photos?.length && e.fb?.length && 'Facebook 相簿'].filter(Boolean).join('・');
-        const c = cover(e);
-        return `<button type="button" class="ev-card" data-ev="${esc(e.id)}">
-          <span class="ev-cover${c ? '' : ' none'}">${c ? `<img src="${c}" alt="" loading="lazy" width="320" height="180">` : `<span>${esc(e.title)}</span>`}</span>
-          <small>${esc(when(e))}${e.place ? `・${esc(e.place)}` : ''}</small>
-          <b>${esc(e.title)}</b>${n ? `<em>${n}</em>` : ''}
-        </button>`;
-      }).join('')}</div>
-    </section>`).join('');
+  // 依類型：同類型放一起，裡面一樣新的在上面；沒填類型的放「其他活動」
+  const sorted = ys.flatMap(y => years[y]);
+  const types = window.EVENT_TYPES || [];
+  const known = new Set(types.map(t => t[0]));
+  const GROUPS = {
+    year: ys.map(y => ({ id: 'y' + y, name: y, items: years[y] })),
+    type: [...types.map(([k, name]) => ({ id: 't-' + k, name, items: sorted.filter(e => e.type === k) })),
+      { id: 't-other', name: '其他活動', items: sorted.filter(e => !known.has(e.type)) }].filter(g => g.items.length),
+  };
 
-  /* ---------- 年份列 ---------- */
+  const list = document.getElementById('ev-list');
   const bar = document.getElementById('ev-years');
-  bar.innerHTML = ys.map((y, i) => `<a class="chip${i ? '' : ' on'}" href="#y${y}">${y}</a>`).join('');
   const nav = document.querySelector('.ev-nav'), header = document.querySelector('.site-header');
-  const chips = [...bar.children], secs = ys.map(y => document.getElementById('y' + y));
+  const card = e => {
+    const n = [e.photos?.length && `${e.photos.length} 張照片`, e.videos?.length && `${e.videos.length} 支影片`, !e.photos?.length && e.fb?.length && 'Facebook 相簿'].filter(Boolean).join('・');
+    const c = cover(e);
+    return `<button type="button" class="ev-card" data-ev="${esc(e.id)}">
+      <span class="ev-cover${c ? '' : ' none'}">${c ? `<img src="${c}" alt="" loading="lazy" width="320" height="180">` : `<span>${esc(e.title)}</span>`}</span>
+      <small>${esc(when(e))}${e.place ? `・${esc(e.place)}` : ''}</small>
+      <b>${esc(e.title)}</b>${n ? `<em>${n}</em>` : ''}
+    </button>`;
+  };
+  const modes = [...document.querySelectorAll('[data-by]')];
+  let chips = [], secs = [];
+  function render(by) {
+    const g = GROUPS[by];
+    list.innerHTML = g.map(x => `
+      <section class="ev-year" id="${x.id}">
+        <h2 class="ev-y${by === 'type' ? ' zh' : ''}">${esc(x.name)}</h2>
+        <div class="ev-grid">${x.items.map(card).join('')}</div>
+      </section>`).join('');
+    bar.innerHTML = g.map((x, i) => `<a class="chip${i ? '' : ' on'}" href="#${x.id}">${esc(x.name)}</a>`).join('');
+    bar.scrollLeft = 0;
+    nav.setAttribute('aria-label', by === 'type' ? '活動類型' : '年份');
+    chips = [...bar.children];
+    secs = g.map(x => document.getElementById(x.id));
+    modes.forEach(b => b.setAttribute('aria-pressed', b.dataset.by === by));
+  }
+  render(new URLSearchParams(location.search).get('by') === 'type' ? 'type' : 'year');
+
+  /* ---------- 分區列：捲動時固定、標出目前位置 ---------- */
   let raf = 0;
   const place = () => {
     raf = 0;
@@ -56,9 +77,20 @@
   addEventListener('scroll', () => { raf ||= requestAnimationFrame(place); }, { passive: true });
   addEventListener('resize', () => { raf ||= requestAnimationFrame(place); });
   if (header) new MutationObserver(() => { raf ||= requestAnimationFrame(place); }).observe(header, { attributes: true, attributeFilter: ['class'] });
-  chips.forEach((c, i) => c.addEventListener('click', ev => {
+  const toTop = (el, smooth) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - nav.offsetHeight - 12, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+  bar.addEventListener('click', ev => {
+    const i = chips.indexOf(ev.target.closest('.chip'));
+    if (i < 0) return;
     ev.preventDefault();
-    scrollTo({ top: secs[i].getBoundingClientRect().top + scrollY - nav.offsetHeight - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    toTop(secs[i], true);
+  });
+  modes.forEach(b => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-pressed') === 'true') return;
+    const past = nav.classList.contains('stuck');
+    render(b.dataset.by);
+    history.replaceState(null, '', location.pathname + (b.dataset.by === 'type' ? '?by=type' : ''));
+    if (past) toTop(secs[0]);          // 已經往下捲：換排法後回到第一區
+    place();
   }));
   place();
 
@@ -86,7 +118,7 @@
     dlg.hidden = true;
     body.innerHTML = '';
     document.body.style.overflow = '';
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(null, '', location.pathname + location.search);
     last?.focus();
   }
   list.addEventListener('click', ev => {

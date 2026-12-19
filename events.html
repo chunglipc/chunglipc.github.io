@@ -38,9 +38,12 @@
   </div>
 </section>
 
-<!-- 年份列：往下捲時固定在上方 -->
+<!-- 排列方式＋分區列：往下捲時固定在上方 -->
 <nav class="md-nav ev-nav" aria-label="年份">
-  <div class="wrap md-nav-in"><div class="chips" id="ev-years"></div></div>
+  <div class="wrap md-nav-in">
+    <div class="ev-by" role="group" aria-label="排列方式"><button type="button" data-by="year" aria-pressed="true">依年份</button><button type="button" data-by="type" aria-pressed="false">依類型</button></div>
+    <div class="chips" id="ev-years"></div>
+  </div>
 </nav>
 
 <section class="pad">

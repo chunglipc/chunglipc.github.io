@@ -2835,3 +2835,10 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
 .btn:active { transform: translate(0, 0) scale(.98); box-shadow: 1px 1px 0 var(--stk, #1d1712); transition-duration: .08s; }
 /* 鍵盤操作時看得到目前位置（個別元件原有樣式優先） */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--blue, #2563eb); outline-offset: 3px; border-radius: 6px; }
+/* 活動回顧：依年份／依類型 */
+.ev-by { flex: none; display: inline-flex; padding: 3px; border-radius: 999px; background: var(--line-soft); }
+.ev-by button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.ev-by button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.ev-y.zh { font-family: var(--font-zh); font-weight: 900; font-size: clamp(24px, 4vw, 34px); line-height: 1.25; }
+@media (max-width: 700px) { .ev-nav .chips { flex-basis: 100%; } }
+.ev-nav + .pad { padding-top: clamp(32px, 4vw, 56px); }
