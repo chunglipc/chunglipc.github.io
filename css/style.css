@@ -2544,10 +2544,10 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .fund-line-t > * { white-space: nowrap; }
 
 /* 影音專欄：影片標題固定一行，字跟著卡片寬度縮放 */
-:is(.md-latest, .md-grid:is([data-playlists="live"], [data-playlists="talk"], [data-playlists="review"])) .md-card { container-type: inline-size; }
-:is(.md-latest, .md-grid:is([data-playlists="live"], [data-playlists="talk"], [data-playlists="review"])) .md-card :is(b, small) { display: block; padding-left: 2px; padding-right: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-:is(.md-latest, .md-grid:is([data-playlists="live"], [data-playlists="talk"], [data-playlists="review"])) .md-card b { font-size: clamp(11px, 9.6cqi, 16px); }
-:is(.md-latest, .md-grid:is([data-playlists="live"], [data-playlists="talk"], [data-playlists="review"])) .md-card small { font-size: clamp(10px, 8.4cqi, 14px); line-height: 1.5; }
+:is(.md-latest, .md-grid:is([data-playlists="live"], [data-playlists="talk"], [data-playlists^="review"])) .md-card { container-type: inline-size; }
+:is(.md-latest, .md-grid:is([data-playlists="live"], [data-playlists="talk"], [data-playlists^="review"])) .md-card :is(b, small) { display: block; padding-left: 2px; padding-right: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:is(.md-latest, .md-grid:is([data-playlists="live"], [data-playlists="talk"], [data-playlists^="review"])) .md-card b { font-size: clamp(13px, 9.6cqi, 16px); }
+:is(.md-latest, .md-grid:is([data-playlists="live"], [data-playlists="talk"], [data-playlists^="review"])) .md-card small { font-size: clamp(12px, 8.4cqi, 14px); line-height: 1.5; }
 @media (max-width: 700px) {
   .md-card { padding: 8px 8px 10px; }
   .md-thumb i { width: 34px; height: 34px; font-size: 12px; }
@@ -2797,3 +2797,41 @@ html.a11y-motion .site-header .nav-mega, html.a11y-motion .site-header .nav-mega
 .ev-nav .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding: 2px 0 4px; }
 .ev-nav .chips::-webkit-scrollbar { display: none; }
 .ev-nav .chip { flex: none; }
+
+/* ==========================================================
+   2026-12 全站優化（feature/full-site-optimization）
+   ========================================================== */
+/* 分區列：按鈕放不下時左右滑動，不撐破手機版面 */
+.md-nav .chips { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; }
+.md-nav .chips::-webkit-scrollbar { display: none; }
+.md-nav .chip { flex: none; }
+/* 卡片標題：兩行平均分配，避免最後一兩個字單獨掉到下一行 */
+.md-card b, .md-vc-main b, .ev-card b, .md-main b, .md-pray-card h3, .gv-card-kind { text-wrap: balance; }
+/* 小字下限：說明文字不小於 12px（長輩閱讀） */
+.hero3d .mode-switch small { font-size: 12px; }
+.rm-pin small { font-size: max(12px, .78em); }
+.gv-card .gv-card-foot { font-size: clamp(12px, 3.5cqi, 13px); }
+.hero3d-credit { font-size: 11px; }
+.md-card small, .md-vc-main small { text-wrap: balance; }
+/* 404 頁 */
+.nf-hero { min-height: 72vh; display: grid; align-items: center; }
+.nf-title { margin-top: 10px; }
+.nf-links { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+/* 小按鈕的點擊範圍放大到約 44px（外觀不變） */
+.md-vc-tw::after, .fx-night::after { content: ""; position: absolute; inset: -8px -4px; }
+.fx-night { position: relative; }
+/* 換頁淡入淡出（支援的瀏覽器才有；上一頁、網址、捲動位置都照常） */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
+  .site-header { view-transition-name: site-header; }
+  ::view-transition-group(site-header) { animation-duration: 0s; }
+}
+html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-old(*), html.a11y-motion::view-transition-new(*) { animation: none !important; }
+/* 按鈕：按下時有回饋、箭頭輕推 */
+.btn { transition: background .2s, color .2s, transform .18s cubic-bezier(.2,.7,.2,1), box-shadow .18s; }
+.btn .arr { display: inline-block; transition: transform .2s cubic-bezier(.2,.7,.2,1); }
+.btn:hover .arr { transform: translateX(3px); }
+.btn:active { transform: translate(0, 0) scale(.98); box-shadow: 1px 1px 0 var(--stk, #1d1712); transition-duration: .08s; }
+/* 鍵盤操作時看得到目前位置（個別元件原有樣式優先） */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--blue, #2563eb); outline-offset: 3px; border-radius: 6px; }
