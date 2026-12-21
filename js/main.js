@@ -122,9 +122,25 @@ function renderHeader() {
   }, { passive: true });
 
   const btn = el.querySelector('.menu-btn');
-  btn.addEventListener('click', () => {
-    const open = el.classList.toggle('menu-open');
+  // 手機選單：高度限制在畫面內，項目多時在選單裡面滑動
+  const listEl = el.querySelector('.nav-links');
+  const fitMenu = () => listEl.style.setProperty('--menu-top', `${Math.round(listEl.getBoundingClientRect().top)}px`);
+  const setMenu = open => {
+    el.classList.toggle('menu-open', open);
     btn.setAttribute('aria-expanded', open);
+    btn.setAttribute('aria-label', open ? '關閉選單' : '開啟選單');
+    if (open) { fitMenu(); listEl.scrollTop = 0; }
+  };
+  btn.addEventListener('click', () => setMenu(!el.classList.contains('menu-open')));
+  addEventListener('resize', () => { if (el.classList.contains('menu-open')) fitMenu(); });
+  // 點選單外面只關閉選單，不會誤開底下的內容
+  document.addEventListener('click', e => {
+    if (!el.classList.contains('menu-open') || el.contains(e.target) || btn.offsetParent === null) return;
+    e.preventDefault(); e.stopPropagation();
+    setMenu(false);
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && el.classList.contains('menu-open')) { setMenu(false); btn.focus(); }
   });
 
   // 電腦版：滑鼠碰到選單就把所有分類一次展開，離開頁首後收起；觸控、鍵盤則按一下開／關，Esc 收起

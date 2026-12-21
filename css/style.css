@@ -2845,3 +2845,79 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
 /* 歷史頁開頭：女皇飯店＋第一代禮拜堂兩張老照片；平板並排、手機與電腦上下排 */
 .hist-pair { display: grid; gap: 24px; }
 @media (min-width: 601px) and (max-width: 900px) { .hist-pair { grid-template-columns: 1fr 1fr; gap: 16px; } }
+
+/* 手機選單：不超出畫面，項目多時可在選單內上下滑動；還有內容時邊緣會有淡淡陰影 */
+@media (max-width: 900px) {
+  .menu-open .nav-bar { row-gap: 8px; padding-bottom: 8px; }
+  .menu-open .nav-links {
+    flex-wrap: nowrap; padding-top: 0;
+    max-height: calc(100vh - var(--menu-top, 84px) - 28px);
+    max-height: calc(100dvh - var(--menu-top, 84px) - 28px - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    background:
+      linear-gradient(#fff9f1 30%, rgba(255,249,241,0)) top / 100% 36px no-repeat local,
+      linear-gradient(rgba(255,249,241,0), #fff9f1 70%) bottom / 100% 36px no-repeat local,
+      linear-gradient(rgba(90,50,20,.2), rgba(90,50,20,0)) top / 100% 12px no-repeat scroll,
+      linear-gradient(rgba(90,50,20,0), rgba(90,50,20,.2)) bottom / 100% 12px no-repeat scroll;
+  }
+  .menu-open .nav-links > li { flex: none; }
+  .menu-open .nav-links a { font-size: 1rem; line-height: 1.5; padding: 10px 0; }
+  .menu-open .nav-sub a { padding: 10px 0; }
+  .nav-group { padding: 10px 0 0; }
+  .nav-sub { padding-bottom: 2px; }
+  html:has(.site-header.menu-open) { overflow: hidden; }
+}
+
+/* 手機橫放（畫面矮、寬度夠）：頁首變薄、開場與留白縮小、內容左右並排。
+   min-width 用來排除「直放時跳出鍵盤」的情況 */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  .site-header { top: 6px; }
+  .nav-bar { padding: 4px 16px; }
+  .page-hero { padding: 74px 0 18px; }
+  .page-hero .display { display: none; }
+  .page-hero .zh-heavy { font-size: 34px; margin-top: 2px; }
+  .page-hero .lead { margin-top: 6px; max-width: none; line-height: 1.65; }
+  .pad { padding: 40px 0; }
+  .sec-title { margin-bottom: 22px; }
+  .sec-title .zh { font-size: 32px; margin-top: 8px; }
+  .home-verse { padding: 28px 0; }
+  .split { grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: start; }
+  .split.rev { grid-template-columns: 1fr 1.25fr; }
+  .split.tl-split { grid-template-columns: 1fr 1.15fr; }
+  .split.rev > :first-child { order: 2; }
+  /* 首頁：左邊歡迎、右邊主日資訊，第一個畫面就看得完 */
+  .hero3d-intro { padding: 70px var(--gutter) 0; display: grid; grid-template-columns: 1fr minmax(270px, 1.15fr); column-gap: 24px; align-items: start; }
+  .hero3d-intro > * { grid-column: 1; }
+  .hero3d-intro .zh-heavy { font-size: 42px; margin-top: 2px; }
+  .hero3d-intro .zh-heavy br { display: none; }
+  .hero3d-intro .hero3d-years { margin-top: 4px; font-size: 16px; }
+  .hero3d-intro .hero3d-sub { margin-top: 4px; font-size: 15px; line-height: 1.65; }
+  .hero3d-intro .home-info { grid-column: 2; grid-row: 1 / span 5; margin-top: 0; max-width: none; align-self: start; padding: 12px 14px; }
+  .hi-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .hi-actions .btn { justify-content: center; padding: 8px; font-size: 14.5px; }
+  .hi-actions .btn.primary { grid-column: 1 / -1; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 1024px) {
+  .hero3d-view { height: max(270px, 82svh); }
+}
+/* 手機橫放的選單：各分類像電腦版一樣左右排開，不用滑動就看得到全部 */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 900px) {
+  .menu-open .nav-links { display: grid; grid-template-columns: 1fr 1fr 1fr 1.9fr; grid-template-rows: auto auto 1fr; column-gap: 16px; border-top: 1px solid rgba(0,0,0,.1); padding-top: 4px; }
+  .menu-open .nav-links > li { border-top: 0; }
+  .menu-open .nav-links > .has-sub { grid-row: 1 / span 3; }
+  .menu-open .nav-links > li:first-child { grid-area: 1 / 1; }
+  .menu-open .nav-links > li:last-child { grid-area: 2 / 1; }
+  .nav-sub { grid-template-columns: 1fr; }
+  .menu-open .nav-links > li:nth-last-child(2) .nav-sub { grid-template-columns: 1fr 1fr; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  section.pad.on-white::after { display: none; }   /* 橫放時雲朵裝飾會壓到右欄照片 */
+  /* 固定的分區列維持一行，不佔掉太多畫面 */
+  .md-nav .md-nav-in { flex-wrap: nowrap; }
+  .md-nav .chips { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; }
+  .md-nav .chip { flex: none; }
+  .md-nav .md-search { flex: 1 1 150px; min-width: 150px; width: auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 760px) {
+  .hi-sep { display: none; }
+}
