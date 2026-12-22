@@ -13,6 +13,7 @@
 
 - Google 文件要設成「知道連結的任何人都能檢視」，不需要帳號或金鑰
 - 文件格式見 tools/prayer-template.txt（用【】標出每一段）
+- 手動先更新 js/prayer-data.js 時，資料裡的 wixOld 記著 Wix 舊內容的指紋；Wix 換成新內容後會自動接手
 - 讀不到或格式不對（例如一項代禱都沒有）時不會覆蓋，網站沿用上一版
 GitHub Actions 每天早上、週二週三上午與中午、週六晚上、週日會自動執行（.github/workflows/deploy.yml）
 """
@@ -133,7 +134,7 @@ ABBR = ('創 出 利 民 申 書 士 得 撒上 撒下 王上 王下 代上 代�
 # 分類（兩個字）：依標題關鍵字，第一個對到的為準；都沒對到就只顯示編號
 TAGS = [('建堂', '建堂'), ('未得之民|宣教', '宣教'), ('聖誕', '聖誕'), ('台海|兩岸|區域安全', '台海'), ('校園|學生', '校園'),
         ('教會|聖靈|同工|小組', '教會'), ('經濟|產業|青年|就業', '經濟'), ('龍捲風|風暴|洪|颱風|颶風|地震|災', '災害'),
-        ('高溫|乾旱|野火|氣候', '氣候'), ('戰|世界|國際', '世界'), ('選舉|社會|對立', '社會'), ('家庭|婚姻|親子', '家庭'), ('台灣', '台灣')]
+        ('高溫|乾旱|野火|氣候|天氣', '氣候'), ('戰|世界|國際', '世界'), ('選舉|社會|對立', '社會'), ('家庭|婚姻|親子', '家庭'), ('台灣', '台灣')]
 SUB = re.compile(r'^(?:[a-zA-Z]|[①-⑩]|[（(]\d+[）)])\s*[.、．)）]\s*')
 
 
@@ -251,6 +252,13 @@ def same_content(a, b):
     return key(a) == key(b)
 
 
+def content_id(d):
+    """內容指紋：手動先更新網站時記下 Wix 當時的舊內容，之後看到一樣的舊內容就不蓋回去"""
+    import hashlib
+    raw = json.dumps([d['verse']['ref'], d['verse']['lines'], [(i['title'], i['text']) for i in d['items']]], ensure_ascii=False)
+    return hashlib.sha1(raw.encode('utf-8')).hexdigest()[:12]
+
+
 def load_current():
     try:
         s = open(OUT, encoding='utf-8').read()
@@ -267,6 +275,9 @@ def main():
         if not data or len(data['items']) < 3 or not data['verse']['lines'][0]['t']:
             sys.exit('Wix 網站的版面跟預期不同（找不到默想經文或代禱事項），網站沿用上一版')
         cur = load_current()
+        if cur and cur.get('wixOld') == content_id(data):
+            print(f"Wix 還是上一期的內容，保留手動更新的版本（{cur.get('updated')}）")
+            return
         if cur and same_content(cur, data) and 'tai' in data['verse'] and 'tai' not in cur['verse']:
             cur['verse'].pop('cuv', None)
             cur['verse']['tai'] = data['verse']['tai']
