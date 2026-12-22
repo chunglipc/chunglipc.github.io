@@ -1,7 +1,6 @@
-/* 本週先手動更新（教會提供的內容）；教會禱告 144 網站換成新內容後，tools/fetch-prayer.py 會自動接手 */
+/* 由 tools/fetch-prayer.py 從教會禱告 144 網站（https://chunglipc.wixsite.com/clpcprayer144）自動產生，請改來源，不要直接改這個檔 */
 window.PRAYER144 = {
   "updated": "2026-12-22",
-  "wixOld": "7af2555c09e0",
   "claimUrl": "https://calendar.app.google/ucBDtbNRn6obGo749",
   "calendar": "https://calendar.google.com/calendar/embed?src=chunglipc%40gmail.com&ctz=Asia%2FTaipei",
   "songs": [
@@ -16,7 +15,7 @@ window.PRAYER144 = {
     "lines": [
       {
         "n": 14,
-        "t": "在至高之處榮耀歸與　神！在地上平安歸與他所喜悅的人"
+        "t": "在至高之處榮耀歸與神！在地上平安歸與他所喜悅的人"
       }
     ],
     "tai": [

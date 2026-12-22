@@ -1,9 +1,12 @@
 """
 抓禱告 144 本週的詩歌、經文、代禱事項，產生 js/prayer-data.js
 
-來源（依序）：
-  1. 教會的禱告 144 Wix 網站（WIX_URL，每週二或週三早上更新）← 目前用這個
-  2. Google 文件「禱告 144 每週內容」（DOC_ID，有設定才用）
+來源：
+  1. 2026 年底以前：教會的禱告 144 Wix 網站（WIX_URL，每週二或週三早上更新）
+  2. 2027-01-01 起（WIX_UNTIL）：直接在這個網站發佈，不再抓 Wix。每週的文字存成檔案，用 --paste 產生
+  3. Google 文件「禱告 144 每週內容」（DOC_ID，有設定才用）
+
+    python tools/fetch-prayer.py --paste 本週.txt      # 直接發佈：同工給的原稿（經文：…／詩歌：網址／1. 標題／禱告文）
 
     python tools/fetch-prayer.py                      # 從 Wix 網站抓
     python tools/fetch-prayer.py --wix 存下來的.html    # 用存下來的 Wix 網頁測試
@@ -20,6 +23,7 @@ GitHub Actions 每天早上、週二週三上午與中午、週六晚上、週�
 import datetime, json, os, re, sys, urllib.parse, urllib.request
 
 WIX_URL = 'https://chunglipc.wixsite.com/clpcprayer144'
+WIX_UNTIL = datetime.date(2027, 1, 1)   # 這一天起不再抓 Wix
 DOC_ID = ''   # Google 文件網址 docs.google.com/document/d/【這一段】/edit
 CLAIM_URL = 'https://calendar.app.google/ucBDtbNRn6obGo749'
 CALENDAR = 'https://calendar.google.com/calendar/embed?src=chunglipc%40gmail.com&ctz=Asia%2FTaipei'
@@ -203,6 +207,74 @@ def tai_lines(book, ch, v1, v2):
         return []
 
 
+def group_items(lines):
+    """「1.標題」開頭是一項，後面的行接成禱告文（A. B. 這類小編號拿掉）"""
+    items, subs = [], []
+    for l in lines:
+        n = NUM.match(l)
+        if n:
+            if items:
+                items[-1]['text'] = join_sents(subs)
+            title = n.group(2).strip().rstrip('：: ')
+            tag = next((t for k, t in TAGS if re.search(k, title)), '')
+            items.append({'tag': tag, 'title': title, 'text': ''})
+            subs = []
+        elif items:
+            subs.append(SUB.sub('', l))
+    if items:
+        items[-1]['text'] = join_sents(subs)
+    return items
+
+
+def check_ref(book, ch, v1, v2, text):
+    """經文內容跟出處對不上時提醒（例如寫 2:16 但內文是 2:14）；只提醒，不改內容"""
+    import difflib
+    zh = lambda t: re.sub(r'[^\u4e00-\u9fff]', '', re.sub(r'<[^>]+>', '', t)).replace('神', '上帝').replace('上上帝', '上帝')
+    try:
+        best = 0
+        for ver in ('unv', 'tcv2019', 'rcuv'):
+            d = json.loads(get(f'https://bible.fhl.net/json/qb.php?chineses={urllib.parse.quote(ABBR[BOOKS.index(book)])}&chap={ch}&sec={v1}-{v2}&version={ver}&gb=0'))
+            best = max(best, difflib.SequenceMatcher(None, zh(text), zh(''.join(x['bible_text'] for x in d['record'])), autojunk=False).ratio())
+        if best < 0.45:
+            print(f'⚠ 經文內容跟出處「{book} {ch}:{v1}」對不上（相似度 {best:.0%}），發佈前請確認出處')
+    except Exception as e:
+        print('經文出處沒辦法核對，請自己看一下：', e)
+
+
+def parse_paste(text):
+    """同工給的原稿：經文：書卷章：節／經文內容／詩歌：／YouTube 網址／1.標題：／禱告文…"""
+    L = [l.replace('\u200b', '').replace('\xa0', ' ').strip() for l in text.replace('\r', '').split('\n')]
+    L = [l for l in L if l]
+    first = next((i for i, l in enumerate(L) if re.match(r'^1\s*[.、．)）]', l)), len(L))
+    head, verse, m = L[:first], [], None
+    for l in head:
+        if YT.search(l) or re.match(r'^(敬拜)?詩歌|^敬拜|^代禱', l):
+            continue
+        n = re.match(r'^(?:默想)?經文\s*[:：]?\s*(.*)$', l)
+        l = n.group(1) if n else l
+        k = None if m else re.match(r'^(\D+?)\s*(\d+)\s*(?:章|篇|:|：)\s*(\d+)(?:\s*[-–~～至]\s*(\d+))?\s*節?\s*(.*)$', l)
+        if k:
+            m, l = k, k.group(5)
+        if m and l:
+            verse.append(l)
+    if not m or m.group(1).strip() not in BOOKS or not verse:
+        sys.exit('原稿裡找不到經文出處或內容（例如「經文：路加福音2：14」，下一行是經文）')
+    book, ch, v1 = m.group(1).strip(), int(m.group(2)), int(m.group(3))
+    v2 = int(m.group(4) or v1)
+    t = ''.join(verse).strip().strip('「」『』"“”').strip()
+    check_ref(book, ch, v1, v2, t)
+    data = {'claimUrl': CLAIM_URL, 'calendar': CALENDAR,
+            'songs': [{'id': v, 'title': yt_title(v), 'by': ''} for v in dict.fromkeys(YT.findall('\n'.join(head)))],
+            'verse': {'ref': f'{book} {ch}:{v1}' + (f'–{v2}' if v2 != v1 else ''), 'lines': [{'n': v1, 't': t}] if v1 == v2 else [{'t': t}]}}
+    tai = tai_lines(book, ch, v1, v2)
+    if tai:
+        data['verse']['tai'] = tai
+    data['items'] = group_items(L[first:])
+    if not data['items'] or not data['songs'] or any(not i['text'] for i in data['items']):
+        sys.exit('原稿少了代禱事項、禱告文或詩歌網址，沒有更新')
+    return data
+
+
 def parse_wix(page, video=None):
     L = wix_lines(page)
     find = lambda key, start=0: next((i for i in range(start, len(L)) if key in L[i]), None)
@@ -228,21 +300,7 @@ def parse_wix(page, video=None):
     if tai:
         data['verse']['tai'] = tai
 
-    items, subs = [], []
-    for l in L[ii + 1:end]:
-        n = NUM.match(l)
-        if n:
-            if items:
-                items[-1]['text'] = join_sents(subs)
-            title = n.group(2).strip().rstrip('：: ')
-            tag = next((t for k, t in TAGS if re.search(k, title)), '')
-            items.append({'tag': tag, 'title': title, 'text': ''})
-            subs = []
-        elif items:
-            subs.append(SUB.sub('', l))
-    if items:
-        items[-1]['text'] = join_sents(subs)
-    data['items'] = items
+    data['items'] = group_items(L[ii + 1:end])
     return data
 
 
@@ -269,6 +327,17 @@ def load_current():
 
 def main():
     tw = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+    if '--paste' in sys.argv:
+        data = parse_paste(open(sys.argv[sys.argv.index('--paste') + 1], encoding='utf-8-sig').read())
+        extra = {}
+        if tw.date() < WIX_UNTIL:   # 還在抓 Wix 的期間：記下 Wix 目前的內容，避免被舊內容蓋回去
+            old = parse_wix(get(WIX_URL))
+            extra = {'wixOld': content_id(old)} if old and not same_content(old, data) else {}
+        write({'updated': tw.strftime('%Y-%m-%d'), **extra, **data}, '同工提供的每週原稿（--paste）')
+        return
+    if '--wix' not in sys.argv and '--file' not in sys.argv and not DOC_ID and tw.date() >= WIX_UNTIL:
+        print('禱告 144 已改成直接在網站發佈，不抓 Wix，沿用目前內容')
+        return
     if '--wix' in sys.argv or not ('--file' in sys.argv or DOC_ID):
         page = open(sys.argv[sys.argv.index('--wix') + 1], encoding='utf-8').read() if '--wix' in sys.argv else get(WIX_URL)
         data = parse_wix(page)

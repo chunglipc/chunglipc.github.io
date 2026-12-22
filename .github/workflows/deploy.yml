@@ -1,6 +1,6 @@
 # 自動部署到 GitHub Pages
 # - 推送到 main、每天 07:00、週二週三 10:00 / 13:00、每週六 20:00、週日 13:00 / 20:00（台灣時間）、或手動按 Run workflow 時執行
-# - 每次部署前先從 Google Drive 抓新週報上架、從教會禱告 144 網站（Wix）更新代禱事項、從 YouTube RSS 更新影片清單（電腦不用開機）
+# - 每次部署前先從 Google Drive 抓新週報上架、從教會禱告 144 網站（Wix）更新代禱事項（2027 年起改成直接發佈，不再抓 Wix）、從 YouTube RSS 更新影片清單（電腦不用開機）
 # - 自動把 og:image 改成完整網址；GitHub 版加 noindex 並標明正式網址（clpc.myds.me）
 name: Deploy site
 
