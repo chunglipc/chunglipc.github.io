@@ -51,7 +51,8 @@ const NAV_GROUPS = [
 ];
 const ext = n => (n.ext ? ' target="_blank" rel="noopener"' : '');
 const extMark = n => (n.ext ? ' ↗' : '');
-const NAV = NAV_GROUPS.flatMap(g => g.items || [g]);   // 頁尾「網站導覽」用
+// 頁尾「網站導覽」用：分類跟上方選單一樣，沒有子項目的（最新消息、奉獻）合成一組放最後
+const FOOT_GROUPS = [...NAV_GROUPS.filter(g => g.items), { label: '消息與奉獻', items: NAV_GROUPS.filter(g => !g.items) }];
 
 /* 圖示（線條風格；社群為品牌標誌簡化版） */
 const svg = (d, fill = false) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'}>${d}</svg>`;
@@ -218,11 +219,16 @@ function renderFooter() {
             <li><a href="${LINKS.giving}">奉獻</a></li>
           </ul>
         </div>
-        <div>
-          <h4>網站導覽</h4>
-          <ul>${NAV.map(n => `<li><a href="${n.href}"${ext(n)}>${n.label}${extMark(n)}</a></li>`).join('')}</ul>
-        </div>
       </div>
+      <nav class="foot-map" aria-label="網站導覽">
+        <h4>網站導覽</h4>
+        <div class="foot-map-in">${FOOT_GROUPS.map(g => `
+          <div class="foot-map-g${g.items.length > 4 ? ' is-wide' : ''}">
+            <h5>${g.label}</h5>
+            <ul>${g.items.map(n => `<li><a href="${n.href}"${ext(n)}>${n.label}${extMark(n)}</a></li>`).join('')}</ul>
+          </div>`).join('')}
+        </div>
+      </nav>
       <div class="foot-bottom">
         <span>© ${new Date().getFullYear()} 台灣基督長老教會中壢教會</span>
         <span>設教 140 週年</span>

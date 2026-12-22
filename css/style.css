@@ -2921,3 +2921,27 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 760px) {
   .hi-sep { display: none; }
 }
+
+/* 頁尾：上排是聯絡與線上資源，下排是分類的網站導覽 */
+.site-footer .foot-grid { grid-template-columns: 1.2fr 1fr; }
+.foot-grid > div + div ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.foot-grid > div + div li + li { margin-top: 0; }
+.foot-map { margin-top: 32px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.18); }
+.foot-map-in { display: grid; grid-template-columns: 1fr 1fr 2fr 1fr; gap: 18px 32px; }
+.foot-map-g h5 { margin: 0 0 4px; font-size: 15px; font-weight: 700; letter-spacing: .06em; color: #ffb27d; }
+.foot-map-g li + li { margin-top: 0; }
+.foot-map-g li a { display: flex; align-items: center; min-height: 40px; padding: 4px 0; white-space: nowrap; }
+.foot-map-g.is-wide ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+@media (max-width: 900px) {
+  .foot-map-in { grid-template-columns: 1fr 1fr 2fr; column-gap: 24px; }
+  .foot-map-g:last-child { grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12); }
+  .foot-map-g:last-child ul { display: flex; gap: 0 32px; }
+}
+@media (max-width: 600px) {
+  .site-footer .foot-grid { grid-template-columns: 1fr; }
+  .foot-map { margin-top: 24px; padding-top: 20px; }
+  .foot-map-in { grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+  .foot-map-g li a { min-height: 44px; }
+  .foot-map-g.is-wide { grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12); }
+  .foot-map-g.is-wide ul, .foot-map-g:last-child ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+}
