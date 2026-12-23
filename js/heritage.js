@@ -255,8 +255,30 @@
       return box;
     }
 
-    function preload(i) {
-      [i - 1, i + 1, i + 2].forEach(k => { if (k >= 0 && k < issue.pages.length) new Image().src = src(issue.pages[k], 'm'); });
+    /* 單頁、雙頁模式的頁面只做一次，翻頁時搬來搬去重複使用：
+       每次重做一張圖都要重新載入，中間會露出深色底，看起來就是閃一下 */
+    const pool = new Map();
+    function page(i) {
+      let f = pool.get(i);
+      if (!f) {
+        f = pageImg(i);
+        f.img.decoding = 'sync';   // 圖和頁面同一個畫面出現
+        // 同一本書的紙一樣大（各頁掃描差幾個百分點），翻過去落定時才不會跳一下；圖本身不拉伸
+        const ars = issue.pages.map(p => p.w / p.h).sort((a, b) => a - b), ar = ars[ars.length >> 1];
+        f.style.aspectRatio = ar;
+        f.style.setProperty('--ar', ar.toFixed(4));
+        pool.set(i, f);
+        f.load();
+      }
+      f.classList.remove('front', 'back', 'under');
+      f.style.clipPath = f.style.transform = '';
+      return f;
+    }
+    // 前後各一組先做好、解碼好；離太遠的放掉，不佔記憶體
+    function preload(gs, gi) {
+      const near = new Set([gi - 1, gi, gi + 1, gi + 2].flatMap(k => gs[k] || []));
+      near.forEach(i => { if (!pool.has(i)) page(i).img.decode?.().catch(() => {}); });
+      [...pool.keys()].forEach(i => { if (!near.has(i) && !pool.get(i).isConnected) pool.delete(i); });
     }
 
     // 做出一組頁（一頁，或雙頁模式並排的兩頁）
@@ -265,7 +287,7 @@
       sp.className = 'hq-spread';
       const zl = document.createElement('div');   // 放大縮小只動這一層，翻頁效果只動外層
       zl.className = 'hq-zl';
-      g.forEach(k => { const f = pageImg(k); zl.appendChild(f); f.load(); });
+      g.forEach(k => zl.appendChild(page(k)));
       sp.appendChild(zl);
       sp.classList.toggle('two', g.length > 1);
       return sp;
@@ -291,7 +313,7 @@
       el.querySelector('[data-act="next"]').disabled = gi === gs.length - 1;
       el.querySelector('.hq-status').hidden = true;
       placeSides();
-      preload(gs[gi][gs[gi].length - 1]);
+      preload(gs, gi);
     }
 
     // 顯示第 i 頁（dir：-1／1 有換頁效果，0 直接換）
@@ -345,17 +367,17 @@
       nxt.setAttribute('aria-hidden', 'true');
       const zl = nxt.querySelector('.hq-zl');
       const leaf = document.createElement('div');
-      leaf.className = 'hq-leaf curl r';
-      const front = pageImg(topI), back = document.createElement('div');
+      leaf.className = 'hq-leaf curl r solo';
+      const front = page(topI), back = document.createElement('div');
       front.classList.add('front'); back.className = 'hq-pg back hq-paper';
       const flap = document.createElement('div');
       flap.className = 'hq-flap';
       flap.appendChild(back);
       leaf.append(front, flap);
-      front.load();
       zl.appendChild(leaf);
       cur.replaceWith(nxt);
       const ref = zl.children[0];
+      ref.classList.add('under');
       const W = ref.offsetWidth, H = ref.offsetHeight;
       Object.assign(leaf.style, { left: ref.offsetLeft + 'px', top: ref.offsetTop + 'px', width: W + 'px', height: H + 'px' });
       const k = Math.max(-1, Math.min(1, c)), cy = Math.abs(k) > .5 ? (k > 0 ? H : 0) : H * (k + 1) / 2;
@@ -376,16 +398,16 @@
       const zl = nxt.querySelector('.hq-zl');
       const leaf = document.createElement('div');
       leaf.className = 'hq-leaf curl ' + (dir > 0 ? 'r' : 'l');
-      const front = pageImg(dir > 0 ? a[1] : a[0]), back = pageImg(dir > 0 ? b[0] : b[1]);
+      const front = page(dir > 0 ? a[1] : a[0]), back = page(dir > 0 ? b[0] : b[1]);
       front.classList.add('front'); back.classList.add('back');
       const flap = document.createElement('div');   // 折起來那一角（紙的背面），帶一點陰影
       flap.className = 'hq-flap';
       flap.appendChild(back);
       leaf.append(front, flap);
-      front.load(); back.load();
       zl.appendChild(leaf);
       cur.replaceWith(nxt);
       const ref = zl.children[dir > 0 ? 1 : 0];
+      ref.classList.add('under');   // 只有翻起來時露出的這頁有陰影，沒在動的那頁不變
       const W = ref.offsetWidth, H = ref.offsetHeight;
       Object.assign(leaf.style, { left: ref.offsetLeft + 'px', top: ref.offsetTop + 'px', width: W + 'px', height: H + 'px' });
       // 抓靠上、靠下就從那個角折起來；抓中間就整邊直直翻
@@ -432,6 +454,7 @@
       const a11 = 1 - 2 * nx * nx, a12 = -2 * nx * ny, a22 = 1 - 2 * ny * ny, d = mx * nx + my * ny;
       f.back.style.transform = `matrix(${-a11},${-a12},${a12},${a22},${a11 * W + 2 * d * nx},${a12 * W + 2 * d * ny})`;
       f.back.style.setProperty('--fold', (k * .3).toFixed(3));
+      f.back.parentNode.style.setProperty('--fold', (k * .3).toFixed(3));
     }
     // 手指移動時只記下位置，每個畫面更新一次，比較順
     function flipDrag(p) {
@@ -471,6 +494,7 @@
       flip = null;
       cancelAnimationFrame(f.raf);
       const keep = f.commit ? makeSpread(f.gs[f.ti]) : f.cur;
+      if (!f.commit) keep.querySelector('.hq-zl').replaceChildren(...f.gs[groupOf(idx)].map(page));   // 沒翻過去：頁面放回原位
       f.nxt.replaceWith(keep);
       if (f.commit) settle(f.gs, f.ti, keep); else placeSides();
     }
@@ -580,6 +604,7 @@
       el.hidden = true;
       el.querySelectorAll('.hq-spread').forEach((x, k) => (k ? x.remove() : (x.innerHTML = '')));
       el.querySelector('.hq-scroll').innerHTML = '';
+      pool.clear();
       io?.disconnect();
       root.classList.remove('hq-lock');
       lastFocus?.focus({ preventScroll: true });

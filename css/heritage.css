@@ -139,7 +139,7 @@
 .hq-spread.two .hq-zl > .hq-pg:nth-child(2)::after, .hq-leaf.r .front::after, .hq-leaf.l .back::after { left: 0; background: linear-gradient(270deg, rgba(0,0,0,0), rgba(0,0,0,.26)); }
 /* 雙頁翻頁的那張紙：以書脊為軸翻，正面是現在的頁、背面是下一組的另一邊 */
 .hq-spread.book .hq-zl { position: relative; }
-.hq-spread.book .hq-zl > .hq-pg::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(0,0,0,var(--shade, 0)); }
+.hq-spread.book .hq-zl > .hq-pg.under::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(0,0,0,var(--shade, 0)); }
 .hq-leaf { position: absolute; z-index: 2; transform-style: preserve-3d; will-change: transform; }
 .hq-leaf.r { transform-origin: 0 50%; }
 .hq-leaf.l { transform-origin: 100% 50%; }
@@ -150,7 +150,12 @@
 .hq-leaf.curl { transform-style: flat; }
 .hq-leaf.curl .hq-pg { backface-visibility: visible; -webkit-backface-visibility: visible; }
 .hq-leaf.curl .front::before { display: none; }
-.hq-flap { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 3px 10px rgba(0,0,0,.4)); }
+.hq-flap { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 3px 10px rgba(0,0,0,calc(var(--fold, 0) * 1.33))); }
 .hq-leaf.curl .back { transform-origin: 0 0; }
-.hq-leaf.curl .back::before { background: linear-gradient(90deg, rgba(0,0,0,var(--fold, 0)), rgba(255,255,255,.08) 40%, rgba(0,0,0,0)); }
+.hq-leaf.curl .back::before { background: linear-gradient(90deg, rgba(0,0,0,var(--fold, 0)), rgba(255,255,255,calc(var(--fold, 0) * .27)) 40%, rgba(0,0,0,0)); }
 .hq-leaf .hq-paper { background: linear-gradient(90deg, #ddd3c4, #f6f1e7 25%, #f4eee3 80%, #e2d9ca); }
+/* 翻頁開始、結束那一刻要和靜止時長得一樣，不然會閃一下 */
+.hq-leaf .hq-pg { box-shadow: none; }
+.hq-leaf.solo .front::after { display: none; }
+.hq-stage .hq-pg.loading { background: #efe7da; }   /* 網路慢、圖還沒到時先露出紙色，不是深色 */
+.hq-stage .hq-pg.loading .hq-pg-msg { color: #6b6055; }
