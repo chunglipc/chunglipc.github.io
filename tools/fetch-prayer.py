@@ -333,7 +333,7 @@ def main():
         if tw.date() < WIX_UNTIL:   # 還在抓 Wix 的期間：記下 Wix 目前的內容，避免被舊內容蓋回去
             old = parse_wix(get(WIX_URL))
             extra = {'wixOld': content_id(old)} if old and not same_content(old, data) else {}
-        write({'updated': tw.strftime('%Y-%m-%d'), **extra, **data}, '同工提供的每週原稿（--paste）')
+        write({'updated': tw.strftime('%Y-%m-%d'), 'publishedAt': tw.strftime('%Y-%m-%dT%H:%M:%S'), **extra, **data}, '同工提供的每週原稿（--paste）')
         return
     if '--wix' not in sys.argv and '--file' not in sys.argv and not DOC_ID and tw.date() >= WIX_UNTIL:
         print('禱告 144 已改成直接在網站發佈，不抓 Wix，沿用目前內容')
