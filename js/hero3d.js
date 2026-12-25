@@ -203,13 +203,6 @@ async function init(root) {
   }
   const setOpacity = (grp, a) => grp.traverse(o => { if (o.userData.m0) o.material.opacity = a * (o.userData.m0.opacity ?? 1); });
 
-  /* ---------- 聖誕節（12 月～1/6，或網址加 ?xmas）：第三代中庭的大聖誕樹、飄雪 ---------- */
-  const XMAS = isXmas();
-  const xmas = XMAS ? buildXmasTree() : null;
-  if (xmas) oldChurch.add(xmas.group);
-  const snow = XMAS && !reduce ? buildSnow(LITE ? 450 : 1100) : null;
-  if (snow) scene.add(snow.points);
-
   /* ---------- 夜景（第三代、新堂）：天色變暗、窗戶與彩繪玻璃亮燈 ---------- */
   const NIGHT_GLOW = [0x6f6d68, 0x9a9893, 0x4a4844, 0x56524d];   // 窗、店面玻璃、入口
   const glowTex = [];
@@ -235,8 +228,6 @@ async function init(root) {
       });
     });
     mMat.emissive.set(on ? 0xff6a13 : 0); mMat.emissiveIntensity = 0.7;
-    xmas?.setNight(on);
-    xmas?.light(on);                                  // 聖誕季：切到晚上就自動點燈
     root.classList.toggle('is-night', on);
     // 按鈕寫「按下去會變成什麼」：夜景時顯示 ☀ 日景，白天顯示 ☾ 夜景
     fxNight.classList.toggle('on', on);
@@ -251,7 +242,6 @@ async function init(root) {
     const nightOK = mode === 'old' || mode === 'temp' || mode === 'new';
     if (fxNight) fxNight.hidden = !nightOK;
     if (!nightOK && night) setNight(false);
-    if (snow) snow.points.visible = true;              // 聖誕季：每一代都下雪
   }
 
   /* 橘色指標箭頭（adidas arena 的定位箭頭） */
@@ -485,11 +475,8 @@ async function init(root) {
       }
       // 橘色箭頭上下浮動：只在自動旋轉時（停下來就不必一直重畫）
       if (!reduce && controls.autoRotate) marker.position.y = place(MODES[mode].marker)[1] + Math.sin(now / 420) * 0.8;
-      const fxOn = !!(snow?.points.visible || xmas?.busy);
-      if (snow?.points.visible) snow.update(dt / 1000, now / 1000);
-      xmas?.update(now);
       const moved = controls.update(dt / 1000);
-      if (!moved && !busy && !dirty && !fxOn) return 0;
+      if (!moved && !busy && !dirty) return 0;
       renderer.render(scene, camera);
       dirty = false;
 
@@ -499,7 +486,7 @@ async function init(root) {
         v.copy(p.v).project(camera);
         p.el.style.transform = `translate(${(v.x * .5 + .5) * w}px, ${(-v.y * .5 + .5) * h}px)`;
       });
-      return busy || (interacting ? 2 : (controls.autoRotate || fxOn) ? 1 : 2);
+      return busy || (interacting ? 2 : controls.autoRotate ? 1 : 2);
     },
   });
   updateFx();
@@ -510,168 +497,8 @@ async function init(root) {
   renderer.domElement.addEventListener('webglcontextlost', e => {
     e.preventDefault(); loop.stop(); root.classList.remove('is-ready'); root.classList.add('no-3d');
   });
-  if (location.hostname === 'localhost' && /debug3d/.test(location.search)) window.__hero = { renderer, scene, camera, controls, loop, setNight, xmas };
+  if (location.hostname === 'localhost' && /debug3d/.test(location.search)) window.__hero = { renderer, scene, camera, controls, loop, setNight };
   root.classList.add('is-ready');
-}
-
-/* 聖誕季：12 月到隔年 1/6；網址加 ?xmas 可隨時預覽 */
-function isXmas() {
-  const d = new Date();
-  return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6) || /[?&]xmas/.test(location.search);
-}
-
-/* 第三代中庭的大聖誕樹（依教會照片）：綠色毛線編織的高圓錐，頂點掛在電梯間（樓梯塔）靠中庭那個角的頂端，
-   往中庭張開；從頂點拉下多條彩色燈串、底部一圈白色燈，頂上一顆黃色星星（朝向蠟燭），
-   前面紅色桌布的桌子上點著 5 根蠟燭。
-   另外兩串建築燈：樹左邊禮拜堂背面二樓紫白燈、樹右邊教育館二到四樓藍白燈。
-   燈平常是暗的；切到夜景就由下往上一顆顆亮起，最後點亮星星，之後閃爍 */
-function buildXmasTree() {
-  const deco = new THREE.Group();                         // 舊堂模型座標（跟 placeOld 一樣放到基地上）
-  const g = new THREE.Group();
-  deco.add(g);
-  const H = 14.8, R = 2.7;                                // 頂點＝電梯間屋頂高 14.8
-  const BASE = [-3.2, -12.3], TOP = [-4.15, -9.48];       // 樹底中心（往教育館裡面靠）、頂點（電梯間 x −4.3、z −9.33 角落）
-  const dx = TOP[0] - BASE[0], dz = TOP[1] - BASE[1];
-  const lean = (x, y, z) => [x + dx * y / H, y, z + dz * y / H];
-  const cg = new THREE.ConeGeometry(R, H, 32, 6, true);
-  cg.translate(0, H / 2, 0);
-  const pa = cg.attributes.position;
-  for (let i = 0; i < pa.count; i++) { const [x, y, z] = lean(pa.getX(i), pa.getY(i), pa.getZ(i)); pa.setXYZ(i, x, y, z); }
-  cg.computeVertexNormals();
-  const cone = new THREE.Mesh(cg, new THREE.MeshLambertMaterial({ color: 0x2f9443 }));
-  cone.castShadow = true; cone.receiveShadow = true;
-  g.add(cone);
-
-  const COLS = [0xff3b30, 0x2f7bff, 0x33d17a, 0xffa22e].map(c => new THREE.Color(c));
-  const pts = [];                                         // [x, y, z, 顏色, 亮起順序 0–1]
-  const STR = 16, N = 24;
-  for (let s = 0; s < STR; s++) for (let i = 1; i <= N; i++) {
-    const t = i / N, a = s / STR * Math.PI * 2, r = R * t + 0.06, y = H * (1 - t);
-    pts.push([...lean(Math.cos(a) * r, y, Math.sin(a) * r), COLS[s % 4], y / H]);
-  }
-  for (let k = 0; k < 40; k++) {                          // 底部一圈白色燈
-    const a = k / 40 * Math.PI * 2;
-    pts.push([Math.cos(a) * (R + 1), 0.6, Math.sin(a) * (R + 1), new THREE.Color(0xffffff), 0]);
-  }
-  const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), pts.length);
-  const m4 = new THREE.Matrix4(), c = new THREE.Color();
-  pts.forEach(([x, y, z], i) => { m4.makeTranslation(x, y, z); bulbs.setMatrixAt(i, m4); });
-  g.add(bulbs);
-
-  // 頂端黃色五角星（面向中庭與路口）
-  const ss = new THREE.Shape();
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 ? 0.42 : 1, a = Math.PI / 2 + i * Math.PI / 5;
-    i ? ss.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ss.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-  }
-  const sg = new THREE.ExtrudeGeometry(ss, { depth: 0.18, bevelEnabled: false }); sg.translate(0, 0, -0.09);
-  const starMat = new THREE.MeshBasicMaterial({ color: 0xe8b81e });
-  const star = new THREE.Mesh(sg, starMat);
-  star.position.set(dx, H + 1, dz);
-  g.add(star);
-
-  // 紅色桌布的桌子＋5 根點亮的蠟燭（樹前、朝中庭）
-  const tb = new THREE.Group();
-  const table = new THREE.Mesh(new THREE.BoxGeometry(1, 0.9, 3), new THREE.MeshLambertMaterial({ color: 0xc8322b }));
-  table.position.y = 0.45; table.castShadow = true;
-  tb.add(table);
-  // 蠟燭顏色（從中庭看過去由左到右：紫、紫、白、粉紅、紫；陣列第 0 根在右邊）
-  const WAX = [0x6b3fa0, 0xe88fb4, 0xf5f2ea, 0x6b3fa0, 0x6b3fa0].map(c => new THREE.MeshLambertMaterial({ color: c })), fireMat = new THREE.MeshBasicMaterial({ color: 0xffc13a });
-  const flames = [];
-  for (let i = 0; i < 5; i++) {
-    const z = -1.1 + i * 0.55, h = 0.45 + (i % 2) * 0.12;
-    const cd = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, h, 8), WAX[i]);
-    cd.position.set(0, 0.9 + h / 2, z); tb.add(cd);
-    const fl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), fireMat);
-    fl.position.set(0, 0.9 + h + 0.14, z); fl.scale.set(0.8, 1.6, 0.8); tb.add(fl); flames.push(fl);
-  }
-  const front = R + 1.7;                                  // 放在底部白燈圈外面
-  tb.position.set(front * Math.SQRT1_2, 0, -front * Math.SQRT1_2);
-  tb.rotation.y = Math.PI / 4;
-  g.add(tb);
-  star.rotation.y = Math.atan2(tb.position.x - dx, tb.position.z - dz);   // 星星正面朝向蠟燭
-
-  // 建築燈串（每段兩點之間微微下垂）：[起點, 終點, 高度, 顏色]，舊堂模型座標
-  const sp = [];
-  const run = (x0, z0, x1, z1, y, cols) => {
-    const L = Math.hypot(x1 - x0, z1 - z0), segs = Math.max(1, Math.round(L / 2.4)), per = 9;
-    for (let s = 0; s < segs; s++) for (let i = 0; i < per; i++) {
-      const t = (s + i / per) / segs, u = i / per;
-      sp.push([x0 + (x1 - x0) * t, y - 0.35 * Math.sin(Math.PI * u), z0 + (z1 - z0) * t, cols[(s * per + i) % cols.length]]);
-    }
-  };
-  const PW = [0xb06bff, 0xffffff].map(c => new THREE.Color(c)), BW = [0x3f86ff, 0xffffff].map(c => new THREE.Color(c));
-  run(-4.1, -6.75, 9.9, -6.75, 6.4, PW);                  // 樹左邊：禮拜堂背面二樓（電梯間到聖壇端整段）
-  const bx = -17 + 9.9 + 0.25;                            // 教育館 B 棟面向中庭的牆（x −7.3）外側
-  [1, 2, 3].forEach(f => run(bx, -9.8, bx, -23.4, 1.8 + f * 3.1 - 0.9, BW));   // 樹右邊：二到四樓
-  const strings = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff }), sp.length);
-  sp.forEach(([x, y, z], i) => { m4.makeTranslation(x, y, z); strings.setMatrixAt(i, m4); });
-  deco.add(strings);
-
-  const state = { lit: false, t0: 0, prog: 0, night: false };
-  function paint(now) {
-    pts.forEach(([, , , col, order], i) => {
-      const on = order <= state.prog;
-      const tw = on ? 0.72 + 0.28 * Math.sin(now / 260 + i * 1.7) : (state.night ? 0.12 : 0.3);
-      bulbs.setColorAt(i, c.copy(col).multiplyScalar(tw));
-    });
-    bulbs.instanceColor.needsUpdate = true;
-    sp.forEach(([, , , col], i) => {
-      const tw = state.prog > 0 ? 0.65 + 0.35 * Math.sin(now / 340 + i * 0.9) : (state.night ? 0.1 : 0.25);
-      strings.setColorAt(i, c.copy(col).multiplyScalar(tw));
-    });
-    strings.instanceColor.needsUpdate = true;
-    starMat.color.set(state.prog >= 1 ? 0xffe14d : 0xe8b81e);
-    star.scale.setScalar(state.prog >= 1 ? 1.15 + 0.08 * Math.sin(now / 300) : 1);
-  }
-  paint(0);
-  g.position.set(BASE[0], 0, BASE[1]);
-  deco.scale.setScalar(SITE_S);
-  deco.position.set(...site([OLD_OFF[0], 0, OLD_OFF[1]]));
-  return {
-    group: deco,
-    get lit() { return state.lit; },
-    get busy() { return state.lit; },                     // 點亮後持續閃爍
-    light(on) { state.lit = on; state.t0 = performance.now(); if (!on) { state.prog = 0; paint(0); } },
-    setNight(on) { state.night = on; paint(performance.now()); },
-    update(now) {
-      flames.forEach((f, i) => { f.scale.y = 1.6 + 0.25 * Math.sin(now / 90 + i * 2.1); });   // 燭火搖曳
-      if (!state.lit) return;
-      state.prog = Math.min(1, (now - state.t0) / 2600);
-      paint(now);
-    },
-  };
-}
-
-/* 飄雪：一團白點在畫面範圍內往下飄，左右輕晃；掉到地面再從上面出現 */
-function buildSnow(n) {
-  const c = document.createElement('canvas'); c.width = c.height = 32;
-  const ctx = c.getContext('2d'), gr = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,.95)');
-  gr.addColorStop(0.7, 'rgba(120,135,160,.45)'); gr.addColorStop(1, 'rgba(120,135,160,0)');
-  ctx.fillStyle = gr; ctx.fillRect(0, 0, 32, 32);
-  const tex = new THREE.CanvasTexture(c);
-  const pos = new Float32Array(n * 3), sp = new Float32Array(n), ph = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    pos[i * 3] = (Math.random() - 0.5) * 100; pos[i * 3 + 1] = Math.random() * 50; pos[i * 3 + 2] = (Math.random() - 0.5) * 100;
-    sp[i] = 2 + Math.random() * 2.5; ph[i] = Math.random() * 6.3;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const points = new THREE.Points(geo, new THREE.PointsMaterial({ size: 6, sizeAttenuation: false, map: tex, transparent: true, depthWrite: false }));
-  points.frustumCulled = false; points.renderOrder = 10;
-  return {
-    points,
-    update(dt, t) {
-      for (let i = 0; i < n; i++) {
-        let y = pos[i * 3 + 1] - sp[i] * dt;
-        if (y < 0) y += 50;
-        pos[i * 3 + 1] = y;
-        pos[i * 3] += Math.sin(t * 0.8 + ph[i]) * 0.6 * dt;
-      }
-      geo.attributes.position.needsUpdate = true;
-    },
-  };
 }
 
 const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
