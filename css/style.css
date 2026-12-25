@@ -2302,6 +2302,14 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .hero3d-fx .fx-night:hover { background: var(--red, #d9531e); }
 .hero3d-fx .fx-night.on, .hero3d-fx .fx-night.on:hover { background: #fff; color: #1d1712; border-color: var(--line-soft, #0002); }
 .hero3d.is-night .hero3d-credit { color: #c9d2ee; }
+/* 電腦版標題疊在 3D 上：夜景時換成亮色（平板手機標題在 3D 外面，不變） */
+.hero3d-intro > :is(.eyebrow, h1, .hero3d-years, .hero3d-sub) { transition: color .3s; }
+@media (min-width: 1025px) {
+  .hero3d.is-night .hero3d-intro > :is(.eyebrow, h1) { color: #fff; }
+  .hero3d.is-night .hero3d-intro > .hero3d-years { color: #ffb27a; }
+  .hero3d.is-night .hero3d-intro > .hero3d-sub, .hero3d.is-night :is(.drag-hint, .hero3d-note) { color: #e6eaf8; }
+  .hero3d.is-night .drag-hint svg { fill: #e6eaf8; }
+}
 .hero3d.no-3d .hero3d-fx { display: none; }
 @media (max-width: 1024px) { .hero3d-fx { top: 80px; right: 12px; } .hero3d-fx button { padding: 7px 13px; font-size: 13px; } }
 
