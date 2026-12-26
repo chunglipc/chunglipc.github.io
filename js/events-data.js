@@ -12,6 +12,8 @@
      videos: ['YouTube 影片代號', …],    // 可省略
      photos: ['01.jpg', …],             // 放在 media/events/<id>/ 的照片（可省略）
      fb: [{ label: '相簿名稱', url: 'Facebook 相簿網址' }],   // 可省略
+     album: 'Google 雲端硬碟資料夾網址',  // 「看全部照片」按鈕（可省略；網站上只放精選）
+     thumbs: true,                      // 每張照片另有 -t.webp 縮圖（可省略）
    }
    第一張照片（沒有照片就用第一支影片）當封面。
    影片標題、日期取自教會 YouTube 頻道與網站相簿裡的原始名稱。
@@ -26,6 +28,18 @@ window.EVENT_TYPES = [
 ];
 window.EVENTS = [
   /* ---------- 2026 ---------- */
+  { id: 'carols-2026', type: 'season', date: '2026-12-24', title: '2026 聖誕報佳音', place: '6 樓大堂集合',
+    desc: '19:00 在大堂練詩歌，20:00 戴上聖誕帽出發，到中壢街頭報佳音。',
+    photos: Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, '0') + '.webp'), thumbs: true, album: 'https://drive.google.com/drive/folders/136-lcjBsIIXVUCbfzJeRYlhxgxgAfKlK' },
+  { id: 'christmas-140-2026', type: 'season', date: '2026-12-20', title: '聖誕暨 140 週年讚美禮拜與愛宴', place: '6 樓大堂',
+    desc: '兩堂合為一場，詩班、青年與主日學孩子一起獻上讚美；禮拜後在錦家御宴舉行愛宴。',
+    photos: Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, '0') + '.webp'), thumbs: true, album: 'https://drive.google.com/drive/folders/1CJw2jidc_5GGfxOSVWO-R2tW4uJh35f1' },
+  { id: 'demolition-2026', type: 'church', date: '2026-11-01', title: '舊堂拆除動土禮拜',
+    desc: '當天以合場禮拜為舊堂獻上感恩，禮拜後在舊堂廣場舉行拆除動土祝福禱告，大家也在地上用粉筆寫下對新堂的祝福。',
+    photos: Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, '0') + '.webp'), thumbs: true, album: 'https://drive.google.com/drive/folders/1pLWXDr8ocZwqNYAixnhtsf-1ZF-61Vpi' },
+  { id: 'anniv140-walk-2026', type: 'special', date: '2026-10-31', title: '慶 140 週年：跟著馬偕遊中壢', place: '新勢公園出發',
+    desc: '從新勢公園出發，透過走讀與闖關，一起回憶與數算上帝在中壢 140 年的恩典。',
+    photos: Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, '0') + '.webp'), thumbs: true, album: 'https://drive.google.com/drive/folders/1Gvp-JQfL3KR3Eyv1bBDJBhMbwNVcfZlk' },
   { id: 'easter-2026', type: 'season', date: '2026', title: '2026 受難復活',
     fb: [{ label: '2026 受難復活', url: 'https://www.facebook.com/media/set/?set=a.1402049298630703&type=3' }] },
 

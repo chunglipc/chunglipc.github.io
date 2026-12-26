@@ -9,12 +9,13 @@
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const yt = v => `https://i.ytimg.com/vi/${v}/mqdefault.jpg`;
   const photo = (e, f) => `media/events/${e.id}/${f}`;
+  const thumb = (e, f) => photo(e, e.thumbs ? f.replace(/\.webp$/, '-t.webp') : f);   // thumbs: true＝有 -t 縮圖
   const when = e => {
     if (e.when) return e.when;
     const [y, m, d] = e.date.split('-').map(Number);
     return d ? `${y}.${m}.${d}` : m ? `${y}.${m}` : `${y}`;
   };
-  const cover = e => e.photos?.length ? photo(e, e.photos[0]) : e.videos?.length ? yt(e.videos[0]) : '';
+  const cover = e => e.photos?.length ? thumb(e, e.photos[0]) : e.videos?.length ? yt(e.videos[0]) : '';
 
   /* ---------- 依年份排 ---------- */
   const years = {};
@@ -107,8 +108,8 @@
       ${e.desc ? `<p class="ev-desc">${esc(e.desc).replace(/\n/g, '<br>')}</p>` : ''}
       ${v.length ? `<div class="ev-video"><iframe src="https://www.youtube-nocookie.com/embed/${v[0]}?rel=0" title="${esc(e.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
         ${v.length > 1 ? `<div class="ev-vlist">${v.map((id, i) => `<button type="button" data-v="${id}"${i ? '' : ' aria-current="true"'}><img src="${yt(id)}" alt="第 ${i + 1} 支影片" loading="lazy" width="160" height="90"></button>`).join('')}</div>` : ''}` : ''}
-      ${p.length ? `<h3 class="ev-h">照片</h3><div class="ev-photos">${p.map((f, i) => `<button type="button" data-ph="${i}"><img src="${photo(e, f)}" alt="${esc(e.title)} 照片 ${i + 1}" loading="lazy"></button>`).join('')}</div>` : ''}
-      ${e.fb?.length ? `<p class="ev-fb">${e.fb.map(f => `<a class="btn" href="${esc(f.url)}" target="_blank" rel="noopener">在 Facebook 看「${esc(f.label)}」相簿 ↗</a>`).join('')}</p>` : ''}`;
+      ${p.length ? `<h3 class="ev-h">照片</h3><div class="ev-photos">${p.map((f, i) => `<button type="button" data-ph="${i}"><img src="${thumb(e, f)}" alt="${esc(e.title)} 照片 ${i + 1}" loading="lazy"></button>`).join('')}</div>` : ''}
+      ${e.fb?.length || e.album ? `<p class="ev-fb">${e.album ? `<a class="btn" href="${esc(e.album)}" target="_blank" rel="noopener">看全部照片（Google 雲端硬碟）↗</a>` : ''}${(e.fb || []).map(f => `<a class="btn" href="${esc(f.url)}" target="_blank" rel="noopener">在 Facebook 看「${esc(f.label)}」相簿 ↗</a>`).join('')}</p>` : ''}`;
     dlg.hidden = false;
     document.body.style.overflow = 'hidden';
     dlg.querySelector('.ev-x').focus();
