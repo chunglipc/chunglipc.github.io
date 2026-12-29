@@ -215,10 +215,11 @@ def group_items(lines):
         if n:
             if items:
                 items[-1]['text'] = join_sents(subs)
-            title = n.group(2).strip().rstrip('：: ')
+            title, _, rest = n.group(2).strip().partition('：')   # 標題和禱告文也可能寫在同一行：「1.標題：禱告文」
+            title, rest = title.rstrip(': '), rest.strip()
             tag = next((t for k, t in TAGS if re.search(k, title)), '')
             items.append({'tag': tag, 'title': title, 'text': ''})
-            subs = []
+            subs = [rest] if rest else []
         elif items:
             subs.append(SUB.sub('', l))
     if items:
