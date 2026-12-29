@@ -8,8 +8,8 @@
 
 - 自動讀出日期、週數、講題、經文、講員、本週金句
 - 「奉獻報告」（姓名與金額）自動略過，不放上網站
-- 「關懷小組聚會時間地點」只公開組別、時間、地點；電話、主理者、司會者、出席人數先從 PDF 刪掉再轉圖，
-  認不出表格時整頁不放
+- 「關懷小組聚會時間地點」照原刊放上，但先從 PDF 刪掉個資再轉圖：姓名中間的字換成 O（蔡O唯）、
+  教會以外的電話（住家、手機）換成「洽辦公室」；認不出表格或沒刪乾淨時整頁不放
 - 已上架的週次會重新產生（覆蓋）
 - 每頁另存文字位置（text.json），網頁上可以選取、複製、搜尋
 需要：pip install pymupdf pillow
@@ -26,7 +26,9 @@ OUT_IMG = os.path.join(ROOT, 'media', 'bulletin')
 OUT_JS = os.path.join(ROOT, 'js', 'bulletins.js')
 GROUPS = '關懷小組聚會時間地點'
 SKIP = ('奉獻報告', GROUPS)    # 含這些字的頁面不上網（奉獻名單；小組表要先遮蔽成功才放）
-ASK = ('想了解更多', '請聯絡教會-辦公室', '(03) 422-4354')       # 蓋住的地方改放這幾行
+CHURCH_TEL = '422-4354'       # 小組表裡只有教會電話照登
+NOT_NAME = ('關懷探訪',)        # 主理者、司會者欄裡不是人名的字
+PLACE = re.compile(r'\d|線上|[家會園堂室樓館廳院所店廠區號]$')      # 地點欄：不像地點的（例如直接寫人名）當成人名
 PAGE_W = 1100                 # 內頁寬度（px）
 COVER_W = 520                 # 書架封面寬度（px）
 
@@ -80,60 +82,76 @@ def mask_groups(page):
 
 
 def _mask_groups(page):
-    """關懷小組表：刪掉電話以右的欄位（地點照原刊公開）。成功回傳 True；有任何一點對不上就回傳 False（整頁不放）"""
+    """關懷小組表：姓名中間的字換成 O、教會以外的電話換成「洽辦公室」，其餘照原刊。
+    成功回傳 True；有任何一點對不上就回傳 False（整頁不放）"""
     t = flat(page.get_text())
     if GROUPS not in t or '奉獻' in t or page.get_images():
         return False
     heads = [page.search_for(k) for k in ('電話', '主理者', '司會者')]
     if any(len(h) != 1 for h in heads):
         return False
-    xs, hs = set(), []                               # 表格的直線、橫線
+    tel, lead, host = (h[0] for h in heads)
+    xs, bottom = set(), 0                            # 表格的直線、最下緣
     for d in page.get_drawings():
         for it in d['items']:
-            if it[0] == 'l':
-                a, b = it[1], it[2]
-                if abs(a.x - b.x) < 1:
-                    xs.add(a.x)
-                elif abs(a.y - b.y) < 1:
-                    hs.append((a.y, min(a.x, b.x), max(a.x, b.x)))
-            elif it[0] == 're':
-                if it[1].width < 2:
-                    xs.add(it[1].x0)
-                if it[1].height < 2:
-                    hs.append((it[1].y0, it[1].x0, it[1].x1))
-    tel = heads[0][0]
-    if not xs or not any(x < tel.x0 - 5 for x in xs) or max(xs) < heads[2][0].x1:
+            if it[0] == 'l' and abs(it[1].x - it[2].x) < 1:
+                xs.add(it[1].x); bottom = max(bottom, it[1].y, it[2].y)
+            elif it[0] == 're' and it[1].width < 2:
+                xs.add(it[1].x0); bottom = max(bottom, it[1].y1)
+    edge = lambda x: max((v for v in xs if v < x), default=None)      # 左邊最近的直線
+    after = lambda x: min((v for v in xs if v > x), default=None)
+    x_tel, x_lead, x_host, x_end = edge(tel.x0), edge(lead.x0), edge(host.x0), after(host.x1)
+    x_place = edge(x_tel - 5) if x_tel else None
+    if None in (x_place, x_tel, x_lead, x_host, x_end) or not x_place < x_tel < x_lead < x_host < x_end:
         return False
-    left = max(x for x in xs if x < tel.x0)          # 電話欄的左邊線
-    place = max((x for x in xs if x < left - 5), default=None)
-    right = max(xs)
-    if place is None:
+
+    lines = []                                       # 表頭以下每一行字：[文字, [(字, 位置)]]
+    for b in page.get_text('rawdict')['blocks']:
+        for ln in b.get('lines', []):
+            for sp in ln['spans']:
+                ch = [(c['c'], pymupdf.Rect(c['bbox'])) for c in sp['chars'] if c['c'].strip()]
+                if ch and lead.y1 < ch[0][1].y0 < bottom:        # 表格下面的頁碼不算
+                    lines.append((''.join(c for c, _ in ch), ch, sp['size']))
+    mid = lambda ch: (ch[0][1].x0 + ch[-1][1].x1) / 2
+    names, phones, puts = set(), set(), []
+    for text, ch, size in lines:
+        lead_col, place_col = x_lead < mid(ch) < x_end, x_place < mid(ch) < x_tel
+        if (lead_col and text not in NOT_NAME) or (place_col and not PLACE.search(text)):
+            if not re.fullmatch(r'[\u3400-\u9fff\U00020000-\U0003ffff]{2,4}', text):
+                return False                         # 不是一般姓名的寫法，不冒險
+            names.add(text)
+            hide = range(1, max(2, len(ch) - 1))     # 三個字遮中間、兩個字遮後面、四個字遮中間兩個
+            keep = [(b, page.get_pixmap(dpi=300, clip=b)) for i, (_, b) in enumerate(ch) if i not in hide]
+            puts.append((ch, size, hide, keep, ''.join('O' if i in hide else c for i, (c, _) in enumerate(ch))))
+        elif x_tel < mid(ch) < x_lead and text != CHURCH_TEL:
+            phones.add(text)
+            puts.append((ch, size, (), [], '洽辦公室'))
+    if len(names) < 3:
         return False
-    rows = []                                        # 橫跨「地點」欄的橫線
-    for y in sorted(y for y, a, b in hs if a <= place + 2 and b >= left - 2):
-        if not rows or y - rows[-1] > 8:
-            rows.append(y)
-    top = max((y for y in rows if y < tel.y0), default=None)
-    if top is None or len(rows) < 8:
-        return False
-    box = pymupdf.Rect(left, top, right, rows[-1])
-    page.add_redact_annot(box + (.6, .6, -.6, -.6), fill=(.93, .91, .88))
-    page.apply_redactions()
-    # 再查一次：遮蔽範圍內沒有任何原來的字，整頁也沒有電話號碼
+    boxes = []
+    for ch, *_ in puts:
+        box = pymupdf.Rect(ch[0][1])
+        for _, q in ch:
+            box |= q
+        boxes.append(box)
+        page.add_redact_annot(box + (0, 2, 0, -2), fill=False)
+    page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
+    # 再查一次：沒有任何完整姓名、沒有教會以外的電話
     t = flat(page.get_text())
-    if re.search(r'\d{3,4}-\d{3,4}|\d{7,}', t) or any(k in t for k in ('電話', '主理者', '司會者')):
+    if any(n in t for n in names | phones) or re.search(r'\d{3,4}-\d{3,4}|\d{7,}', t.replace(CHURCH_TEL, '')):
         return False
-    if any(w[2] > box.x0 + 1 and w[0] < box.x1 and w[3] > box.y0 + 2 and w[1] < box.y1 - 2 for w in page.get_text('words')):
-        return False
-    size, gap = 17, 28
-    y = (box.y0 + box.y1) / 2 - gap * (len(ASK) - 1) / 2 + size * .36
-    for line in ASK:
-        parts = [(t, 'helv' if t.isascii() else 'china-t') for t in re.findall(r'[ -~]+|[^ -~]+', line)]   # 英數用一般字體，間距才正常
-        x = (box.x0 + box.x1 - sum(pymupdf.get_text_length(t, fontname=f, fontsize=size) for t, f in parts)) / 2
-        for t, f in parts:
-            page.insert_text((x, y), t, fontname=f, fontsize=size, color=(.3, .26, .22))
-            x += pymupdf.get_text_length(t, fontname=f, fontsize=size)
-        y += gap
+    for (ch, size, hide, keep, text), box in zip(puts, boxes):
+        y = (box.y0 + box.y1) / 2 + size * .36
+        if not hide:                                 # 電話
+            fs = size * .86
+            page.insert_text(((box.x0 + box.x1 - pymupdf.get_text_length(text, fontname='china-t', fontsize=fs)) / 2, y), text, fontname='china-t', fontsize=fs)
+            continue
+        for b, pix in keep:                          # 留下來的字用原刊的字形（圖），位置不變
+            page.insert_image(b, pixmap=pix)
+        for i in hide:
+            b = ch[i][1]
+            page.draw_circle(((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2), size * .33, color=(0, 0, 0), width=.7)
+        page.insert_text((box.x0, y), text, fontname='china-t', fontsize=size, render_mode=3)   # 看不見的字，給選取和搜尋用
     return True
 
 
