@@ -16,7 +16,8 @@
       <p class="hv-more"><a href="bulletin.html#latest">${m}/${d} 主日週報 →</a></p>
     </div>`;
   const q = el.querySelector('blockquote');
-  q.textContent = `「${text}」`;
+  // 依標點分段，只在標點後面換行
+  q.append(...splitPhrases(`「${text}」`).map(t => Object.assign(document.createElement('span'), { className: 'vph', textContent: t })));
   q.classList.toggle('is-long', text.length > 45);
   el.querySelector('.hv-ref').textContent = b.verseRef;
   el.hidden = false;

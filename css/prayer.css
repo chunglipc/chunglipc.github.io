@@ -55,11 +55,12 @@ html.pr-lock { overflow: hidden; }
   transition: opacity .5s, background .4s, transform .4s;
 }
 .pr-line sup { font-family: "Inter", sans-serif; font-size: .42em; font-weight: 600; color: var(--red-ink); margin-right: 6px; vertical-align: .9em; }
+.pr-line { text-wrap: balance; }
 .pr-line:hover { background: #0000000a; }
 .pr-lines.has-lit .pr-line { opacity: .28; }
 .pr-lines.has-lit .pr-line.lit { opacity: 1; background: #fff; transform: scale(1.03); box-shadow: 0 10px 40px #ff6a1322; }
-.pr-lines.slow .pr-line span { opacity: 0; transition: opacity .5s; }
-.pr-lines.slow .pr-line.shown span { opacity: 1; transition-delay: calc(var(--k) * 110ms); }
+.pr-lines.slow .pr-line span:not(.vph) { opacity: 0; transition: opacity .5s; }
+.pr-lines.slow .pr-line.shown span:not(.vph) { opacity: 1; transition-delay: calc(var(--k) * 110ms); }
 .pr-verse-ctl { position: relative; margin-top: 18px; }
 #pr-slow { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .pr-tip { position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 5; width: max-content; max-width: min(300px, 100%); padding: 10px 14px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.6; text-align: left; transform: translate(-50%, 4px); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, transform .2s, visibility .2s; }

@@ -2230,6 +2230,8 @@ html.a11y-motion .pm-line { stroke-dashoffset: 0; } html.a11y-motion .pm-pt { op
    ========================================================= */
 body { font-size: 1rem; }
 .keep { display: inline-block; max-width: 100%; }
+/* 經文：一段（到標點為止）不拆行；太長時段內平均換行，不會只剩一個字 */
+.vph { display: inline-block; max-width: 100%; text-wrap: balance; }
 main :is(p, li, dd, td, figcaption, blockquote), .site-footer li { overflow-wrap: break-word; }
 main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 

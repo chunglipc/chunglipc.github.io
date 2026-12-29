@@ -46,7 +46,10 @@
   list.forEach(v => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pr-line';
-    b.innerHTML = (v.n ? `<sup>${esc(v.n)}</sup>` : '') + (v.t.match(/\([^)]*\)|./gsu) || []).map((ch, k) => `<span${ch.length > 2 ? ' class="rm"' : ''} style="--k:${k}">${esc(ch)}</span>`).join('');
+    // 依標點分段（.vph），只在標點後面換行；段裡一字一個 span，給「慢讀」逐字出現
+    let k = 0;
+    b.innerHTML = splitPhrases(v.t).map((ph, i) => '<span class="vph">' + (i === 0 && v.n ? `<sup>${esc(v.n)}</sup>` : '')
+      + (ph.match(/\([^)]*\)|./gsu) || []).map(ch => `<span${ch.length > 2 ? ' class="rm"' : ''} style="--k:${k++}">${esc(ch)}</span>`).join('') + '</span>').join('');
     b.addEventListener('click', () => {
       const on = !b.classList.contains('lit');
       $$('.pr-line', lines).forEach(x => x.classList.remove('lit'));

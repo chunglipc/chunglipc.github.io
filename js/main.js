@@ -421,6 +421,12 @@ function initCount() {
   els.forEach(el => io.observe(el));
 }
 
+/* 經文依標點分段：在「，、。；：！？」後面切開（連同後面的下引號），配合 .vph 只在標點後換行。
+   一段比畫面還寬時才在段內換行 */
+function splitPhrases(text) {
+  return text.match(/[^，、。；：！？,;:!?]*[，、。；：！？,;:!?]+[」』”’）)]*|[^，、。；：！？,;:!?]+$/gu) || [text];
+}
+
 /* 手機：中文依「詞」換行，不會把一個詞拆成兩行（例如「過／去」「負／責人」）
    用瀏覽器內建的斷詞，在詞與詞之間放 <wbr>；不支援斷詞的瀏覽器照原本方式換行 */
 function initWordBreak() {
