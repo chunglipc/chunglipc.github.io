@@ -2459,6 +2459,9 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .fund-line-go { margin-left: auto; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 4px; }
 .fund-line-bar { display: block; height: 18px; margin-top: 8px; border: var(--stk-w) solid var(--stk); border-radius: 999px; background: #fff; overflow: hidden; }
 .fund-line-bar i { display: block; height: 100%; width: var(--fund, 0); background: var(--red); border-right: var(--stk-w) solid var(--stk); }
+.fund-line-goal { display: block; margin-top: 8px; font-size: 1rem; font-weight: 700; }
+.fund-goal { text-align: right; }
+@media (max-width: 700px) { .fund-goal { text-align: left; } }
 @media (prefers-reduced-motion: no-preference) { .fund-line-bar i { animation: fund-grow 1.4s cubic-bezier(.2,.7,.2,1) both; } }
 @keyframes fund-grow { from { width: 0; } }
 

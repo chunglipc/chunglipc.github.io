@@ -264,9 +264,10 @@ def render(date, goal, raised, left):
           <p style="font-size:14px;opacity:.75">已籌得（{y} 年 {m} 月 {d} 日週報）</p>
           <p style="font-family:Inter,sans-serif;font-weight:500;font-size:clamp(40px,7vw,80px);line-height:1;letter-spacing:-.02em">$<span data-count="{raised}">{raised:,}</span></p>
         </div>
-        <div style="text-align:right">
+        <div class="fund-goal">
           <p style="font-size:14px;opacity:.75">第一階段目標</p>
           <p style="font-family:Inter,sans-serif;font-weight:500;font-size:clamp(22px,3vw,32px)">${goal:,}</p>
+          <p style="margin-top:6px;font-size:16px;font-weight:700">總募款目標 6 億元</p>
         </div>
       </div>
       <div class="progress" data-progress="{pct}"><div class="bar"></div><div class="lbl"><span>{pct}%</span><span>尚需 ${left:,}</span></div></div>
