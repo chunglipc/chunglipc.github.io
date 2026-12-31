@@ -44,6 +44,25 @@ async function init(root) {
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
   scene.add(ground);
 
+  /* 大門口特寫：1 樓大門（中平路側、內縮那一段）正中央，與正對大門的方向。
+     模型沒有路面，近看會露出地下室，所以特寫時淡入一片人行道 */
+  const DOOR = new THREE.Vector3(0.2, 9, 11), OUT = new THREE.Vector3(-0.4, 0, 0.917);
+  const pave = new THREE.Mesh(new THREE.CircleGeometry(70, 48),
+    new THREE.MeshStandardMaterial({ color: 0xd9d2c8, roughness: 1, transparent: true, opacity: 0 }));
+  pave.rotation.x = -Math.PI / 2; pave.position.y = 7.5; pave.receiveShadow = true; pave.visible = false; pave.renderOrder = -1;
+  scene.add(pave);
+  /* 直式手機畫面窄：站遠一點，左右至少看得到 8 公尺 */
+  const doorView = () => {
+    const d = Math.max(15, 4 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect));
+    return { pos: DOOR.clone().addScaledVector(OUT, d).setY(DOOR.y + d * 0.06), target: DOOR };
+  };
+  /* 特寫可以靠近，但不能轉進建築裡；其他視角維持原本範圍 */
+  function limits(close) {
+    controls.minDistance = close ? 8 : H * 0.5;
+    controls.minAzimuthAngle = close ? -1.5 : -Infinity;
+    controls.maxAzimuthAngle = close ? 0.7 : Infinity;
+  }
+
   /* 滾輪：沒按 Ctrl／⌘ 就讓頁面正常捲動（在外層攔下，OrbitControls 收不到） */
   const hint = document.createElement('div');
   hint.className = 'nc-hint';
@@ -82,9 +101,10 @@ async function init(root) {
 
   let H = 60, views = {}, tween = null, model = null;
   function go(name) {
-    const v = views[name]; if (!v) return;
+    const door = name === 'street', v = door && model ? doorView() : views[name]; if (!v) return;
     controls.autoRotate = false;
-    tween = { p0: camera.position.clone(), p1: v.pos, t0: controls.target.clone(), t1: v.target, s: performance.now(), d: reduce ? 1 : 1100 };
+    tween = { p0: camera.position.clone(), p1: v.pos, t0: controls.target.clone(), t1: v.target, s: performance.now(), d: reduce ? 1 : 1100, door, o0: pave.material.opacity };
+    controls.minDistance = 1; controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;   // 移動途中不限制
     root.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name));
     loop.kick();
   }
@@ -100,7 +120,9 @@ async function init(root) {
         const k = Math.min(1, (now - tween.s) / tween.d), e = 1 - Math.pow(1 - k, 3);
         camera.position.lerpVectors(tween.p0, tween.p1, e);
         controls.target.lerpVectors(tween.t0, tween.t1, e);
-        if (k === 1) tween = null;
+        pave.material.opacity = tween.o0 + ((tween.door ? 1 : 0) - tween.o0) * e;
+        pave.visible = pave.material.opacity > 0.01;
+        if (k === 1) { limits(tween.door); tween = null; }
         busy = 2;
       }
       const moved = controls.update(dt / 1000);
@@ -131,13 +153,12 @@ async function init(root) {
   const R = H * 2.4;
   views = {
     back:   { pos: new THREE.Vector3(R * 0.62, H * 0.95, R * 0.62), target: new THREE.Vector3(0, H * 0.45, 0) },
-    street: { pos: new THREE.Vector3(H * 0.15, 2.2, H * 1.05), target: new THREE.Vector3(0, H * 0.4, 0) },
     top:    { pos: new THREE.Vector3(H * 0.5, H * 2.1, H * 0.5), target: new THREE.Vector3(0, H * 0.6, 0) },
     front:  { pos: new THREE.Vector3(-R * 0.62, H * 0.7, -R * 0.62), target: new THREE.Vector3(0, H * 0.45, 0) },
   };
   camera.position.copy(views.front.pos);
   controls.target.copy(views.front.target);
-  controls.minDistance = H * 0.5; controls.maxDistance = H * 3.2;
+  limits(false); controls.maxDistance = H * 3.2;
   renderer.shadowMap.needsUpdate = true; dirty = true;
   loop.kick();
   root.classList.add('is-ready');
