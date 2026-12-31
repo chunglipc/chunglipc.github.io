@@ -231,7 +231,6 @@ function renderFooter() {
       </nav>
       <div class="foot-bottom">
         <span>© ${new Date().getFullYear()} 台灣基督長老教會中壢教會</span>
-        <span>設教 140 週年</span>
         <button type="button" class="foot-a11y" data-a11y-open>開啟無障礙模式</button>
       </div>
     </div>`;
