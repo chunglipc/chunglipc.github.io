@@ -1149,6 +1149,7 @@ p[style*="font-size:13"], p[style*="font-size:14px"], p > small, .site-footer sm
 .hist-teaser { align-self: center; }
 .hist-teaser .hist-years { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-size: clamp(48px, 8vw, 96px); line-height: 1; margin-bottom: 18px; }
 .hist-teaser .hist-years .arr { color: var(--red); font-size: .5em; }
+.hist-teaser .hist-years .now { font-family: "Noto Sans TC", sans-serif; font-weight: 900; font-size: .78em; }
 .hist-roll { max-width: 960px; margin: 0 auto 44px; }
 .hist-roll h3 { font-size: 20px; font-weight: 900; padding-bottom: 10px; border-bottom: 2px solid var(--ink); margin-bottom: 6px; }
 .hist-roll ol { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 32px; }
