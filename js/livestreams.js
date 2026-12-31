@@ -3,11 +3,11 @@ window.LIVESTREAMS = {
  "2026-12-27": {
   "華語": {
    "id": "qLcXdH8JYZw",
-   "title": ""
+   "title": "被神的愛充滿"
   },
   "台語": {
    "id": "g2x92Ls2e2I",
-   "title": ""
+   "title": "被神的愛充滿"
   }
  },
  "2026-12-20": {
