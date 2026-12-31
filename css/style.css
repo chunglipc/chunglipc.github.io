@@ -2315,10 +2315,30 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .hero3d.no-3d .hero3d-fx { display: none; }
 @media (max-width: 1024px) { .hero3d-fx { top: 80px; right: 12px; } .hero3d-fx button { padding: 7px 13px; font-size: 13px; } }
 
-/* 線上奉獻：單一按鈕連到教會 LINE Pay 奉獻頁 */
+/* 線上奉獻：兩個大按鈕（永豐銀行、LINE Pay），按鈕上列出付款方式 */
 .gv-online { text-align: center; }
-.gv-online-txt { margin: 0 auto 22px; max-width: 32em; }
-.gv-online-btn { font-size: 1.125rem; padding: 14px 28px; }
+.gv-online-txt { margin: 0 auto 26px; max-width: 32em; }
+.gv-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 980px; margin: 0 auto; }
+.gv-way {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 30px 24px 26px;
+  background: #fff; color: var(--ink, #1d1712); text-decoration: none; border: 2px solid var(--ink, #1d1712); border-radius: 22px;
+  box-shadow: 0 6px 0 var(--ink, #1d1712); transition: transform .2s, box-shadow .2s;
+}
+.gv-way:hover { transform: translateY(-3px); box-shadow: 0 9px 0 var(--ink, #1d1712); }
+.gv-way:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink, #1d1712); }
+.gv-way:focus-visible { outline: 3px solid var(--red-strong, #b7410e); outline-offset: 4px; }
+.gv-way-t { font-size: 1.375rem; line-height: 1.3; }
+.gv-way-d { font-size: 1rem; }
+.gv-opts { flex: 1; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 10px; padding: 12px 0; }
+.gv-opt { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 14px; border: 1px solid #d9d2c9; border-radius: 10px; background: #fff; font-size: 1rem; font-weight: 700; white-space: nowrap; }
+.gv-opt svg { flex: none; }
+.gv-opt svg:not(.ic2) { fill: #000; }
+.gv-opt .ic2 { width: 22px; height: 22px; }
+.gv-linepay { width: 220px; height: auto; margin: 14px; }
+.gv-go { display: inline-flex; align-items: center; gap: 6px; padding: 12px 28px; border-radius: 999px; background: var(--red-strong, #b7410e); color: #fff; font-size: 1.0625rem; font-weight: 700; }
+.gv-online-note { margin: 24px auto 0; font-size: 1rem; }
+@media (max-width: 760px) { .gv-ways { grid-template-columns: minmax(0, 1fr); gap: 20px; } .gv-way { padding: 24px 16px 22px; } .gv-opt { padding: 0 11px; } }
+@media (prefers-reduced-motion: reduce) { .gv-way { transition: none; } }
 
 /* 首頁 3D：橘色箭頭可點開該時代的實景照片 */
 .hero3d .marker-hit {
