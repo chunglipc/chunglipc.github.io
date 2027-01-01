@@ -82,7 +82,7 @@
           ${v.speaker ? `<p class="who">${v.speaker}</p>` : ''}
           <p class="when">${v.dateText}</p>
           <p class="acts">
-            <a class="btn primary btn-yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${typeof ICON !== 'undefined' ? ICON.youtube : ''}在 YouTube 觀看 ↗</a>
+            <a class="btn primary btn-yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" aria-label="在 YouTube 觀看（另開分頁）" title="在 YouTube 觀看">${typeof ICON !== 'undefined' ? ICON.youtube : 'YouTube'}</a>
           </p>
         </div>
       </div>`;
