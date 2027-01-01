@@ -1664,8 +1664,15 @@ html.a11y-size-1 .hero3d-intro { zoom: 1.12; }
 .bk-latest-t span { font-weight: 700; }
 .bk-latest-t i { font-style: normal; color: var(--ink); }
 .bk-latest-t .bk-latest-name { color: var(--red-ink); }
-.bk-latest .btn { flex: none; min-height: 48px; font: inherit; font-weight: 700; cursor: pointer; }
-@media (max-width: 600px) { .bk-latest .btn { width: 100%; justify-content: center; } }
+/* 右邊的書本圖示＝閱讀本週週報 */
+.bk-latest { flex-wrap: nowrap; }
+.bk-latest-txt { min-width: 0; }
+.bk-latest .btn { flex: none; width: 60px; height: 60px; min-height: 0; padding: 0; justify-content: center; cursor: pointer; }
+.bk-latest .btn svg { width: 30px; height: 30px; margin: 0; }
+.bk-latest .btn { border-radius: 50%; }
+.bk-latest-t b, .bk-meta dt { white-space: nowrap; }
+.bk-actions .btn .ic2 { width: 1.5em; height: 1.5em; margin-right: -.1em; }
+@media (max-width: 360px) { .bk-latest { gap: 10px; padding: 14px; } .bk-latest-t b { margin-right: 0; } .bk-latest .btn { width: 54px; height: 54px; } }
 
 .rd-top { flex-wrap: wrap; row-gap: 8px; }
 .rd-count { font-family: inherit; letter-spacing: .02em; font-size: 14.5px; white-space: nowrap; }

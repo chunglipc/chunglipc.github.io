@@ -510,7 +510,7 @@
     document.documentElement.style.overflow = '';
     nearIO.disconnect(); seenIO.disconnect();
     setTimeout(() => { rd.hidden = true; spread.innerHTML = ''; }, 250);
-    // 焦點回到原本按的按鈕或搜尋結果；從網址直接開的就回到「閱讀本週週報」
+    // 焦點回到原本按的按鈕或搜尋結果；從網址直接開的就回到「翻閱這期週報」
     const back = lastFocus && lastFocus.isConnected ? lastFocus : document.getElementById('bk-read');
     back?.focus({ preventScroll: !!(lastFocus && lastFocus.isConnected) });
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
