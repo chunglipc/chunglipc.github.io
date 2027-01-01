@@ -2513,7 +2513,7 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
   .day-head .z { font-size: 1.25rem; }
   .day-head .d { font-size: 0.875rem; }
   .slot { display: flex; align-items: baseline; gap: 10px; padding: 9px 14px; }
-  .slot .t { flex: none; width: 6.05em; font-size: 0.9375rem; letter-spacing: -.02em; }
+  .slot .t { flex: none; width: 7.1em; white-space: nowrap; font-size: 0.9375rem; letter-spacing: -.02em; }
   .slot .n { font-size: 1rem; line-height: 1.4; white-space: nowrap; }
   .slot .w { margin-left: auto; font-size: 0.8125rem; line-height: 1.4; text-align: right; word-break: keep-all; }
 
