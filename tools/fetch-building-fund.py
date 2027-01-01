@@ -57,7 +57,10 @@ def report_html(date, img):
     # 「3月刊」「2 月刊」統一成「三月刊」「二月刊」
     num = lambda n: CN[n - 1] if n <= 10 else '十' + CN[n - 11]
     issue = re.sub(r'(\d{1,2})\s*月', lambda m: num(int(m.group(1))) + '月', issue)
+    tail = re.sub(r'^.*?】\s*', '', lines[i]) if '】' in lines[i] else ''   # 【…月刊】後面直接接標題的
     lines = lines[i + 1:]
+    if tail and lines and lines[0] == tail:       # 同一句標題在 PDF 裡重複一次
+        lines = lines[1:]
     lines = [l for l in lines if re.search(r'[\w一-鿿]', l)]       # 去掉只有符號的行（例如單獨的 *）
     full = max(len(l) for l in lines)
     marker = re.compile(rf'^(\d+[.、．]|[{CN}]+、|[※*＊†‧•●◎]|「)')
@@ -87,12 +90,16 @@ def report_html(date, img):
             merged.append(p)
     paras = merged
     VERSE = re.compile(r'^(「.*」)\s*(?:[—─－-]{1,2})\s*(\S.*\d+\s*[:：]\s*\d.*)$')
-    tagline = verse = None
+    VERSE2 = re.compile(r'^(\S+?\d+\s*[:：]\s*\d[\d–-]*)\s*(「[^」]*」)$')   # 出處寫在前面
+    tagline, verse = (tail if 0 < len(tail) <= 30 and '月刊' not in tail else None), None
     out = []
     for p in paras:
         m = re.match(r'^\d+[.、．]\s*(.*)$', p)
         if not out and not tagline and not verse and len(p) <= 30 and not m and not re.search(r'[:：。]$', p)                 and '「' not in p and '進度' not in p:
             tagline = p
+        elif VERSE2.match(p) and not verse and not out:
+            q = VERSE2.match(p)
+            verse = (q.group(2), q.group(1))
         elif VERSE.match(p):
             q = VERSE.match(p)
             if not verse and not out:

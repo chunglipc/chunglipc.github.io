@@ -3160,3 +3160,6 @@ html.a11y-motion .mc-stage canvas { transition: none; }
 .mc-ar-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .mc-ar-file:focus-within { outline: 3px solid #ffd873; outline-offset: 2px; }
 @media (orientation: landscape) and (max-height: 500px) { .mc-ar-bar { left: auto; width: 330px; margin: 0; } }
+
+/* 電腦版「奉獻」只留右上角按鈕，中間選單不重複；手機選單照樣顯示 */
+@media (min-width: 901px) { .nav-links > .nav-dup { display: none; } }

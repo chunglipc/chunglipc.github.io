@@ -88,12 +88,13 @@ function renderHeader() {
   const here = page === 'exhibition.html' ? 'history.html' : page;   // 壢歷在目特展從「教會歷史」進入，選單亮教會歷史
   const cur = h => (h === here ? ' aria-current="page"' : '');
   const caret = '<svg class="nav-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // 「奉獻」在電腦版是右上角的按鈕，中間的選單用 nav-dup 隱藏；手機選單照樣顯示
   const links = NAV_GROUPS.map((g, i) => g.items
     ? `<li class="has-sub${g.items.some(n => n.href === here) ? ' is-current' : ''}">
         <button type="button" class="nav-group" aria-expanded="false" aria-controls="nav-mega">${g.label}${caret}</button>
         <ul class="nav-sub" id="nav-sub-${i}">${g.items.map(n => `<li><a href="${n.href}"${cur(n.href)}${ext(n)}>${n.label}${extMark(n)}</a></li>`).join('')}</ul>
       </li>`
-    : `<li><a href="${g.href}"${cur(g.href)}>${g.label}</a></li>`
+    : `<li${g.href === 'giving.html' ? ' class="nav-dup"' : ''}><a href="${g.href}"${cur(g.href)}>${g.label}</a></li>`
   ).join('');
   // 電腦版展開面板：每個分類一欄，對齊上方的選單文字（位置由 alignMega 計算）
   const item = n => `<a href="${n.href}"${cur(n.href)}${ext(n)}>${n.label}${extMark(n)}</a>`;
@@ -106,7 +107,7 @@ function renderHeader() {
         <span class="brand-text"><strong>${CHURCH.name}</strong><small><b>C</b>hung<b>L</b>i <b>P</b>resbyterian <b>C</b>hurch</small></span>
       </a>
       <ul class="nav-links">${links}</ul>
-      <a class="nav-cta" href="visit.html">第一次來 →</a>
+      <a class="nav-cta" href="giving.html"${cur('giving.html')}>奉獻</a>
       <button class="menu-btn" aria-label="開啟選單" aria-expanded="false"><span></span><span></span><span></span></button>
       <div class="nav-mega" id="nav-mega">${mega}</div>
     </nav>`;
