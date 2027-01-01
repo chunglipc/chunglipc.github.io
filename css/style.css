@@ -3016,3 +3016,24 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
   .org .org-row > li::after { content: ""; position: absolute; left: 26px; top: 36px; width: 20px; border-top: 2px solid var(--ol); }
   .org .org-row .org-row > li::after { width: 16px; }
 }
+
+/* ---------- 手機選單：每個分類一個顏色的區塊，標題加大 ---------- */
+@media (max-width: 900px) {
+  .menu-open .nav-links > li { --g: 199,74,10; --gt: #b03f06; border-top: 0; border-radius: 14px; background: rgba(var(--g), .12); margin-top: 8px; padding: 2px 14px; }
+  .menu-open .nav-links > li.has-sub { padding: 10px 14px 4px; }
+  .menu-open .nav-links > li:nth-child(3) { --g: 20,130,235; --gt: #1d5a8c; }
+  .menu-open .nav-links > li:nth-child(4) { --g: 60,160,70; --gt: #24663c; }
+  .menu-open .nav-links > li:not(.has-sub) { background: none; border: 1.5px solid rgba(46,38,34,.16); }
+  .menu-open .nav-links > li:not(.has-sub) > a { font-weight: 800; }
+  .nav-group { display: flex; align-items: center; gap: 8px; padding: 0 0 2px; font-size: 1.0625rem; font-weight: 900; letter-spacing: .04em; line-height: 1.4; color: var(--gt); }
+  .nav-group::before { content: ""; flex: none; width: 5px; height: 1.05em; border-radius: 3px; background: rgb(var(--g)); }
+  .menu-open .nav-sub a { font-weight: 500; padding: 9px 0 9px 13px; }
+  .menu-open .nav-sub a[aria-current="page"] { color: var(--gt); font-weight: 900; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 900px) {
+  .menu-open .nav-links { column-gap: 8px; }
+  .menu-open .nav-links > li { margin-top: 4px; }
+  .menu-open .nav-links > li.has-sub { padding: 8px 10px 2px; }
+  .menu-open .nav-links > li:not(.has-sub) { padding: 0 12px; }
+  .menu-open .nav-sub a { padding-block: 8px; }
+}
