@@ -3117,6 +3117,9 @@ html.a11y-contrast .nc-pause { display: none; }
 .mc-entry .arr { margin-left: auto; font-size: 24px; color: #c9480a; }
 /* 紀念襪：厚款／薄款 */
 .mc-slogan { font-size: clamp(19px, 1.9vw, 24px) !important; font-weight: 900; line-height: 1.5 !important; color: #b53f06; margin-bottom: 10px !important; }
+.mc-item .mc-mit { display: inline-flex; align-items: stretch; margin: 4px 0 14px; border-radius: 14px; overflow: hidden; background: #dcecf9; font-weight: 900; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.3; }
+.mc-mit b { padding: 10px 16px; background: #1f5f93; color: #fff; font-size: 1.25em; line-height: 1.1; letter-spacing: .06em; display: grid; place-items: center; }
+.mc-mit span { padding: 10px 18px; display: grid; place-items: center; color: #17486f; white-space: nowrap; }
 .mc-types { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(12px, 1.8vw, 22px); margin-top: clamp(22px, 3vw, 36px); }
 .mc-types article { padding: clamp(20px, 2.4vw, 30px); border-radius: 22px; background: #ffe6d1; }
 .mc-types .thin { background: #dcecf9; }
@@ -3139,7 +3142,8 @@ html.a11y-contrast .nc-pause { display: none; }
 .mc-photo figcaption button:disabled { cursor: default; }
 .mc-photo figcaption button[aria-pressed="true"] { background: #ffe0c6; color: #a33a05; }
 html.a11y-motion .mc-stage canvas { transition: none; }
-.mc-try { border: 0; font: inherit; font-weight: 800; cursor: pointer; }
+.mc-buy a { white-space: nowrap; }
+.mc-try { font: inherit; font-weight: 800; cursor: pointer; }
 .mc-try[hidden] { display: none; }
 /* 紀念襪試穿視窗（全螢幕） */
 .mc-ar { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #1b1512; color: #fff; overflow: hidden; }
