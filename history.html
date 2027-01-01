@@ -30,7 +30,16 @@
 </head>
 <body>
 
-<section class="page-hero sky">
+<section class="page-hero sky slide-hero">
+  <div class="nc-slides" aria-hidden="true">
+    <picture class="on" data-cap="馬偕博士與學生"><img src="media/history-slides/01.webp" alt="" width="844" height="546" decoding="async" fetchpriority="high"></picture>
+    <picture class="" data-cap="第一代禮拜堂（1915 年）"><img data-src="media/history-slides/02.webp" alt="" width="848" height="555" decoding="async"></picture>
+    <picture class="" data-cap="陳蘭奇牧師就任典禮"><img data-src="media/history-slides/03.webp" alt="" width="1134" height="731" decoding="async"></picture>
+    <picture class="" data-cap="第二代禮拜堂"><img data-src="media/history-slides/04.webp" alt="" width="840" height="494" decoding="async"></picture>
+    <picture class="" data-cap="教育館"><img data-src="media/history-slides/05.webp" alt="" width="1400" height="949" decoding="async"></picture>
+    <picture class="" data-cap="第三代禮拜堂"><img data-src="media/history-slides/06.webp" alt="" width="1400" height="942" decoding="async"></picture>
+  </div>
+  <button type="button" class="nc-pause" data-name="歷史照片輪播" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M9 6l9 6-9 6z"/></svg><span>馬偕博士與學生</span></button>
   <div class="wrap">
     <p class="eyebrow">OUR HISTORY</p>
     <p class="display" style="margin-top:14px">Grace Since 1886</p>
@@ -264,6 +273,7 @@
 <script src="js/archive-data.js"></script>
 <script type="module" src="js/archive.js"></script>
 <script src="js/main.js"></script>
+<script src="js/hero-slides.js" defer></script>
 </body>
 <!--
   馬太福音 3:2　天國近了，你們應當悔改！
