@@ -83,14 +83,19 @@ async function start(kind) {
     }
     return geo;
   };
-  const sockGeo = inner => {
+  const sockGeo = (inner, worn) => {
     const pos = [], uv = [];
     for (let j = 0; j <= V; j++) {
       const v = j / V, [fx, fy, bx, by, w] = at(v), cx = (fx + bx) / 2, cy = (fy + by) / 2, flat = smooth(0.48, 0.62, v);
       for (let i = 0; i <= U; i++) {
         const c = Math.cos(ring(i)), n = Math.sin(ring(i));
         const side = c < 0 ? Math.sign(n) * Math.abs(n) ** (1 - 0.38 * flat) : n;   // 腳底比較平
-        pos.push(...footShape([cx + (fx - cx) * c, cy + (fy - cy) * c, -Math.max(0, w) * side], inner)); uv.push(i / U, 1 - v);
+        const p = footShape([cx + (fx - cx) * c, cy + (fy - cy) * c, -Math.max(0, w) * side], inner);
+        if (worn) {   // 穿在腳上才有的：腳踝前面的皺摺、布料微微不平、腳趾縫線
+          const a = ring(i), f = bell(v, 0.4, 0.075) * (0.55 + 0.45 * Math.cos(a)), k = 0.0062 * f * Math.sin(v * 190 + 1.5 * Math.sin(a * 2 + inner)) + 0.0025 * bell(v, 0.24, 0.13) * Math.sin(v * 88 + 1.3 * Math.sin(a * 3)) + 0.0032 * Math.sin(v * 41 + a * 2) * Math.sin(a * 3 + v * 17) + 0.006 * bell(v, 0.915, 0.006) * Math.max(0, c);
+          p[0] += k * c * (v < 0.45 ? 1 : 0.2); p[1] += k * (v < 0.45 ? 0 : Math.max(0, c)); p[2] -= k * n;
+        }
+        pos.push(...p); uv.push(i / U, 1 - v);
       }
     }
     return mesh(pos, V, uv);
@@ -135,7 +140,7 @@ async function start(kind) {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.set(0.02, -0.005, 0); pair.add(shadow);
 
-  const maps = {}, loader = new THREE.TextureLoader();
+  const maps = {}, loader = new THREE.TextureLoader(); let feet = null;
   async function show(k) {
     maps[k] ||= loader.loadAsync(`media/merch/sock-${k}.webp`).then(m => {
       const set = t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; };
@@ -146,7 +151,7 @@ async function start(kind) {
       return [set(new THREE.CanvasTexture(c)), set(m)];
     });
     const [r, l] = await maps[k];
-    skinR.map = r; skinL.map = l; skinR.needsUpdate = skinL.needsUpdate = true; lining.color.setHex(KINDS[k]);
+    skinR.map = r; skinL.map = l; skinR.needsUpdate = skinL.needsUpdate = true; if (feet) [[feet.R, r], [feet.L, l]].forEach(([f, t]) => { f.skin.map = t; f.skin.needsUpdate = true; }); lining.color.setHex(KINDS[k]);
     box.querySelectorAll('[data-sock]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sock === k)));
     paint();
   }
@@ -197,11 +202,81 @@ async function start(kind) {
   /* 左右各一隻，直接放在鏡頭座標裡。看不見的小腿負責把襪筒後面擋掉，襪口裡才會露出真的腿 */
   const arRoot = new THREE.Group(), hand = new THREE.Group(), ghost = new THREE.MeshBasicMaterial({ colorWrite: false });
   arRoot.visible = false; arRoot.add(hand); scene.add(arRoot);
+  /* 試穿時的燈：方向、亮度、色調跟著鏡頭畫面 */
+  const room = new THREE.HemisphereLight(0xffffff, 0xb9aa9a, 1.5), lamp = new THREE.DirectionalLight(0xffffff, 2.1), studio = scene.children.filter(o => o.isLight), glow = { x: 0, y: 0.25, Y: 0.55, c: [1, 1, 1], at: 0 };
+  lamp.position.set(0, 0.25, 1); arRoot.add(room, lamp);
+  function relight(read) {
+    const t = performance.now(); if (t - glow.at < 200) return; const l = read(), k = glow.at ? 0.2 : 1, c = THREE.MathUtils.clamp, mix = (a, b) => a + (b - a) * k; glow.at = t;
+    glow.x = mix(glow.x, c(l.x * 2.2, -0.9, 0.9)); glow.y = mix(glow.y, c(0.2 + l.y * 1.2, -0.5, 0.9)); glow.Y = mix(glow.Y, l.Y); glow.c = glow.c.map((v, i) => mix(v, 1 + (c(l.rgb[i], 0.6, 1.5) - 1) * 0.3));
+    const e = c(0.42 + 1.05 * glow.Y, 0.5, 1.06); lamp.position.set(glow.x, glow.y, 1); [room, lamp].forEach(o => o.color.setRGB(...glow.c)); room.intensity = 1.5 * e; lamp.intensity = 2.1 * e;
+  }
   const wear = right => {
     const s = new THREE.Group(), leg = new THREE.Mesh(legGeo, ghost), sock = new THREE.Mesh(sockGeo(right ? -1 : 1), right ? skinR : skinL);
     leg.renderOrder = -1; s.add(leg, sock); return s;
   };
-  const feet = { R: wear(true), L: wear(false) }, still = { R: wear(true), L: wear(false) };
+  const still = { R: wear(true), L: wear(false) };
+  /* 貼著腳輪廓的襪子：把模型的每一段，沿著量到的中線擺好、左右拉到剛好蓋住真的腳（在顯示卡上算） */
+  const COUNT = 44, v3 = new THREE.Vector3(), U96 = U;
+  const fitted = right => {
+    const U = { uP: { value: new Float32Array(COUNT * 4) }, uQ: { value: new Float32Array(COUNT * 2) }, uS: { value: new THREE.Vector4() }, uH: { value: new THREE.Vector2(1, 1) }, uOn: { value: 0 }, uN: { value: 0 } };
+    const bend = (m, lit) => { const old = m.onBeforeCompile; m.onBeforeCompile = (s, r) => {
+      old?.call(m, s, r); Object.assign(s.uniforms, U);
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+uniform vec4 uP[${COUNT}]; uniform vec2 uQ[${COUNT}]; uniform vec4 uS; uniform vec2 uH; uniform float uOn;`).replace('#include <project_vertex>', `#include <project_vertex>
+if (uOn > .5) {
+  vec3 q = mat3(modelViewMatrix) * transformed;
+  float m = (uS.x - q.y) / uS.y, f = uS.z * m - (uS.z - 1.) * 8., a = clamp(m, 0., ${COUNT - 1}.), b = clamp(f, 0., ${COUNT - 1}.);
+  int i = int(min(a, ${COUNT - 2}.)), j = int(min(b, ${COUNT - 2}.));
+  vec2 k = mix(uQ[i], uQ[i + 1], a - float(i)); vec4 A = mix(uP[j], uP[j + 1], b - float(j));
+  vec2 n = normalize(A.zw), t = vec2(n.y, -n.x), p = A.xy + n * q.x * (q.x < 0. ? k.x : k.y) + t * (f - b) * uS.w;
+  gl_Position = vec4(p / uH, -q.z * .2, 1.);
+  ${lit ? 'vNormal = vec3(mat2(n.x, n.y, -n.y, n.x) * vNormal.xy, vNormal.z);' : ''}
+}`);
+      if (lit) s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uN;`).replace('#include <dithering_fragment>', `#include <dithering_fragment>
+float side = smoothstep(.05, .8, normalize(vNormal).z); gl_FragColor.rgb *= mix(.68, 1., side);
+gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy + uN, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .035;`);   // 一點點顆粒，跟鏡頭畫面的質感接近
+    }; m.customProgramCacheKey = () => 'fit' + lit; return m; };
+    const skin = bend((right ? skinR : skinL).clone(), true), shade = bend(new THREE.MeshBasicMaterial({ color: 0x1a0d06, vertexColors: true, transparent: true, depthWrite: false }), false), cover = bend(new THREE.MeshBasicMaterial({ colorWrite: false }), false);
+    const g = new THREE.Group(), geo = sockGeo(right ? -1 : 1, true), cuffGeo = legGeo.clone(), C0 = legGeo.attributes.position, tone = [];
+    /* 襪口壓在小腿上的淡淡陰影 */
+    for (let i = 0; i < C0.count; i++) { const y = C0.getY(i); tone.push(1, 1, 1, y < 1.1 ? 0 : 0.42 * Math.exp(-(((y - 1.1) / 0.07) ** 2))); }
+    cuffGeo.setAttribute('color', new THREE.Float32BufferAttribute(tone, 4));
+    const leg = new THREE.Mesh(legGeo, cover), sock = new THREE.Mesh(geo, skin), cuff = new THREE.Mesh(cuffGeo, shade); leg.renderOrder = -1; cuff.renderOrder = 3; cuff.scale.set(1.012, 1, 1.012);
+    g.add(leg, sock, cuff); g.traverse(o => { o.frustumCulled = false; });
+    /* 抽一部分頂點來量模型自己的輪廓 */
+    const pick = []; const S = geo.attributes.position; for (let j = 0; j <= V; j += 3) for (let i = 0; i < U96; i += 4) { const n = j * (U96 + 1) + i; pick.push([S.getX(n), S.getY(n), S.getZ(n)]); }
+    const more = []; for (let i = 0; i < C0.count; i += 5) if (C0.getY(i) > 1.1) more.push([C0.getX(i), C0.getY(i), C0.getZ(i)]);
+    return Object.assign(g, { U, skin, cuff, pick, more, model: null, tilt: 0.6, roll: 0 });
+  };
+  /* 從認腳的角度取「往前傾多少、往側邊轉多少」；畫面上的方向改由輪廓決定 */
+  const qz = new THREE.Quaternion(), ax = new THREE.Vector3(), ay = new THREE.Vector3(), Zv = new THREE.Vector3(0, 0, 1), Xv = new THREE.Vector3(1, 0, 0);
+  feet = { R: fitted(true), L: fitted(false) };
+  function stance(g, q) {
+    ax.set(1, 0, 0).applyQuaternion(q); const spin = Math.atan2(ax.x, ax.y); qz.setFromAxisAngle(Zv, spin).multiply(q); ax.set(1, 0, 0).applyQuaternion(qz); ay.set(0, 1, 0).applyQuaternion(qz);
+    const a = Math.atan2(ax.z, ax.y), roll = Math.atan2(ay.x, -ay.y * Math.sin(a) + ay.z * Math.cos(a));
+    const A = THREE.MathUtils.clamp(a, 0.42, 0.95), B = THREE.MathUtils.clamp(roll * 0.7, -0.6, 0.6);
+    if (g.model && Math.abs(A - g.tilt) < 0.02 && Math.abs(B - g.roll) < 0.02) return;
+    g.tilt = A; g.roll = B; g.quaternion.setFromRotationMatrix(poseOf(THREE, A)).premultiply(qz.setFromAxisAngle(Xv.set(0, Math.cos(A), Math.sin(A)), B));
+    /* 這個角度下模型的輪廓：腳尖位置、每一段的左右寬 */
+    const P = [...g.pick, ...g.more].map(p => { v3.set(...p).applyQuaternion(g.quaternion); return [v3.x, v3.y]; }), tip = Math.max(...P.map(p => p[1]));
+    let w = 0.19; for (let n = 0; n < 3; n++) { let lo = 0, hi = 0; for (const [x, y] of P) if (tip - y < 2.2 * w) { lo = Math.min(lo, x); hi = Math.max(hi, x); } w = (hi - lo) / 2; }
+    const d = w * 0.25, L = Array(COUNT).fill(0), R = Array(COUNT).fill(0);
+    for (const [x, y] of P) { const n = Math.round((tip - y) / d); if (n >= 0 && n < COUNT) { L[n] = Math.max(L[n], -x); R[n] = Math.max(R[n], x); } }
+    for (const a of [L, R]) { for (let n = 1; n < COUNT; n++) if (a[n] < w * 0.25) a[n] = Math.max(a[n - 1], w * 0.25); const b = a.slice(); for (let n = 1; n < COUNT - 1; n++) a[n] = (b[n - 1] + 2 * b[n] + b[n + 1]) / 4; }
+    g.model = { tip, d, w, L, R };
+  }
+  function drape(g, f, w, h) {
+    stance(g, f.q); const S = f.shape, M = g.model, vw = ar.video.videoWidth, vh = ar.video.videoHeight, k = Math.max(w / vw, h / vh), P = g.U.uP.value, Q = g.U.uQ.value, step = S.W * 0.25 * k, base = S.W * k / M.w;
+    for (let n = 0; n < COUNT; n++) {
+      const a = S.P[Math.max(0, n - 1)], b = S.P[Math.min(COUNT - 1, n + 1)], e = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      P.set([(S.P[n][0] - vw / 2) * k, (vh / 2 - S.P[n][1]) * k, (b[1] - a[1]) / e, -(a[0] - b[0]) / e], n * 4);
+      const i = THREE.MathUtils.clamp(fitK * n - (fitK - 1) * 8, 0, COUNT - 1), j = Math.min(COUNT - 2, i | 0), t = i - j, at = A => A[j] + (A[j + 1] - A[j]) * t, lim = v => THREE.MathUtils.clamp(v, base * 0.55, base * 1.9) * fitK * 1.075;
+      Q[n * 2] = lim(at(S.L) * k / M.L[n]); Q[n * 2 + 1] = lim(at(S.R) * k / M.R[n]);
+    }
+    for (let c = 0; c < 2; c++) Q[c] = Q[c + 2] = Q[c + 4];   // 腳尖太窄，比例量不準，用後面一點的
+    g.U.uS.value.set(M.tip, M.d, fitK * 1.05, step); g.U.uH.value.set(w / 2, h / 2); g.U.uOn.value = 1; g.U.uN.value = (g.U.uN.value + 7.3) % 97;
+  }
   Object.values(feet).forEach(f => { f.visible = false; arRoot.add(f); }); hand.add(still.R, still.L);
   let fitK = 1;   // 使用者調的襪子大小（滑桿或雙指縮放），換款、換角度、認到腳都沿用
   const setFit = k => { fitK = THREE.MathUtils.clamp(k, 0.6, 1.7); ar?.onSize(fitK); paint(); };
@@ -209,16 +284,20 @@ async function start(kind) {
     /* 手機主鏡頭長邊視角約 65 度；畫面裁成跟螢幕一樣，換算出直向視角 */
     const w = host.clientWidth, h = host.clientHeight, vw = ar.video.videoWidth || 720, vh = ar.video.videoHeight || 1280, k = Math.max(w / vw, h / vh);
     const tan = 0.637 * h / (Math.max(vw, vh) * k);
-    return { w, h, tan, half: tan * Math.min(vw, vh) * k / h };   // half：畫面中央正方形的半邊（找腳只看這一塊）
+    const size = Math.min(h * 0.336, w * 0.6);
+    return { w, h, tan, k, guide: [0.28 * size, h * (h < 500 ? 0.11 : 0.03) + 0.25 * size] };   // guide：畫面上那雙襪子框的前腳掌，離中心多遠
   };
   const D = 4, C = new THREE.Vector3(0.39, 0.3, 0);
   let poseOf = null, tracker = null, life = 0, busy = Promise.resolve();
+  /* 鏡頭畫面也由這裡畫：跟算襪子用的是同一格，手機移動時襪子才不會慢半拍。認腳程式停了就換回原本的影片 */
+  const bg = document.createElement('canvas'), bx = bg.getContext('2d', { alpha: false }); let beat = 0; bg.className = 'mc-ar-bg'; bg.hidden = true;
+  const onFrame = () => { if (!ar) return; const s = ar.video; if (bg.width !== s.videoWidth || bg.height !== s.videoHeight) { bg.width = s.videoWidth; bg.height = s.videoHeight; } bx.drawImage(s, 0, 0); bg.hidden = false; clearTimeout(beat); beat = setTimeout(() => { bg.hidden = true; }, 900); };
   function arDraw() {
     const { w, h, tan } = view(), tx = tan * w / h;
     camera.position.set(0, 0, 0); camera.fov = THREE.MathUtils.radToDeg(Math.atan(tan)) * 2; camera.updateProjectionMatrix();
     const live = ar.mode === 0 && ar.feet.length > 0;
     hand.visible = !live; feet.R.visible = feet.L.visible = false;
-    if (live) { ar.feet.forEach(f => { const g = feet[f.right ? 'R' : 'L']; g.visible = true; g.quaternion.copy(f.q); g.scale.setScalar(fitK); g.position.copy(C).multiplyScalar(1 - fitK).applyQuaternion(f.q).add(f.t); }); return; }   // 從腳的中間放大縮小
+    if (live) { ar.feet.forEach(f => { const g = feet[f.right ? 'R' : 'L']; g.visible = true; g.cuff.visible = !!f.shape; if (f.shape) { g.scale.setScalar(1); g.position.set(0, 0, -D); drape(g, f, w, h); return; } g.U.uOn.value = 0; g.model = null; g.quaternion.copy(f.q); g.scale.setScalar(fitK); g.position.copy(C).multiplyScalar(1 - fitK).applyQuaternion(f.q).add(f.t); }); return; }   // 從腳的中間放大縮小
     const top = ar.mode === 0, size = top ? Math.min(2 * tan * D * 0.42 / 1.25, 2 * tx * D * 0.6 / 1.0) : Math.min(2 * tan * D * 0.5 / 1.2, 2 * tx * D * 0.78 / 1.2);
     hand.position.set(ar.x, ar.y + tan * D * (h < 500 ? 0.22 : 0.06), -D); hand.rotation.z = ar.roll; hand.scale.setScalar(size * fitK);
     still.R.visible = ar.mode !== 2; still.L.visible = ar.mode !== 1;
@@ -254,14 +333,15 @@ async function start(kind) {
     /* 在畫面上快速左右滑＝換下一款（跟 IG 一樣），慢慢拖＝移動襪子 */
     const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
     if (t === 'pointerup' && e.timeStamp - swipe.t < 320 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.8) { ar.x = swipe.ax; ar.y = swipe.ay; ar.onSwipe(dx < 0 ? 1 : -1); paint(); }
+    else if (t === 'pointerup' && e.timeStamp - swipe.t < 350 && Math.hypot(dx, dy) < 10 && ar.mode === 0) tryon.tap(e.clientX, e.clientY);   // 點一下腳：指定要穿在哪裡
     swipe = null;
   }));
   el.addEventListener('wheel', e => { if (ar) { e.preventDefault(); setFit(fitK * Math.exp(-e.deltaY * 0.0012)); } }, { passive: false });
   const tryon = {
     async enter(h, video, { onSwipe, onState, onSize }) {
       poseOf ||= (await import('./sock-track.js')).pose;
-      spin = false; vel = 0; host = h; h.append(el); ro.observe(h); pts.clear();
-      ar = { x: 0, y: 0, roll: 0, mode: 0, feet: [], video, onSwipe, onState, onSize }; setFit(1); rig.visible = false; arRoot.visible = true; fit();
+      spin = false; vel = 0; host = h; h.append(bg, el); ro.observe(h); pts.clear();
+      ar = { x: 0, y: 0, roll: 0, mode: 0, feet: [], video, onSwipe, onState, onSize }; setFit(1); glow.at = 0; rig.visible = false; arRoot.visible = true; studio.forEach(o => { o.visible = false; }); fit();
     },
     /* 相機開好之後才開始找腳；載入失敗就維持手動 */
     track() {
@@ -270,25 +350,28 @@ async function start(kind) {
       busy = busy.catch(() => {}).then(async () => {
         if (mine !== life || !ar) return;
         const { startTracker } = await import('./sock-track.js');
-        const t = await startTracker({ THREE, video: ar.video, view: () => ar && view(), onFeet: f => {
-          if (!ar) return; const was = ar.feet.length; ar.feet = f; if (!!was !== !!f.length) ar.onState(f.length > 0); if (f.length || was) paint();
+        const t = await startTracker({ THREE, video: ar.video, view: () => ar && view(), onFrame, onFeet: (f, light) => {
+          if (!ar) return; const was = ar.feet.length; if (f.length) relight(light); ar.feet = f; if (!!was !== !!f.length) ar.onState(f.length > 0);
+          if ((f.length || was) && ar.mode === 0) draw();   // 馬上畫，跟剛換上的那一格畫面一起出現
         } });
         if (mine !== life || !ar) await t.stop(); else tracker = t;
       });
       return busy;
     },
     leave() {
-      life++; const t = tracker; tracker = null; if (t) busy = t.stop(); ar = null; rig.visible = true; arRoot.visible = false;
-      ro.unobserve(host); host = stage; stage.append(el); fit();
+      life++; const t = tracker; tracker = null; if (t) busy = t.stop(); ar = null; rig.visible = true; arRoot.visible = false; studio.forEach(o => { o.visible = true; });
+      clearTimeout(beat); bg.hidden = true; bg.remove(); ro.unobserve(host); host = stage; stage.append(el); fit();
     },
     get mode() { return ar.mode; },
     turn() { ar.mode = (ar.mode + 1) % 3; Object.assign(ar, { x: 0, y: 0, roll: 0 }); paint(); return ar.mode; },
     size: setFit,
+    tap(x, y) { const r = el.getBoundingClientRect(), w = ar.video.videoWidth, h = ar.video.videoHeight, k = Math.max(r.width / w, r.height / h); return !!tracker?.tap((x - r.left - r.width / 2) / k + w / 2, (y - r.top - r.height / 2) / k + h / 2); },
     get found() { return ar.feet.length > 0; },
     /* 相機畫面（裁成跟螢幕一樣）＋襪子 → 一張 JPG */
-    shot(src) {
+    shot(video) {
+      const src = bg.hidden ? video : bg, vw = video.videoWidth, vh = video.videoHeight;
       const c = document.createElement('canvas'), W = c.width = el.width, H = c.height = el.height, x = c.getContext('2d');
-      const k = Math.max(W / src.videoWidth, H / src.videoHeight), sw = src.videoWidth * k, sh = src.videoHeight * k;
+      const k = Math.max(W / vw, H / vh), sw = vw * k, sh = vh * k;
       x.drawImage(src, (W - sw) / 2, (H - sh) / 2, sw, sh); draw(); x.drawImage(el, 0, 0);
       return new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
     },
@@ -318,7 +401,7 @@ if (box && webglOK()) {
   const btn = document.querySelector('.mc-try'), dlg = document.querySelector('.mc-ar');
   if (btn && dlg && dlg.showModal && navigator.mediaDevices?.getUserMedia) {
     const $ = q => dlg.querySelector(q), video = $('video'), msg = $('.mc-ar-msg'), tip = $('.mc-ar-tip'), name = $('.mc-ar-name'), rail = $('.mc-ar-rail'), done = $('.mc-ar-done'), size = $('.mc-ar-size input');
-    const items = [...rail.querySelectorAll('[data-try]')], TIPS = ['低頭拍腳，兩腳分開', '把腳對進襪子裡', '把腳對進襪子裡'];
+    const items = [...rail.querySelectorAll('[data-try]')], TIPS = ['低頭拍腳，或點一下腳', '把腳對進襪子裡', '把腳對進襪子裡'];
     let stream = null, on = false, token = 0, cur = 'water', file = null, url = '';
     const say = t => { msg.textContent = t; msg.hidden = !t; };
     const hint = t => { if (!stream) t = ''; tip.textContent = t; tip.hidden = !t; };
