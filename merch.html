@@ -41,7 +41,10 @@
 
 <section class="pad" id="socks">
   <div class="wrap mc-item">
-    <figure class="mc-photo"><img src="media/merch/socks.webp" width="966" height="635" alt="140 週年紀念襪三款：五餅二魚、小綿羊、行走在水面上"><figcaption><span>五餅二魚</span><span>小綿羊</span><span>行走在水面上</span></figcaption></figure>
+    <figure class="mc-photo" data-sock3d>
+      <div class="mc-stage"><img src="media/merch/socks.webp" width="966" height="635" alt="140 週年紀念襪三款：五餅二魚、小綿羊、行走在水面上"><button type="button" class="mc-3d" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span aria-live="polite">3D 轉著看</span></button></div>
+      <figcaption><button type="button" data-sock="fish" aria-pressed="false" disabled>五餅二魚</button><button type="button" data-sock="sheep" aria-pressed="false" disabled>小綿羊</button><button type="button" data-sock="water" aria-pressed="false" disabled>行走在水面上</button></figcaption>
+    </figure>
     <div>
       <span class="mc-tag">建堂義賣</span>
       <h2><span class="keep">140 週年紀念襪</span><br><span class="keep">福音的腳蹤</span></h2>
@@ -49,6 +52,7 @@
       <p>三款設計，吸濕排汗，小孩、成人都有，小孩款襪底有止滑顆粒，送禮自用都合適。所得作為建堂奉獻。</p>
       <ul class="mc-price"><li>一雙<b>200 元</b></li><li>三雙（不挑款）<b>500 元</b></li></ul>
       <p class="mc-buy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.200-7-11.500A7 7 0 0 1 19 9.500C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>購買請洽教會辦公室 <a href="tel:034224354">(03) 422-4354</a></span></p>
+      <p style="margin-top:16px"><button type="button" class="btn mc-try" hidden>用相機試穿 <span class="arr">→</span></button></p>
     </div>
   </div>
   <div class="wrap mc-types">
@@ -111,7 +115,23 @@
   </div>
 </section>
 
+<!-- 紀念襪試穿：畫面只在使用者的裝置上處理，不上傳 -->
+<dialog class="mc-ar" aria-label="紀念襪試穿">
+  <div class="mc-ar-view"><video playsinline muted></video><img alt="" hidden><p class="mc-ar-msg" role="status" hidden></p></div>
+  <button type="button" class="mc-ar-x" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <p class="mc-ar-tip">單指移動，雙指放大、旋轉，對準你的腳</p>
+  <div class="mc-ar-bar">
+    <div class="mc-ar-row"><button type="button" data-act="side">側面</button><button type="button" data-act="top">俯視</button><button type="button" data-act="left" aria-label="向左轉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-2"/></svg></button><button type="button" data-act="right" aria-label="向右轉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 0 0 0 12h2"/></svg></button><button type="button" data-act="small" aria-label="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-act="big" aria-label="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>
+    <div class="mc-ar-row"><button type="button" data-try="fish" aria-pressed="false">五餅二魚</button><button type="button" data-try="sheep" aria-pressed="false">小綿羊</button><button type="button" data-try="water" aria-pressed="false">行走在水面上</button></div>
+    <div class="mc-ar-row"><label class="mc-ar-file">選照片<input type="file" accept="image/*"></label><button type="button" class="mc-ar-shot">拍照</button></div>
+  </div>
+</dialog>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js" } }
+</script>
 <script src="js/main.js"></script>
+<script type="module" src="js/sock3d.js"></script>
 </body>
 <!--
   馬太福音 3:2　天國近了，你們應當悔改！

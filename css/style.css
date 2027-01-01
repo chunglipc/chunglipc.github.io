@@ -3126,3 +3126,37 @@ html.a11y-contrast .nc-pause { display: none; }
 .mc-types li { padding: 5px 14px; border-radius: 999px; background: #fff; font-weight: 800; font-size: 16px; }
 .mc-types .mc-which { font-weight: 900; font-size: 18px; }
 @media (max-width: 700px) { .mc-types { grid-template-columns: 1fr; } }
+/* 紀念襪 3D：照片和 3D 共用同一個框 */
+.mc-stage { position: relative; overflow: hidden; }
+.mc-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .35s; touch-action: pan-y; cursor: grab; background: radial-gradient(circle at 50% 42%, #fffaf3, #f3dfc8); }
+.mc-stage canvas:active { cursor: grabbing; }
+.mc-photo.is-3d canvas { opacity: 1; pointer-events: auto; }
+.mc-3d { position: absolute; right: 12px; top: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: #c9480a; color: #fff; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 4px 14px rgba(60,30,10,.28); }
+.mc-3d[hidden] { display: none; }
+.mc-3d svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.mc-photo figcaption { gap: 6px; padding: 8px; }
+.mc-photo figcaption button { min-height: 44px; padding: 0 4px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.mc-photo figcaption button:disabled { cursor: default; }
+.mc-photo figcaption button[aria-pressed="true"] { background: #ffe0c6; color: #a33a05; }
+html.a11y-motion .mc-stage canvas { transition: none; }
+.mc-try { border: 0; font: inherit; font-weight: 800; cursor: pointer; }
+.mc-try[hidden] { display: none; }
+/* 紀念襪試穿視窗（全螢幕） */
+.mc-ar { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #1b1512; color: #fff; overflow: hidden; }
+.mc-ar-view { position: absolute; inset: 0; }
+.mc-ar-view > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mc-ar [hidden] { display: none; }
+.mc-ar canvas { touch-action: none; cursor: move; }
+.mc-ar .mc-ar-msg { inset: 34% 24px auto; width: auto; height: auto; margin: 0 auto; max-width: 420px; padding: 16px 20px; border-radius: 16px; background: rgba(0,0,0,.72); font-size: 17px; line-height: 1.7; text-align: center; z-index: 2; pointer-events: none; }
+.mc-ar-x { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 3; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }
+.mc-ar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mc-ar-tip { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 12px; right: 72px; z-index: 2; margin: 0; padding: 10px 16px; border-radius: 22px; background: rgba(0,0,0,.6); font-size: 15px; line-height: 1.5; width: fit-content; pointer-events: none; }
+.mc-ar-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; gap: 8px; max-width: 520px; margin: 0 auto; padding: 12px 12px max(14px, env(safe-area-inset-bottom)); }
+.mc-ar-row { display: flex; gap: 6px; justify-content: center; }
+.mc-ar-row > * { flex: 1 1 0; min-width: 0; min-height: 46px; display: grid; place-items: center; padding: 0 4px; border: 0; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font: inherit; font-weight: 800; font-size: 15px; white-space: nowrap; cursor: pointer; }
+.mc-ar-row [data-try="water"] { flex-grow: 1.35; }
+.mc-ar-row [aria-pressed="true"] { background: #fff; color: #a33a05; }
+.mc-ar-shot { background: #c9480a; flex-grow: 2; font-size: 18px; }
+.mc-ar-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mc-ar-file:focus-within { outline: 3px solid #ffd873; outline-offset: 2px; }
+@media (orientation: landscape) and (max-height: 500px) { .mc-ar-bar { left: auto; width: 330px; margin: 0; } }

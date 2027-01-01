@@ -1,0 +1,264 @@
+/* 教會周邊：紀念襪 3D（點「3D 轉著看」或款式名稱才下載 Three.js，平常只有照片）
+   - 襪子形狀用程式算出來，花色是設計檔的攤平圖：media/merch/sock-*.webp
+     橫向＝繞襪子一圈（正中間是正面、兩側是背面／腳底），直向＝襪口到腳尖
+   - 手機左右滑＝旋轉、上下滑＝捲動頁面；電腦可以四面拖曳；沒在動就不重畫
+   - 試穿：開相機（或選一張腳的照片），襪子疊在上面，手指移動／雙指縮放旋轉來對準，可以拍照存下來
+     畫面只在使用者自己的裝置上處理，不會上傳 */
+import { webglOK, reduceMotion } from './three-perf.js';
+
+const box = document.querySelector('[data-sock3d]');
+const KINDS = { fish: 0xf8f4eb, sheep: 0x1d1d1d, water: 0xf8f4eb };
+
+/* 側面輪廓：[直向位置, 前緣 x, 前緣 y, 後緣 x, 後緣 y, 半寬] */
+const PROFILE = [
+  [0,    0.172, 1.12, -0.172, 1.12, 0.150],
+  [0.05, 0.168, 1.05, -0.168, 1.05, 0.146],
+  [0.16, 0.172, 0.86, -0.178, 0.86, 0.150],
+  [0.28, 0.166, 0.63, -0.172, 0.60, 0.143],
+  [0.37, 0.172, 0.46, -0.158, 0.36, 0.134],
+  [0.42, 0.200, 0.375, -0.178, 0.20, 0.138],
+  [0.46, 0.240, 0.325, -0.165, 0.075, 0.142],
+  [0.51, 0.305, 0.285, -0.060, 0.005, 0.146],
+  [0.60, 0.440, 0.245, 0.170, 0.000, 0.148],
+  [0.72, 0.620, 0.215, 0.450, 0.000, 0.156],
+  [0.84, 0.790, 0.190, 0.710, 0.002, 0.156],
+  [0.91, 0.885, 0.176, 0.862, 0.008, 0.146],
+  [0.96, 0.940, 0.148, 0.934, 0.028, 0.116],
+  [0.988, 0.959, 0.118, 0.958, 0.054, 0.068],
+  [1,    0.963, 0.085, 0.963, 0.085, 0],
+];
+/* 不等距的平滑內插（Catmull-Rom 切線） */
+function at(v) {
+  let i = 0; while (i < PROFILE.length - 2 && v > PROFILE[i + 1][0]) i++;
+  const p0 = PROFILE[Math.max(0, i - 1)], p1 = PROFILE[i], p2 = PROFILE[i + 1], p3 = PROFILE[Math.min(PROFILE.length - 1, i + 2)];
+  const h = p2[0] - p1[0], t = (v - p1[0]) / h, t2 = t * t, t3 = t2 * t;
+  return [1, 2, 3, 4, 5].map(k => {
+    const m1 = (p2[k] - p0[k]) / (p2[0] - p0[0]) * h, m2 = (p3[k] - p1[k]) / (p3[0] - p1[0]) * h;
+    return (2 * t3 - 3 * t2 + 1) * p1[k] + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * p2[k] + (t3 - t2) * m2;
+  });
+}
+
+async function start(kind) {
+  const THREE = await import('three');
+  const stage = box.querySelector('.mc-stage');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9cbb8, 2.15));
+  const key = new THREE.DirectionalLight(0xfff4e4, 1.55); key.position.set(2.2, 3, 2.6); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xdfeaff, 0.9); rim.position.set(-2.5, 1.6, -2.5); scene.add(rim);
+
+  /* 襪身 */
+  const U = 72, V = 150, pos = [], uv = [], idx = [];
+  for (let j = 0; j <= V; j++) {
+    const v = j / V, [fx, fy, bx, by, w] = at(v), cx = (fx + bx) / 2, cy = (fy + by) / 2;
+    for (let i = 0; i <= U; i++) {
+      const a = (i / U - 0.5) * Math.PI * 2, c = Math.cos(a);
+      pos.push(cx + (fx - cx) * c, cy + (fy - cy) * c, -Math.max(0, w) * Math.sin(a)); uv.push(i / U, 1 - v);
+    }
+  }
+  const quad = (arr, cols, rows) => { for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = j * (cols + 1) + i, b = a + cols + 1; arr.push(a, b, a + 1, b, b + 1, a + 1); } };
+  quad(idx, U, V);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  /* 接縫兩邊的法線取平均，背面才不會有一條線 */
+  const N = geo.attributes.normal;
+  for (let j = 0; j <= V; j++) {
+    const a = j * (U + 1), b = a + U, n = new THREE.Vector3(N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)).normalize();
+    N.setXYZ(a, n.x, n.y, n.z); N.setXYZ(b, n.x, n.y, n.z);
+  }
+  /* 襪口：往內翻一圈有厚度，再往下到看不見的地方 */
+  const ip = [], ii = [], rim0 = [[1, 0], [0.985, 0.012], [0.95, 0.014], [0.92, 0], [0.9, -0.1], [0.86, -0.45], [0, -0.45]];
+  rim0.forEach(([k, dy]) => { for (let i = 0; i <= U; i++) { const a = (i / U - 0.5) * Math.PI * 2; ip.push(0.172 * k * Math.cos(a), 1.12 + dy, -0.15 * k * Math.sin(a)); } });
+  quad(ii, U, rim0.length - 1);
+  const inner = new THREE.BufferGeometry();
+  inner.setAttribute('position', new THREE.Float32BufferAttribute(ip, 3)); inner.setIndex(ii); inner.computeVertexNormals();
+
+  /* 針織紋：小 V 字針目＋襪筒直條羅紋，只做凹凸、不改顏色 */
+  const bc = document.createElement('canvas'); bc.width = 1024; bc.height = 1536;
+  const g = bc.getContext('2d'); g.fillStyle = '#777'; g.fillRect(0, 0, 1024, 1536);
+  const t = document.createElement('canvas'); t.width = 8; t.height = 8;
+  const q = t.getContext('2d'); q.fillStyle = '#6a6a6a'; q.fillRect(0, 0, 8, 8); q.strokeStyle = '#b4b4b4'; q.lineWidth = 2.4;
+  [-8, 0, 8].forEach(y => { q.beginPath(); q.moveTo(0.6, y); q.lineTo(4, y + 5); q.lineTo(7.4, y); q.stroke(); });
+  g.fillStyle = g.createPattern(t, 'repeat'); g.fillRect(0, 0, 1024, 1536);
+  const ribs = (y0, y1, a) => { for (let x = 0; x < 1024; x += 16) { const l = g.createLinearGradient(x, 0, x + 16, 0); l.addColorStop(0, `rgba(0,0,0,${a})`); l.addColorStop(0.5, `rgba(255,255,255,${a * 0.6})`); l.addColorStop(1, `rgba(0,0,0,${a})`); g.fillStyle = l; g.fillRect(x, y0, 16, y1 - y0); } };
+  ribs(0, 575, 0.42);
+  const bump = new THREE.CanvasTexture(bc); bump.wrapS = THREE.RepeatWrapping; bump.anisotropy = 8;
+
+  const skin = new THREE.MeshStandardMaterial({ roughness: 0.96, bumpMap: bump, bumpScale: 1.6 });
+  const lining = new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide });
+  const rig = new THREE.Group(), tilt = new THREE.Group(), pair = new THREE.Group(), socks = [], linings = [];
+  scene.add(rig); rig.add(tilt); tilt.add(pair);
+  [[0, 0.2, 0], [-0.1, -0.2, 0.07]].forEach(([x, z, r]) => {
+    const s = new THREE.Group(), l = new THREE.Mesh(inner, lining); s.add(new THREE.Mesh(geo, skin), l); socks.push(s); linings.push(l); s.position.set(x - 0.3, -0.56, z); s.rotation.y = r; pair.add(s);
+  });
+  /* 腳下的柔和影子 */
+  const sc = document.createElement('canvas'); sc.width = sc.height = 128;
+  const sg = sc.getContext('2d'), rg = sg.createRadialGradient(64, 64, 0, 64, 64, 64); rg.addColorStop(0, 'rgba(70,45,25,.42)'); rg.addColorStop(0.55, 'rgba(70,45,25,.2)'); rg.addColorStop(1, 'rgba(70,45,25,0)'); sg.fillStyle = rg; sg.fillRect(0, 0, 128, 128);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.15), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.set(0.02, -0.565, 0); pair.add(shadow);
+
+  const maps = {}, loader = new THREE.TextureLoader();
+  async function show(k) {
+    maps[k] ||= loader.loadAsync(`media/merch/sock-${k}.webp`).then(m => { m.colorSpace = THREE.SRGBColorSpace; m.wrapS = THREE.RepeatWrapping; m.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return m; });
+    const m = await maps[k];
+    skin.map = m; skin.needsUpdate = true; lining.color.setHex(KINDS[k]);
+    box.querySelectorAll('[data-sock]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sock === k)));
+    paint();
+  }
+
+  /* 旋轉：拖曳、方向鍵；一開始慢慢轉，碰了就停 */
+  let yaw = -0.75, pitch = 0.2, vel = 0, spin = !reduceMotion(), drag = null, raf = 0, last = 0, seen = true;
+  let ar = null, host = stage;   // ar：試穿時襪子在畫面上的位置、大小、傾斜
+  const draw = () => {
+    pair.rotation.y = yaw; tilt.rotation.x = pitch; camera.position.set(0, 0, dist);
+    rig.position.set(ar ? ar.x : 0, ar ? ar.y : 0, 0); rig.rotation.z = ar ? ar.roll : 0; rig.scale.setScalar(ar ? ar.s : 1);
+    renderer.render(scene, camera);
+  };
+  const active = () => !document.hidden && (ar || (box.classList.contains('is-3d') && seen));
+  function tick(now) {
+    raf = 0; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+    if (spin) yaw += dt * 0.5; else if (!drag) { yaw += vel * dt; vel *= Math.exp(-4 * dt); if (Math.abs(vel) < 0.02) vel = 0; }
+    draw(); if ((spin || vel || drag) && active()) raf = requestAnimationFrame(tick);
+  }
+  function paint() { if (!raf && active()) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  let dist = 4;
+  const fit = () => {
+    const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const tan = Math.tan(THREE.MathUtils.degToRad(14)); dist = Math.max(0.8 / tan, 0.86 / (tan * camera.aspect)) + 0.45; paint();
+  };
+  const el = renderer.domElement; el.tabIndex = 0; el.setAttribute('role', 'img'); el.setAttribute('aria-label', '紀念襪 3D 模型，可以用左右方向鍵旋轉');
+  el.addEventListener('pointerdown', e => { if (ar) return; drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; spin = false; vel = 0; el.setPointerCapture(e.pointerId); paint(); });
+  el.addEventListener('pointermove', e => {
+    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = Math.max(8, e.timeStamp - drag.t) / 1000;
+    yaw += dx * 0.011; vel = THREE.MathUtils.clamp(dx * 0.011 / dt, -7, 7);
+    pitch = THREE.MathUtils.clamp(pitch + dy * 0.007, -0.9, 1.15); drag = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+  });
+  const end = e => { if (drag && (reduceMotion() || e.timeStamp - drag.t > 90)) vel = 0; drag = null; paint(); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('keydown', e => {
+    if (ar) return;
+    const d = { ArrowLeft: [-0.25, 0], ArrowRight: [0.25, 0], ArrowUp: [0, 0.15], ArrowDown: [0, -0.15] }[e.key]; if (!d) return;
+    e.preventDefault(); spin = false; yaw += d[0]; pitch = THREE.MathUtils.clamp(pitch + d[1], -0.9, 1.15); paint();
+  });
+  el.addEventListener('webglcontextlost', e => { e.preventDefault(); box.classList.remove('is-3d'); });
+  const ro = new ResizeObserver(fit); ro.observe(stage);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; paint(); }).observe(stage);
+  document.addEventListener('visibilitychange', paint);
+  await show(kind); stage.append(el); fit();
+
+  /* ---- 試穿 ---- */
+  const pts = new Map();
+  const unit = () => 2 * dist * Math.tan(THREE.MathUtils.degToRad(14)) / host.clientHeight;   // 1 像素＝幾個 3D 單位
+  el.addEventListener('pointerdown', e => { if (ar) { pts.set(e.pointerId, [e.clientX, e.clientY]); el.setPointerCapture(e.pointerId); } });
+  el.addEventListener('pointermove', e => {
+    if (!ar || !pts.has(e.pointerId)) return;
+    const old = pts.get(e.pointerId), now = [e.clientX, e.clientY], u = unit();
+    if (pts.size === 1) { ar.x += (now[0] - old[0]) * u; ar.y -= (now[1] - old[1]) * u; }
+    else {
+      const other = [...pts].find(([id]) => id !== e.pointerId)[1];
+      const a = [old[0] - other[0], old[1] - other[1]], b = [now[0] - other[0], now[1] - other[1]];
+      const k = Math.hypot(...b) / Math.max(20, Math.hypot(...a)), r = Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]);
+      ar.s = THREE.MathUtils.clamp(ar.s * k, 0.25, 4);
+      ar.roll += Math.atan2(Math.sin(r), Math.cos(r));
+      ar.x += (now[0] - old[0]) * u / 2; ar.y -= (now[1] - old[1]) * u / 2;
+    }
+    pts.set(e.pointerId, now); paint();
+  });
+  ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, e => pts.delete(e.pointerId)));
+  el.addEventListener('wheel', e => { if (ar) { e.preventDefault(); ar.s = THREE.MathUtils.clamp(ar.s * Math.exp(-e.deltaY * 0.0012), 0.25, 4); paint(); } }, { passive: false });
+  const VIEWS = { side: [-0.35, 0.3, 0], top: [Math.PI / 2, 1.72, 0] };
+  let keep = null;
+  const tryon = {
+    enter(h) {
+      keep = { yaw, pitch }; spin = false; vel = 0; host = h; h.append(el); ro.observe(h); pts.clear();
+      socks[1].visible = shadow.visible = false; linings.forEach(l => (l.visible = false)); socks[0].position.z = 0;
+      ar = { x: 0, y: 0, s: 1, roll: 0 }; tryon.view('side'); fit();
+    },
+    leave() {
+      ar = null; ro.unobserve(host); host = stage; stage.append(el); ({ yaw, pitch } = keep);
+      socks[1].visible = shadow.visible = true; linings.forEach(l => (l.visible = true)); socks[0].position.z = 0.2; fit();
+    },
+    view(k) { [yaw, pitch] = VIEWS[k]; Object.assign(ar, { x: 0, y: k === 'top' ? -0.1 : 0.1, s: 1, roll: 0 }); paint(); },
+    turn(d) { yaw += d; paint(); },
+    zoom(k) { ar.s = THREE.MathUtils.clamp(ar.s * k, 0.25, 4); paint(); },
+    /* 背景（影片或照片，裁成跟畫面一樣）＋襪子 → 一張 JPG */
+    shot(src) {
+      const c = document.createElement('canvas'), W = c.width = el.width, H = c.height = el.height, x = c.getContext('2d');
+      const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight, k = Math.max(W / sw, H / sh);
+      x.drawImage(src, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k); draw(); x.drawImage(el, 0, 0);
+      return new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+    },
+  };
+  return { show, paint, fit, tryon };
+}
+
+if (box && webglOK()) {
+  const tog = box.querySelector('.mc-3d'), label = tog.querySelector('span');
+  let app = null;
+  const mode = on => {
+    box.classList.toggle('is-3d', on); label.textContent = on ? '看照片' : '3D 轉著看';
+    if (!on) box.querySelectorAll('[data-sock]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  };
+  async function open(kind) {
+    tog.disabled = true; if (!app) label.textContent = '載入中…';
+    try {
+      app ||= start(kind); const a = await app; mode(true); a.fit(); await a.show(kind);
+    } catch (_) { app = null; mode(false); label.textContent = '3D 載入失敗，再試一次'; }
+    tog.disabled = false;
+  }
+  tog.hidden = false;
+  tog.addEventListener('click', () => (box.classList.contains('is-3d') ? mode(false) : open('water')));
+  box.querySelectorAll('[data-sock]').forEach(b => { b.disabled = false; b.addEventListener('click', () => open(b.dataset.sock)); });
+
+  /* 試穿視窗 */
+  const btn = document.querySelector('.mc-try'), dlg = document.querySelector('.mc-ar');
+  if (btn && dlg && dlg.showModal) {
+    const $ = q => dlg.querySelector(q), video = $('video'), photo = $('img'), view = $('.mc-ar-view'), msg = $('.mc-ar-msg');
+    let stream = null, on = false, url = '', token = 0;
+    const stop = () => { token++; stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; };
+    const say = t => { msg.textContent = t; msg.hidden = !t; };
+    const pick = k => dlg.querySelectorAll('[data-try]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.try === k)));
+    async function camera() {
+      stop(); const mine = token; photo.hidden = true; video.hidden = false; say('正在開啟相機…');
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } } });
+        if (mine !== token || !dlg.open) { s.getTracks().forEach(t => t.stop()); return; }
+        stream = s; video.srcObject = s; await video.play(); say('');
+      } catch (_) { if (mine === token) say('相機沒有開啟。請允許使用相機，或按「選照片」用一張腳的照片試穿。'); }
+    }
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      const now = box.querySelector('[data-sock][aria-pressed="true"]')?.dataset.sock || 'water';
+      dlg.showModal(); camera(); pick(now);
+      try { app ||= start(now); const a = await app; await a.show(now); if (dlg.open) { a.tryon.enter(view); on = true; } } catch (_) { app = null; say('3D 載入失敗，請關閉後再試一次。'); }
+    });
+    dlg.addEventListener('close', async () => {
+      stop(); say(''); if (url) URL.revokeObjectURL(url); url = ''; photo.hidden = true; photo.removeAttribute('src');
+      if (on) { on = false; const a = await app; a.tryon.leave(); if (!box.classList.contains('is-3d')) mode(false); }
+    });
+    $('.mc-ar-x').addEventListener('click', () => dlg.close());
+    dlg.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', async () => { if (on) { await (await app).show(b.dataset.try); pick(b.dataset.try); } }));
+    dlg.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', async () => {
+      if (!on) return; const t = (await app).tryon;
+      ({ side: () => t.view('side'), top: () => t.view('top'), left: () => t.turn(-0.2), right: () => t.turn(0.2), big: () => t.zoom(1.08), small: () => t.zoom(1 / 1.08) })[b.dataset.act]();
+    }));
+    $('input').addEventListener('change', async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      stop(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); photo.src = url;
+      try { await photo.decode(); video.hidden = true; photo.hidden = false; say(''); } catch (_) { say('這張照片打不開，請換一張。'); }
+    });
+    $('.mc-ar-shot').addEventListener('click', async () => {
+      const src = photo.hidden ? video : photo; if (!on) return;
+      if (!(src.videoWidth || src.naturalWidth)) { say('請先開啟相機，或按「選照片」。'); return; }
+      const blob = await (await app).tryon.shot(src), file = new File([blob], '中壢教會紀念襪試穿.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ files: [file] }); } catch (_) { /* 使用者取消 */ } return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    });
+  }
+}
