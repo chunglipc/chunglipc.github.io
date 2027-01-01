@@ -53,7 +53,7 @@
       <p>三款設計，吸濕排汗，小孩、成人都有，小孩款襪底有止滑顆粒，送禮自用都合適。所得作為建堂奉獻。</p>
       <ul class="mc-price"><li>一雙<b>200 元</b></li><li>三雙（不挑款）<b>500 元</b></li></ul>
       <p class="mc-buy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.200-7-11.500A7 7 0 0 1 19 9.500C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>購買請洽教會辦公室 <a href="tel:034224354">(03) 422-4354</a></span></p>
-      <p style="margin-top:16px"><button type="button" class="btn mc-try" hidden>用相機試穿 <span class="arr">→</span></button></p>
+      <p style="margin-top:16px"><button type="button" class="mc-try" aria-label="用相機試穿" title="用相機試穿" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.500l1.800-2.500h5.400L16.500 8H20a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.500" r="3.700"/></svg></button></p>
     </div>
   </div>
   <div class="wrap mc-types">
@@ -117,15 +117,17 @@
 </section>
 
 <!-- 紀念襪試穿：畫面只在使用者的裝置上處理，不上傳 -->
-<dialog class="mc-ar" aria-label="紀念襪試穿">
-  <div class="mc-ar-view"><video playsinline muted></video><img alt="" hidden><p class="mc-ar-msg" role="status" hidden></p></div>
-  <button type="button" class="mc-ar-x" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <p class="mc-ar-tip">單指移動，雙指放大、旋轉，對準你的腳</p>
+<dialog class="mc-ar" aria-label="紀念襪相機試穿">
+  <div class="mc-ar-view"><video playsinline muted></video></div>
+  <p class="mc-ar-msg" role="status" hidden></p>
+  <p class="mc-ar-tip" role="status" hidden></p>
+  <button type="button" class="mc-ar-x" aria-label="關閉試穿"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" class="mc-ar-turn" aria-label="換角度" title="換角度"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-3.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 3.500L20 15M20 20v-5h-5"/></svg></button>
   <div class="mc-ar-bar">
-    <div class="mc-ar-row"><button type="button" data-act="side">側面</button><button type="button" data-act="top">俯視</button><button type="button" data-act="left" aria-label="向左轉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-2"/></svg></button><button type="button" data-act="right" aria-label="向右轉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 0 0 0 12h2"/></svg></button><button type="button" data-act="small" aria-label="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-act="big" aria-label="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>
-    <div class="mc-ar-row"><button type="button" data-try="fish" aria-pressed="false">五餅二魚</button><button type="button" data-try="sheep" aria-pressed="false">我是主羊</button><button type="button" data-try="water" aria-pressed="false">行在水面上</button></div>
-    <div class="mc-ar-row"><label class="mc-ar-file">選照片<input type="file" accept="image/*"></label><button type="button" class="mc-ar-shot">拍照</button></div>
+    <p class="mc-ar-name" aria-live="polite"></p>
+    <div class="mc-ar-rail"><button type="button" data-try="fish" title="五餅二魚"></button><button type="button" data-try="sheep" title="我是主羊"></button><button type="button" data-try="water" title="行在水面上"></button></div>
   </div>
+  <div class="mc-ar-done" hidden><img alt="試穿照片"><div><button type="button" class="mc-ar-again">重拍</button><button type="button" class="mc-ar-save">儲存或分享</button></div></div>
 </dialog>
 
 <script type="importmap">

@@ -2,7 +2,8 @@
    - 襪子形狀用程式算出來，花色是設計檔的攤平圖：media/merch/sock-*.webp
      橫向＝繞襪子一圈（正中間是正面、兩側是背面／腳底），直向＝襪口到腳尖
    - 手機左右滑＝旋轉、上下滑＝捲動頁面；電腦可以四面拖曳；沒在動就不重畫
-   - 試穿：開相機（或選一張腳的照片），襪子疊在上面，手指移動／雙指縮放旋轉來對準，可以拍照存下來
+   - 試穿：像 IG 限時動態的相機，下面滑動換襪子、按中間拍照；認到腳就自動穿上（js/sock-track.js），
+     認不到時襪子停在畫面上，把腳對進去或用手指移動／雙指縮放
      畫面只在使用者自己的裝置上處理，不會上傳 */
 import { webglOK, reduceMotion } from './three-perf.js';
 
@@ -121,12 +122,12 @@ async function start(kind) {
   const [skinR, skinL] = [0, 1].map(() => new THREE.MeshStandardMaterial({ roughness: 0.96, bumpMap: bump, bumpScale: 1.6 }));
   const lining = new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide, transparent: true });
   const legSkin = new THREE.MeshStandardMaterial({ color: 0xf0c8a6, roughness: 0.62, vertexColors: true, transparent: true });
-  const rig = new THREE.Group(), tilt = new THREE.Group(), pair = new THREE.Group(), socks = [], extras = [];
+  const rig = new THREE.Group(), tilt = new THREE.Group(), pair = new THREE.Group();
   scene.add(rig); rig.add(tilt); tilt.add(pair);
   /* 右腳在前、左腳稍後，腳尖微微朝外 */
   [[0, 0.27, -0.08, -1], [-0.1, -0.27, 0.12, 1]].forEach(([x, z, r, side]) => {
     const s = new THREE.Group(), l = new THREE.Mesh(inner, lining), leg = new THREE.Mesh(legGeo, legSkin); l.renderOrder = 2; leg.renderOrder = 1;   // 先畫小腿再畫襪口內裡，淡出處才不會透出裡面
-    s.add(new THREE.Mesh(sockGeo(side), side < 0 ? skinR : skinL), l, leg); socks.push(s); extras.push(l, leg); s.position.set(x - 0.3, 0, z); s.rotation.y = r; pair.add(s);
+    s.add(new THREE.Mesh(sockGeo(side), side < 0 ? skinR : skinL), l, leg); s.position.set(x - 0.3, 0, z); s.rotation.y = r; pair.add(s);
   });
   /* 腳下的柔和影子 */
   const sc = document.createElement('canvas'); sc.width = sc.height = 128;
@@ -152,10 +153,10 @@ async function start(kind) {
 
   /* 旋轉：拖曳、方向鍵；一開始慢慢轉，碰了就停 */
   let yaw = -0.75, pitch = 0.2, vel = 0, spin = !reduceMotion(), drag = null, raf = 0, last = 0, seen = true;
-  let ar = null, host = stage;   // ar：試穿時襪子在畫面上的位置、大小、傾斜
+  let ar = null, host = stage;   // ar：試穿中；手動時襪子在畫面上的位置、大小、傾斜
   const draw = () => {
-    pair.rotation.y = yaw; pair.position.y = ar ? -0.56 : -0.76; tilt.rotation.x = pitch; camera.position.set(0, 0, dist);
-    rig.position.set(ar ? ar.x : 0, ar ? ar.y : 0, 0); rig.rotation.z = ar ? ar.roll : 0; rig.scale.setScalar(ar ? ar.s : 1);
+    if (ar) { arDraw(); renderer.render(scene, camera); return; }
+    pair.rotation.y = yaw; pair.position.y = -0.76; tilt.rotation.x = pitch; camera.position.set(0, 0, dist);
     renderer.render(scene, camera);
   };
   const active = () => !document.hidden && (ar || (box.classList.contains('is-3d') && seen));
@@ -169,8 +170,8 @@ async function start(kind) {
   const fit = () => {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    const tan = Math.tan(THREE.MathUtils.degToRad(14)); dist = Math.max((ar ? 0.8 : 0.96) / tan, 0.9 / (tan * camera.aspect)) + 0.45; paint();
+    camera.fov = 28; camera.aspect = w / h; camera.updateProjectionMatrix(); if (ar) { paint(); return; }
+    const tan = Math.tan(THREE.MathUtils.degToRad(14)); dist = Math.max(0.96 / tan, 0.9 / (tan * camera.aspect)) + 0.45; paint();
   };
   const el = renderer.domElement; el.tabIndex = 0; el.setAttribute('role', 'img'); el.setAttribute('aria-label', '紀念襪 3D 模型，可以用左右方向鍵旋轉');
   el.addEventListener('pointerdown', e => { if (ar) return; drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; spin = false; vel = 0; el.setPointerCapture(e.pointerId); paint(); });
@@ -193,12 +194,48 @@ async function start(kind) {
   await show(kind); stage.append(el); fit();
 
   /* ---- 試穿 ---- */
-  const pts = new Map();
-  const unit = () => 2 * dist * Math.tan(THREE.MathUtils.degToRad(14)) / host.clientHeight;   // 1 像素＝幾個 3D 單位
-  el.addEventListener('pointerdown', e => { if (ar) { pts.set(e.pointerId, [e.clientX, e.clientY]); el.setPointerCapture(e.pointerId); } });
+  /* 左右各一隻，直接放在鏡頭座標裡。看不見的小腿負責把襪筒後面擋掉，襪口裡才會露出真的腿 */
+  const arRoot = new THREE.Group(), hand = new THREE.Group(), ghost = new THREE.MeshBasicMaterial({ colorWrite: false });
+  arRoot.visible = false; arRoot.add(hand); scene.add(arRoot);
+  const wear = right => {
+    const s = new THREE.Group(), leg = new THREE.Mesh(legGeo, ghost), sock = new THREE.Mesh(sockGeo(right ? -1 : 1), right ? skinR : skinL);
+    leg.renderOrder = -1; s.add(leg, sock); return s;
+  };
+  const feet = { R: wear(true), L: wear(false) }, still = { R: wear(true), L: wear(false) };
+  Object.values(feet).forEach(f => { f.visible = false; arRoot.add(f); }); hand.add(still.R, still.L);
+  const view = () => {
+    /* 手機主鏡頭長邊視角約 65 度；畫面裁成跟螢幕一樣，換算出直向視角 */
+    const w = host.clientWidth, h = host.clientHeight, vw = ar.video.videoWidth || 720, vh = ar.video.videoHeight || 1280, k = Math.max(w / vw, h / vh);
+    const tan = 0.637 * h / (Math.max(vw, vh) * k);
+    return { w, h, tan, half: tan * Math.min(vw, vh) * k / h };   // half：畫面中央正方形的半邊（找腳只看這一塊）
+  };
+  const D = 4, C = new THREE.Vector3(0.39, 0.3, 0);
+  let poseOf = null, tracker = null, life = 0, busy = Promise.resolve();
+  function arDraw() {
+    const { w, h, tan } = view(), tx = tan * w / h;
+    camera.position.set(0, 0, 0); camera.fov = THREE.MathUtils.radToDeg(Math.atan(tan)) * 2; camera.updateProjectionMatrix();
+    const live = ar.mode === 0 && ar.feet.length > 0;
+    hand.visible = !live; feet.R.visible = feet.L.visible = false;
+    if (live) { ar.feet.forEach(f => { const g = feet[f.right ? 'R' : 'L']; g.visible = true; g.position.copy(f.t); g.quaternion.copy(f.q); }); return; }
+    const top = ar.mode === 0, size = top ? Math.min(2 * tan * D * 0.42 / 1.25, 2 * tx * D * 0.6 / 1.0) : Math.min(2 * tan * D * 0.5 / 1.2, 2 * tx * D * 0.78 / 1.2);
+    hand.position.set(ar.x, ar.y + tan * D * (h < 500 ? 0.22 : 0.06), -D); hand.rotation.z = ar.roll; hand.scale.setScalar(size * ar.s);
+    still.R.visible = ar.mode !== 2; still.L.visible = ar.mode !== 1;
+    [[still.R, 1], [still.L, -1]].forEach(([g, d]) => {
+      if (top) { g.quaternion.setFromRotationMatrix(poseOf(THREE, 0.5)); g.rotateY(-0.1 * d); }
+      else g.rotation.set(0.28, d > 0 ? 0 : Math.PI, 0, 'XYZ');
+      g.position.copy(C).applyQuaternion(g.quaternion).negate(); if (top) g.position.x += 0.28 * d; else g.position.y -= 0.2;
+    });
+  }
+  const pts = new Map(); let swipe = null;
+  const unit = () => 2 * D * view().tan / host.clientHeight;   // 1 像素＝幾個 3D 單位
+  const loose = () => ar.mode !== 0 || !ar.feet.length;         // 自動跟著腳的時候不用手動
+  el.addEventListener('pointerdown', e => {
+    if (!ar) return; pts.set(e.pointerId, [e.clientX, e.clientY]); el.setPointerCapture(e.pointerId);
+    swipe = pts.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp, ax: ar.x, ay: ar.y } : null;
+  });
   el.addEventListener('pointermove', e => {
     if (!ar || !pts.has(e.pointerId)) return;
-    const old = pts.get(e.pointerId), now = [e.clientX, e.clientY], u = unit();
+    const old = pts.get(e.pointerId), now = [e.clientX, e.clientY], u = unit(); pts.set(e.pointerId, now); if (!loose()) return;
     if (pts.size === 1) { ar.x += (now[0] - old[0]) * u; ar.y -= (now[1] - old[1]) * u; }
     else {
       const other = [...pts].find(([id]) => id !== e.pointerId)[1];
@@ -208,30 +245,48 @@ async function start(kind) {
       ar.roll += Math.atan2(Math.sin(r), Math.cos(r));
       ar.x += (now[0] - old[0]) * u / 2; ar.y -= (now[1] - old[1]) * u / 2;
     }
-    pts.set(e.pointerId, now); paint();
+    paint();
   });
-  ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, e => pts.delete(e.pointerId)));
-  el.addEventListener('wheel', e => { if (ar) { e.preventDefault(); ar.s = THREE.MathUtils.clamp(ar.s * Math.exp(-e.deltaY * 0.0012), 0.25, 4); paint(); } }, { passive: false });
-  const VIEWS = { side: [-0.35, 0.3, 0], top: [Math.PI / 2, 1.5, 0] };
-  let keep = null;
+  ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, e => {
+    pts.delete(e.pointerId); if (!ar || !swipe) return;
+    /* 在畫面上快速左右滑＝換下一款（跟 IG 一樣），慢慢拖＝移動襪子 */
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (t === 'pointerup' && e.timeStamp - swipe.t < 320 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.8) { ar.x = swipe.ax; ar.y = swipe.ay; ar.onSwipe(dx < 0 ? 1 : -1); paint(); }
+    swipe = null;
+  }));
+  el.addEventListener('wheel', e => { if (ar && loose()) { e.preventDefault(); ar.s = THREE.MathUtils.clamp(ar.s * Math.exp(-e.deltaY * 0.0012), 0.25, 4); paint(); } }, { passive: false });
   const tryon = {
-    enter(h) {
-      keep = { yaw, pitch }; spin = false; vel = 0; host = h; h.append(el); ro.observe(h); pts.clear();
-      socks[1].visible = shadow.visible = false; extras.forEach(l => (l.visible = false)); socks[0].position.z = 0;
-      ar = { x: 0, y: 0, s: 1, roll: 0 }; tryon.view('side'); fit();
+    async enter(h, video, { onSwipe, onState }) {
+      poseOf ||= (await import('./sock-track.js')).pose;
+      spin = false; vel = 0; host = h; h.append(el); ro.observe(h); pts.clear();
+      ar = { x: 0, y: 0, s: 1, roll: 0, mode: 0, feet: [], video, onSwipe, onState }; rig.visible = false; arRoot.visible = true; fit();
+    },
+    /* 相機開好之後才開始找腳；載入失敗就維持手動 */
+    track() {
+      const mine = ++life;
+      /* 一個接一個：上一次還沒關完就不開新的 */
+      busy = busy.catch(() => {}).then(async () => {
+        if (mine !== life || !ar) return;
+        const { startTracker } = await import('./sock-track.js');
+        const t = await startTracker({ THREE, video: ar.video, view: () => ar && view(), onFeet: f => {
+          if (!ar) return; const was = ar.feet.length; ar.feet = f; if (!!was !== !!f.length) ar.onState(f.length > 0); if (f.length || was) paint();
+        } });
+        if (mine !== life || !ar) await t.stop(); else tracker = t;
+      });
+      return busy;
     },
     leave() {
-      ar = null; ro.unobserve(host); host = stage; stage.append(el); ({ yaw, pitch } = keep);
-      socks[1].visible = shadow.visible = true; extras.forEach(l => (l.visible = true)); socks[0].position.z = 0.27; fit();
+      life++; const t = tracker; tracker = null; if (t) busy = t.stop(); ar = null; rig.visible = true; arRoot.visible = false;
+      ro.unobserve(host); host = stage; stage.append(el); fit();
     },
-    view(k) { [yaw, pitch] = VIEWS[k]; Object.assign(ar, { x: 0, y: k === 'top' ? -0.1 : 0.1, s: 1, roll: 0 }); paint(); },
-    turn(d) { yaw += d; paint(); },
-    zoom(k) { ar.s = THREE.MathUtils.clamp(ar.s * k, 0.25, 4); paint(); },
-    /* 背景（影片或照片，裁成跟畫面一樣）＋襪子 → 一張 JPG */
+    get mode() { return ar.mode; },
+    turn() { ar.mode = (ar.mode + 1) % 3; Object.assign(ar, { x: 0, y: 0, s: 1, roll: 0 }); paint(); return ar.mode; },
+    get found() { return ar.feet.length > 0; },
+    /* 相機畫面（裁成跟螢幕一樣）＋襪子 → 一張 JPG */
     shot(src) {
       const c = document.createElement('canvas'), W = c.width = el.width, H = c.height = el.height, x = c.getContext('2d');
-      const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight, k = Math.max(W / sw, H / sh);
-      x.drawImage(src, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k); draw(); x.drawImage(el, 0, 0);
+      const k = Math.max(W / src.videoWidth, H / src.videoHeight), sw = src.videoWidth * k, sh = src.videoHeight * k;
+      x.drawImage(src, (W - sw) / 2, (H - sh) / 2, sw, sh); draw(); x.drawImage(el, 0, 0);
       return new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
     },
   };
@@ -256,49 +311,66 @@ if (box && webglOK()) {
   tog.addEventListener('click', () => (box.classList.contains('is-3d') ? mode(false) : open('water')));
   box.querySelectorAll('[data-sock]').forEach(b => { b.disabled = false; b.addEventListener('click', () => open(b.dataset.sock)); });
 
-  /* 試穿視窗 */
+  /* 試穿相機 */
   const btn = document.querySelector('.mc-try'), dlg = document.querySelector('.mc-ar');
-  if (btn && dlg && dlg.showModal) {
-    const $ = q => dlg.querySelector(q), video = $('video'), photo = $('img'), view = $('.mc-ar-view'), msg = $('.mc-ar-msg');
-    let stream = null, on = false, url = '', token = 0;
-    const stop = () => { token++; stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; };
+  if (btn && dlg && dlg.showModal && navigator.mediaDevices?.getUserMedia) {
+    const $ = q => dlg.querySelector(q), video = $('video'), msg = $('.mc-ar-msg'), tip = $('.mc-ar-tip'), name = $('.mc-ar-name'), rail = $('.mc-ar-rail'), done = $('.mc-ar-done');
+    const items = [...rail.querySelectorAll('[data-try]')], TIPS = ['低頭拍腳，腳尖朝上', '把腳對進襪子裡', '把腳對進襪子裡'];
+    let stream = null, on = false, token = 0, cur = 'water', file = null, url = '';
     const say = t => { msg.textContent = t; msg.hidden = !t; };
-    const pick = k => dlg.querySelectorAll('[data-try]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.try === k)));
+    const hint = t => { if (!stream) t = ''; tip.textContent = t; tip.hidden = !t; };
+    const stop = () => { token++; stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; };
+    const again = () => { done.hidden = true; file = null; if (url) URL.revokeObjectURL(url); url = ''; };
+    async function choose(k) {
+      cur = k;
+      items.forEach(b => { const me = b.dataset.try === k; b.setAttribute('aria-pressed', String(me)); b.setAttribute('aria-label', me ? `拍照（${b.title}）` : b.title); if (me) name.textContent = b.title; });
+      if (on) await (await app).show(k);
+    }
+    const center = (b, smoothly) => rail.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - rail.clientWidth / 2, behavior: smoothly && !reduceMotion() ? 'smooth' : 'instant' });
+    const go = d => { const b = items[items.findIndex(i => i.dataset.try === cur) + d]; if (b) center(b, true); };
+    /* 滑到中間的那一款就是現在穿的 */
+    rail.addEventListener('scroll', () => {
+      const mid = rail.scrollLeft + rail.clientWidth / 2, off = b => Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid);
+      const b = items.reduce((a, c) => (off(c) < off(a) ? c : a)); if (b.dataset.try !== cur) choose(b.dataset.try);
+    }, { passive: true });
+    async function shoot() {
+      if (!on) return; if (!video.videoWidth) { say('請先允許使用相機。'); return; }
+      const blob = await (await app).tryon.shot(video); again();
+      file = new File([blob], '中壢教會紀念襪試穿.jpg', { type: 'image/jpeg' }); url = URL.createObjectURL(blob); $('.mc-ar-done img').src = url; done.hidden = false; $('.mc-ar-save').focus();
+    }
+    items.forEach(b => b.addEventListener('click', () => (b.dataset.try === cur ? shoot() : center(b, true))));
+    addEventListener('resize', () => { if (dlg.open) center(items.find(b => b.dataset.try === cur)); });
     async function camera() {
-      stop(); const mine = token; photo.hidden = true; video.hidden = false; say('正在開啟相機…');
+      stop(); const mine = token; say('正在開啟相機…');
       try {
-        const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } } });
-        if (mine !== token || !dlg.open) { s.getTracks().forEach(t => t.stop()); return; }
-        stream = s; video.srcObject = s; await video.play(); say('');
-      } catch (_) { if (mine === token) say('相機沒有開啟。請允許使用相機，或按「選照片」用一張腳的照片試穿。'); }
+        const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+        if (mine !== token || !dlg.open) { s.getTracks().forEach(t => t.stop()); return false; }
+        stream = s; video.srcObject = s; await video.play(); say(''); return true;
+      } catch (_) { if (mine === token) say('相機沒有開啟，請允許這個網站使用相機，再重新打開。'); return false; }
     }
     btn.hidden = false;
     btn.addEventListener('click', async () => {
       const now = box.querySelector('[data-sock][aria-pressed="true"]')?.dataset.sock || 'water';
-      dlg.showModal(); camera(); pick(now);
-      try { app ||= start(now); const a = await app; await a.show(now); if (dlg.open) { a.tryon.enter(view); on = true; } } catch (_) { app = null; say('3D 載入失敗，請關閉後再試一次。'); }
+      dlg.showModal(); hint(''); choose(now); center(items.find(b => b.dataset.try === now));
+      const ready = camera();
+      try {
+        app ||= start(now); const a = await app; await a.show(now); if (!dlg.open) return;
+        await a.tryon.enter(dlg.querySelector('.mc-ar-view'), video, { onSwipe: go, onState: f => { if (a.tryon.mode === 0) hint(f ? '' : TIPS[0]); } }); on = true;
+        if (cur !== now) a.show(cur);
+        if (await ready && dlg.open) { hint(TIPS[a.tryon.mode]); a.tryon.track().catch(() => { if (dlg.open) hint(TIPS[1]); }); }
+      } catch (_) { app = null; say('載入失敗，請關閉後再試一次。'); }
     });
     dlg.addEventListener('close', async () => {
-      stop(); say(''); if (url) URL.revokeObjectURL(url); url = ''; photo.hidden = true; photo.removeAttribute('src');
+      stop(); say(''); hint(''); again();
       if (on) { on = false; const a = await app; a.tryon.leave(); if (!box.classList.contains('is-3d')) mode(false); }
     });
     $('.mc-ar-x').addEventListener('click', () => dlg.close());
-    dlg.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', async () => { if (on) { await (await app).show(b.dataset.try); pick(b.dataset.try); } }));
-    dlg.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', async () => {
-      if (!on) return; const t = (await app).tryon;
-      ({ side: () => t.view('side'), top: () => t.view('top'), left: () => t.turn(-0.2), right: () => t.turn(0.2), big: () => t.zoom(1.08), small: () => t.zoom(1 / 1.08) })[b.dataset.act]();
-    }));
-    $('input').addEventListener('change', async e => {
-      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-      stop(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); photo.src = url;
-      try { await photo.decode(); video.hidden = true; photo.hidden = false; say(''); } catch (_) { say('這張照片打不開，請換一張。'); }
-    });
-    $('.mc-ar-shot').addEventListener('click', async () => {
-      const src = photo.hidden ? video : photo; if (!on) return;
-      if (!(src.videoWidth || src.naturalWidth)) { say('請先開啟相機，或按「選照片」。'); return; }
-      const blob = await (await app).tryon.shot(src), file = new File([blob], '中壢教會紀念襪試穿.jpg', { type: 'image/jpeg' });
+    $('.mc-ar-turn').addEventListener('click', async () => { if (!on) return; const t = (await app).tryon, m = t.turn(); hint(m === 0 && t.found ? '' : TIPS[m]); });
+    $('.mc-ar-again').addEventListener('click', again);
+    $('.mc-ar-save').addEventListener('click', async () => {
+      if (!file) return;
       if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ files: [file] }); } catch (_) { /* 使用者取消 */ } return; }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
     });
   }
 }

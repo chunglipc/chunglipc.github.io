@@ -3020,7 +3020,7 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
 
 /* ---------- 手機選單：分類區塊橘白相間，標題加大 ---------- */
 @media (max-width: 900px) {
-  .menu-open .nav-links > li { --g: 199,74,10; --gt: #b03f06; border: 0; border-radius: 14px; background: rgba(var(--g), .1); margin-top: 8px; padding: 2px 14px; }
+  .menu-open .nav-links > li { --g: 199,74,10; --gt: #b03f06; border: 0; border-radius: 14px; background: rgba(var(--g), .055); margin-top: 8px; padding: 2px 14px; }
   .menu-open .nav-links > li.has-sub { padding: 10px 14px 4px; }
   .menu-open .nav-links > li:is(:nth-child(3), :last-child) { background: none; }   /* 由上到下相間：最新消息橘、奉獻底色、認識我們橘、聚會底色、講道與資源橘 */
   .menu-open .nav-links > li:first-child { order: -2; }
@@ -3141,7 +3141,9 @@ html.a11y-contrast .nc-pause { display: none; }
 .mc-photo figcaption button[aria-pressed="true"] { background: #ffe0c6; color: #a33a05; }
 html.a11y-motion .mc-stage canvas { transition: none; }
 .mc-buy a { white-space: nowrap; }
-.mc-try { font: inherit; font-weight: 800; cursor: pointer; }
+.mc-try { display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #c9480a; color: #fff; cursor: pointer; }
+.mc-try:hover { background: #a83a05; }
+.mc-try svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .mc-try[hidden] { display: none; }
 /* 紀念襪試穿視窗（全螢幕） */
 .mc-ar { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #1b1512; color: #fff; overflow: hidden; }
@@ -3149,19 +3151,30 @@ html.a11y-motion .mc-stage canvas { transition: none; }
 .mc-ar-view > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .mc-ar [hidden] { display: none; }
 .mc-ar canvas { touch-action: none; cursor: move; }
-.mc-ar .mc-ar-msg { inset: 34% 24px auto; width: auto; height: auto; margin: 0 auto; max-width: 420px; padding: 16px 20px; border-radius: 16px; background: rgba(0,0,0,.72); font-size: 17px; line-height: 1.7; text-align: center; z-index: 2; pointer-events: none; }
+.mc-ar .mc-ar-msg { position: absolute; inset: 34% 24px auto; width: auto; height: auto; margin: 0 auto; max-width: 420px; padding: 16px 20px; border-radius: 16px; background: rgba(0,0,0,.72); font-size: 17px; line-height: 1.7; text-align: center; z-index: 2; pointer-events: none; }
 .mc-ar-x { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 3; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }
 .mc-ar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.mc-ar-tip { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 12px; right: 72px; z-index: 2; margin: 0; padding: 10px 16px; border-radius: 22px; background: rgba(0,0,0,.6); font-size: 15px; line-height: 1.5; width: fit-content; pointer-events: none; }
-.mc-ar-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; gap: 8px; max-width: 520px; margin: 0 auto; padding: 12px 12px max(14px, env(safe-area-inset-bottom)); }
-.mc-ar-row { display: flex; gap: 6px; justify-content: center; }
-.mc-ar-row > * { flex: 1 1 0; min-width: 0; min-height: 46px; display: grid; place-items: center; padding: 0 4px; border: 0; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font: inherit; font-weight: 800; font-size: 15px; white-space: nowrap; cursor: pointer; }
-.mc-ar-row [data-try="water"] { flex-grow: 1.35; }
-.mc-ar-row [aria-pressed="true"] { background: #fff; color: #a33a05; }
-.mc-ar-shot { background: #c9480a; flex-grow: 2; font-size: 18px; }
-.mc-ar-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.mc-ar-file:focus-within { outline: 3px solid #ffd873; outline-offset: 2px; }
-@media (orientation: landscape) and (max-height: 500px) { .mc-ar-bar { left: auto; width: 330px; margin: 0; } }
+.mc-ar-tip { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 64px; right: 64px; z-index: 2; margin: 0 auto; padding: 10px 14px; border-radius: 22px; background: rgba(0,0,0,.6); font-size: clamp(15px, 4.3vw, 17px); white-space: nowrap; font-weight: 800; line-height: 1.5; width: fit-content; text-align: center; pointer-events: none; }
+.mc-ar-x { right: auto; left: 12px; }
+.mc-ar-turn { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 3; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }
+/* 下面一排圓圈：滑到白圈裡的就是現在穿的，再按一下拍照 */
+.mc-ar-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 30px 0 max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,.5)); pointer-events: none; }
+.mc-ar-bar::after { content: ""; position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); width: 92px; height: 92px; margin-left: -46px; box-sizing: border-box; border: 6px solid #fff; border-radius: 50%; box-shadow: 0 2px 12px rgba(0,0,0,.35); }
+.mc-ar-name { margin: 0 0 10px; text-align: center; font-size: 20px; font-weight: 900; line-height: 1.4; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.mc-ar-rail { position: relative; display: flex; align-items: center; gap: 20px; height: 92px; padding: 0 calc(50% - 36px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; pointer-events: auto; }
+.mc-ar-rail::-webkit-scrollbar { display: none; }
+.mc-ar-rail button { flex: none; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; scroll-snap-align: center; cursor: pointer; background: #f8f4eb no-repeat; transform: scale(.8); transition: transform .2s; }
+.mc-ar-rail button[aria-pressed="true"] { transform: none; }
+.mc-ar[open] [data-try="fish"] { background-image: url(../media/merch/sock-fish.webp); background-size: 270px auto; background-position: -36px -18px; }
+.mc-ar[open] [data-try="sheep"] { background-image: url(../media/merch/sock-sheep.webp); background-size: 220px auto; background-position: -127px -5px; }
+.mc-ar[open] [data-try="water"] { background-image: url(../media/merch/sock-water.webp); background-size: 130px auto; background-position: -29px -12px; }
+.mc-ar-rail button:focus-visible { outline: 4px solid #ffd873; outline-offset: 3px; }
+.mc-ar-done { position: absolute; inset: 0; z-index: 4; background: #1b1512; }
+.mc-ar-done img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.mc-ar-done div { position: absolute; left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 12px; padding: 0 16px; }
+.mc-ar-done button { min-height: 52px; padding: 0 26px; border: 0; border-radius: 999px; background: #fff; color: #2b211b; font: inherit; font-weight: 800; font-size: 18px; white-space: nowrap; cursor: pointer; }
+.mc-ar-done .mc-ar-save { background: #c9480a; color: #fff; }
+html.a11y-motion .mc-ar-rail button { transition: none; }
 
 /* 電腦版「奉獻」只留右上角按鈕，中間選單不重複；手機選單照樣顯示 */
 @media (min-width: 901px) { .nav-links > .nav-dup { display: none; } }
