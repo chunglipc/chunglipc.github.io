@@ -32,10 +32,19 @@
 <body>
 
 <section class="page-hero sky fund-hero">
+  <div class="nc-slides" aria-hidden="true">
+    <picture class="on"><source media="(max-width: 700px)" srcset="media/newchurch-slides/01-m.webp"><img src="media/newchurch-slides/01.webp" alt="" width="1600" height="900" decoding="async" fetchpriority="high"></picture>
+    <picture class=""><source media="(max-width: 700px)" data-srcset="media/newchurch-slides/02-m.webp"><img data-src="media/newchurch-slides/02.webp" alt="" width="1600" height="900" decoding="async"></picture>
+    <picture class=""><source media="(max-width: 700px)" data-srcset="media/newchurch-slides/03-m.webp"><img data-src="media/newchurch-slides/03.webp" alt="" width="1600" height="900" decoding="async"></picture>
+    <picture class=""><source media="(max-width: 700px)" data-srcset="media/newchurch-slides/04-m.webp"><img data-src="media/newchurch-slides/04.webp" alt="" width="1600" height="900" decoding="async"></picture>
+    <picture class=""><source media="(max-width: 700px)" data-srcset="media/newchurch-slides/05-m.webp"><img data-src="media/newchurch-slides/05.webp" alt="" width="1600" height="900" decoding="async"></picture>
+    <picture class=""><source media="(max-width: 700px)" data-srcset="media/newchurch-slides/06-m.webp"><img data-src="media/newchurch-slides/06.webp" alt="" width="1600" height="900" decoding="async"></picture>
+  </div>
+  <button type="button" class="nc-pause" aria-pressed="false" aria-label="暫停新堂圖片輪播" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M9 6l9 6-9 6z"/></svg><span>新堂設計示意圖</span></button>
   <div class="wrap">
     <p class="eyebrow">THE NEXT 140 YEARS</p>
     <p class="display" style="margin-top:14px">Together We Build, Together We Bless</p>
-    <h1 class="zh-heavy">同心建造<br>代代蒙福</h1>
+    <h1 class="zh-heavy"><span class="keep">同心建造，</span><span class="keep">代代蒙福</span></h1>
     <p class="lead">「建造神的教會，從禱告開始。」在設教 140 週年，我們拆除陪伴了半世紀的 1974 年禮拜堂，在原址為下一代建造新的教會大樓。</p>
     <div class="chips">
       <span class="chip on">禱告</span><span class="chip">奉獻</span><span class="chip">參與</span>
@@ -589,6 +598,7 @@
 })();
 </script>
 <script src="js/main.js"></script>
+<script src="js/rebuild-slides.js" defer></script>
 <script type="module" src="js/newchurch3d.js"></script>
 </body>
 <!--
