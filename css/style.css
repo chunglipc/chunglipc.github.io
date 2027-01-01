@@ -3019,12 +3019,12 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
 
 /* ---------- 手機選單：每個分類一個顏色的區塊，標題加大 ---------- */
 @media (max-width: 900px) {
-  .menu-open .nav-links > li { --g: 199,74,10; --gt: #b03f06; border-top: 0; border-radius: 14px; background: rgba(var(--g), .12); margin-top: 8px; padding: 2px 14px; }
+  .menu-open .nav-links > li { --g: 199,74,10; --gt: #b03f06; border-top: 0; border-radius: 14px; background: rgba(var(--g), .06); margin-top: 8px; padding: 2px 14px; }
   .menu-open .nav-links > li.has-sub { padding: 10px 14px 4px; }
   .menu-open .nav-links > li:nth-child(3) { --g: 20,130,235; --gt: #1d5a8c; }
   .menu-open .nav-links > li:nth-child(4) { --g: 60,160,70; --gt: #24663c; }
   .menu-open .nav-links > li:not(.has-sub) { background: none; border: 1.5px solid rgba(46,38,34,.16); }
-  .menu-open .nav-links > li:last-child:not(.has-sub) { background: #fff0b3; border-color: #ecd27a; }
+  .menu-open .nav-links > li:last-child:not(.has-sub) { background: #fff7d9; border-color: #f0e2b0; }
   .menu-open .nav-links > li:not(.has-sub) > a { font-weight: 800; }
   .nav-group { display: flex; align-items: center; gap: 8px; padding: 0 0 2px; font-size: 1.0625rem; font-weight: 900; letter-spacing: .04em; line-height: 1.4; color: var(--gt); }
   .nav-group::before { content: ""; flex: none; width: 5px; height: 1.05em; border-radius: 3px; background: rgb(var(--g)); }
