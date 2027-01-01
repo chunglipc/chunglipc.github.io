@@ -3021,11 +3021,9 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
 @media (max-width: 900px) {
   .menu-open .nav-links > li { --g: 199,74,10; --gt: #b03f06; border: 1.5px solid rgba(var(--g), .16); border-radius: 14px; background: rgba(var(--g), .08); margin-top: 8px; padding: 2px 14px; }
   .menu-open .nav-links > li.has-sub { padding: 10px 14px 4px; }
-  .menu-open .nav-links > li:nth-child(3) { background: #fff; }   /* 橘白相間 */
-  .menu-open .nav-links > li:not(.has-sub) { background: #fff; }
+  .menu-open .nav-links > li:is(:nth-child(3), :last-child) { background: #fff; }   /* 由上到下橘白相間：最新消息橘、奉獻白、認識我們橘、聚會白、講道與資源橘 */
   .menu-open .nav-links > li:first-child { order: -2; }
   .menu-open .nav-links > li:last-child { order: -1; }   /* 奉獻放在最新消息下面，不用往下滑 */
-  .menu-open .nav-links > li:last-child:not(.has-sub) { background: #fff7d9; border-color: #f0e2b0; }
   .menu-open .nav-links > li:not(.has-sub) > a { font-weight: 800; }
   .nav-group { display: flex; align-items: center; gap: 8px; padding: 0 0 2px; font-size: 1.0625rem; font-weight: 900; letter-spacing: .04em; line-height: 1.4; color: var(--gt); }
   .nav-group::before { content: ""; flex: none; width: 5px; height: 1.05em; border-radius: 3px; background: rgb(var(--g)); }
