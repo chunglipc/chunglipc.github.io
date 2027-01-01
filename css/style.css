@@ -2489,6 +2489,9 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 .sun-times { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; max-width: 440px; }
 .sun-times b { display: block; font-family: Inter, sans-serif; font-weight: 800; font-size: clamp(34px, 5vw, 60px); line-height: 1.05; letter-spacing: -.03em; }
 .sun-times span { display: block; margin-top: 4px; font-weight: 900; font-size: 1.125rem; }
+/* 兩堂禮拜各一個顏色：台語橘、華語藍 */
+.sun-times p { color: var(--red-ink); }
+.sun-times p + p { color: #1d5d9b; }
 .tilt-row.pastors { grid-template-columns: repeat(2, 1fr); max-width: 860px; margin: 0 auto; }
 .info-rows { grid-template-columns: 1fr 1fr; gap: 16px; }
 .share-at { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 16px; }
@@ -2752,6 +2755,12 @@ html.a11y-motion .site-header .nav-mega, html.a11y-motion .site-header .nav-mega
 .ad-row > b .ic2 { width: 1.3em; height: 1.3em; vertical-align: 0; }
 .slot .t .ic2 { width: .62em; height: .62em; margin-right: .25em; vertical-align: .02em; opacity: .55; }
 .slot .w .ic2 { width: 1.05em; height: 1.05em; margin-right: .2em; vertical-align: -.18em; opacity: .7; }
+/* 聚會名稱和地點同一行（窄螢幕本來就是整列一行） */
+@media (min-width: 701px) {
+  .slot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .slot .t { flex: 0 0 100%; }
+  .slot .n, .slot .w { white-space: nowrap; }
+}
 .rm-legend .rm-p b .ic2 { width: 16px; height: 16px; }
 .rm-legend .rm-p b { display: inline-flex; align-items: center; gap: 4px; }
 
