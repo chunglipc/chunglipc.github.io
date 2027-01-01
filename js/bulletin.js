@@ -673,8 +673,8 @@
     lt.textContent = '';
     const parts = [latest.title, latest.speaker].filter(Boolean);
     parts.forEach((t, i) => {             // 「・」放在前一段尾，換行時不會出現在行首
-      const s = document.createElement('span'); s.className = 'keep';
-      s.textContent = t + (i < parts.length - 1 ? '・' : ''); lt.append(s);
+      const s = document.createElement('span'); s.className = t === latest.title ? 'keep bk-latest-name' : 'keep';
+      s.textContent = t; if (i < parts.length - 1) { const d = document.createElement('i'); d.textContent = '・'; s.append(d); } lt.append(s);
     });
     lb.hidden = false;
     document.getElementById('bk-latest-btn').addEventListener('click', () => {

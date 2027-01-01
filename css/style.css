@@ -1662,6 +1662,8 @@ html.a11y-size-1 .hero3d-intro { zoom: 1.12; }
 .bk-latest-t { font-size: 18px; line-height: 1.5; margin-top: 2px; }
 .bk-latest-t b { font-family: "Inter", sans-serif; font-weight: 600; margin-right: 10px; }
 .bk-latest-t span { font-weight: 700; }
+.bk-latest-t i { font-style: normal; color: var(--ink); }
+.bk-latest-t .bk-latest-name { color: var(--red-ink); }
 .bk-latest .btn { flex: none; min-height: 48px; font: inherit; font-weight: 700; cursor: pointer; }
 @media (max-width: 600px) { .bk-latest .btn { width: 100%; justify-content: center; } }
 
@@ -3155,6 +3157,16 @@ html.a11y-motion .mc-stage canvas { transition: none; }
 .mc-ar-tip { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 64px; right: 64px; z-index: 2; margin: 0 auto; padding: 10px 14px; border-radius: 22px; background: rgba(0,0,0,.6); font-size: clamp(15px, 4.3vw, 17px); white-space: nowrap; font-weight: 800; line-height: 1.5; width: fit-content; text-align: center; pointer-events: none; }
 .mc-ar-x { right: auto; left: 12px; }
 .mc-ar-turn { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 3; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }
+/* 左側的直式滑桿：襪子大小（往上變大） */
+.mc-ar-size { position: absolute; left: 8px; top: calc(50% - 130px); z-index: 2; width: 48px; height: 200px; }
+.mc-ar .mc-ar-size svg { position: absolute; left: 12px; top: 0; width: 24px; height: 200px; fill: rgba(255,255,255,.62); stroke: none; filter: drop-shadow(0 1px 4px rgba(0,0,0,.5)); }
+.mc-ar-size input { position: absolute; left: 50%; top: 50%; width: 200px; height: 48px; margin: -24px 0 0 -100px; transform: rotate(-90deg); -webkit-appearance: none; appearance: none; background: none; cursor: pointer; touch-action: none; }
+.mc-ar-size input::-webkit-slider-runnable-track { height: 48px; background: none; }
+.mc-ar-size input::-moz-range-track { height: 48px; background: none; }
+.mc-ar-size input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: 9px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.mc-ar-size input::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.mc-ar-size input:focus-visible { outline: 3px solid #ffd873; outline-offset: -6px; border-radius: 24px; }
+@media (max-height: 500px) { .mc-ar-size { top: 72px; } }
 /* 下面一排圓圈：滑到白圈裡的就是現在穿的，再按一下拍照 */
 .mc-ar-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 30px 0 max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,.5)); pointer-events: none; }
 .mc-ar-bar::after { content: ""; position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); width: 92px; height: 92px; margin-left: -46px; box-sizing: border-box; border: 6px solid #fff; border-radius: 50%; box-shadow: 0 2px 12px rgba(0,0,0,.35); }

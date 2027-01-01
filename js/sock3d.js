@@ -203,6 +203,8 @@ async function start(kind) {
   };
   const feet = { R: wear(true), L: wear(false) }, still = { R: wear(true), L: wear(false) };
   Object.values(feet).forEach(f => { f.visible = false; arRoot.add(f); }); hand.add(still.R, still.L);
+  let fitK = 1;   // 使用者調的襪子大小（滑桿或雙指縮放），換款、換角度、認到腳都沿用
+  const setFit = k => { fitK = THREE.MathUtils.clamp(k, 0.6, 1.7); ar?.onSize(fitK); paint(); };
   const view = () => {
     /* 手機主鏡頭長邊視角約 65 度；畫面裁成跟螢幕一樣，換算出直向視角 */
     const w = host.clientWidth, h = host.clientHeight, vw = ar.video.videoWidth || 720, vh = ar.video.videoHeight || 1280, k = Math.max(w / vw, h / vh);
@@ -216,9 +218,9 @@ async function start(kind) {
     camera.position.set(0, 0, 0); camera.fov = THREE.MathUtils.radToDeg(Math.atan(tan)) * 2; camera.updateProjectionMatrix();
     const live = ar.mode === 0 && ar.feet.length > 0;
     hand.visible = !live; feet.R.visible = feet.L.visible = false;
-    if (live) { ar.feet.forEach(f => { const g = feet[f.right ? 'R' : 'L']; g.visible = true; g.position.copy(f.t); g.quaternion.copy(f.q); }); return; }
+    if (live) { ar.feet.forEach(f => { const g = feet[f.right ? 'R' : 'L']; g.visible = true; g.quaternion.copy(f.q); g.scale.setScalar(fitK); g.position.copy(C).multiplyScalar(1 - fitK).applyQuaternion(f.q).add(f.t); }); return; }   // 從腳的中間放大縮小
     const top = ar.mode === 0, size = top ? Math.min(2 * tan * D * 0.42 / 1.25, 2 * tx * D * 0.6 / 1.0) : Math.min(2 * tan * D * 0.5 / 1.2, 2 * tx * D * 0.78 / 1.2);
-    hand.position.set(ar.x, ar.y + tan * D * (h < 500 ? 0.22 : 0.06), -D); hand.rotation.z = ar.roll; hand.scale.setScalar(size * ar.s);
+    hand.position.set(ar.x, ar.y + tan * D * (h < 500 ? 0.22 : 0.06), -D); hand.rotation.z = ar.roll; hand.scale.setScalar(size * fitK);
     still.R.visible = ar.mode !== 2; still.L.visible = ar.mode !== 1;
     [[still.R, 1], [still.L, -1]].forEach(([g, d]) => {
       if (top) { g.quaternion.setFromRotationMatrix(poseOf(THREE, 0.5)); g.rotateY(-0.1 * d); }
@@ -235,13 +237,13 @@ async function start(kind) {
   });
   el.addEventListener('pointermove', e => {
     if (!ar || !pts.has(e.pointerId)) return;
-    const old = pts.get(e.pointerId), now = [e.clientX, e.clientY], u = unit(); pts.set(e.pointerId, now); if (!loose()) return;
-    if (pts.size === 1) { ar.x += (now[0] - old[0]) * u; ar.y -= (now[1] - old[1]) * u; }
+    const old = pts.get(e.pointerId), now = [e.clientX, e.clientY], u = unit(); pts.set(e.pointerId, now);
+    if (pts.size === 1) { if (!loose()) return; ar.x += (now[0] - old[0]) * u; ar.y -= (now[1] - old[1]) * u; }
     else {
       const other = [...pts].find(([id]) => id !== e.pointerId)[1];
       const a = [old[0] - other[0], old[1] - other[1]], b = [now[0] - other[0], now[1] - other[1]];
       const k = Math.hypot(...b) / Math.max(20, Math.hypot(...a)), r = Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]);
-      ar.s = THREE.MathUtils.clamp(ar.s * k, 0.25, 4);
+      setFit(fitK * k); if (!loose()) return;   // 自動跟著腳時，雙指只調大小
       ar.roll += Math.atan2(Math.sin(r), Math.cos(r));
       ar.x += (now[0] - old[0]) * u / 2; ar.y -= (now[1] - old[1]) * u / 2;
     }
@@ -254,12 +256,12 @@ async function start(kind) {
     if (t === 'pointerup' && e.timeStamp - swipe.t < 320 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.8) { ar.x = swipe.ax; ar.y = swipe.ay; ar.onSwipe(dx < 0 ? 1 : -1); paint(); }
     swipe = null;
   }));
-  el.addEventListener('wheel', e => { if (ar && loose()) { e.preventDefault(); ar.s = THREE.MathUtils.clamp(ar.s * Math.exp(-e.deltaY * 0.0012), 0.25, 4); paint(); } }, { passive: false });
+  el.addEventListener('wheel', e => { if (ar) { e.preventDefault(); setFit(fitK * Math.exp(-e.deltaY * 0.0012)); } }, { passive: false });
   const tryon = {
-    async enter(h, video, { onSwipe, onState }) {
+    async enter(h, video, { onSwipe, onState, onSize }) {
       poseOf ||= (await import('./sock-track.js')).pose;
       spin = false; vel = 0; host = h; h.append(el); ro.observe(h); pts.clear();
-      ar = { x: 0, y: 0, s: 1, roll: 0, mode: 0, feet: [], video, onSwipe, onState }; rig.visible = false; arRoot.visible = true; fit();
+      ar = { x: 0, y: 0, roll: 0, mode: 0, feet: [], video, onSwipe, onState, onSize }; setFit(1); rig.visible = false; arRoot.visible = true; fit();
     },
     /* 相機開好之後才開始找腳；載入失敗就維持手動 */
     track() {
@@ -280,7 +282,8 @@ async function start(kind) {
       ro.unobserve(host); host = stage; stage.append(el); fit();
     },
     get mode() { return ar.mode; },
-    turn() { ar.mode = (ar.mode + 1) % 3; Object.assign(ar, { x: 0, y: 0, s: 1, roll: 0 }); paint(); return ar.mode; },
+    turn() { ar.mode = (ar.mode + 1) % 3; Object.assign(ar, { x: 0, y: 0, roll: 0 }); paint(); return ar.mode; },
+    size: setFit,
     get found() { return ar.feet.length > 0; },
     /* 相機畫面（裁成跟螢幕一樣）＋襪子 → 一張 JPG */
     shot(src) {
@@ -314,8 +317,8 @@ if (box && webglOK()) {
   /* 試穿相機 */
   const btn = document.querySelector('.mc-try'), dlg = document.querySelector('.mc-ar');
   if (btn && dlg && dlg.showModal && navigator.mediaDevices?.getUserMedia) {
-    const $ = q => dlg.querySelector(q), video = $('video'), msg = $('.mc-ar-msg'), tip = $('.mc-ar-tip'), name = $('.mc-ar-name'), rail = $('.mc-ar-rail'), done = $('.mc-ar-done');
-    const items = [...rail.querySelectorAll('[data-try]')], TIPS = ['低頭拍腳，腳尖朝上', '把腳對進襪子裡', '把腳對進襪子裡'];
+    const $ = q => dlg.querySelector(q), video = $('video'), msg = $('.mc-ar-msg'), tip = $('.mc-ar-tip'), name = $('.mc-ar-name'), rail = $('.mc-ar-rail'), done = $('.mc-ar-done'), size = $('.mc-ar-size input');
+    const items = [...rail.querySelectorAll('[data-try]')], TIPS = ['低頭拍腳，兩腳分開', '把腳對進襪子裡', '把腳對進襪子裡'];
     let stream = null, on = false, token = 0, cur = 'water', file = null, url = '';
     const say = t => { msg.textContent = t; msg.hidden = !t; };
     const hint = t => { if (!stream) t = ''; tip.textContent = t; tip.hidden = !t; };
@@ -336,7 +339,7 @@ if (box && webglOK()) {
     async function shoot() {
       if (!on) return; if (!video.videoWidth) { say('請先允許使用相機。'); return; }
       const blob = await (await app).tryon.shot(video); again();
-      file = new File([blob], '中壢教會紀念襪試穿.jpg', { type: 'image/jpeg' }); url = URL.createObjectURL(blob); $('.mc-ar-done img').src = url; done.hidden = false; $('.mc-ar-save').focus();
+      file = new File([blob], '中壢教會紀念襪試穿.jpg', { type: 'image/jpeg' }); url = URL.createObjectURL(blob); const im = $('.mc-ar-done img'); im.src = url; await im.decode().catch(() => {}); if (!file) return; done.hidden = false; $('.mc-ar-save').focus();
     }
     items.forEach(b => b.addEventListener('click', () => (b.dataset.try === cur ? shoot() : center(b, true))));
     addEventListener('resize', () => { if (dlg.open) center(items.find(b => b.dataset.try === cur)); });
@@ -355,7 +358,7 @@ if (box && webglOK()) {
       const ready = camera();
       try {
         app ||= start(now); const a = await app; await a.show(now); if (!dlg.open) return;
-        await a.tryon.enter(dlg.querySelector('.mc-ar-view'), video, { onSwipe: go, onState: f => { if (a.tryon.mode === 0) hint(f ? '' : TIPS[0]); } }); on = true;
+        await a.tryon.enter(dlg.querySelector('.mc-ar-view'), video, { onSwipe: go, onState: f => { if (a.tryon.mode === 0) hint(f ? '' : TIPS[0]); }, onSize: k => { size.value = Math.round(k * 100); } }); on = true;
         if (cur !== now) a.show(cur);
         if (await ready && dlg.open) { hint(TIPS[a.tryon.mode]); a.tryon.track().catch(() => { if (dlg.open) hint(TIPS[1]); }); }
       } catch (_) { app = null; say('載入失敗，請關閉後再試一次。'); }
@@ -364,6 +367,7 @@ if (box && webglOK()) {
       stop(); say(''); hint(''); again();
       if (on) { on = false; const a = await app; a.tryon.leave(); if (!box.classList.contains('is-3d')) mode(false); }
     });
+    size.addEventListener('input', async () => { if (on) (await app).tryon.size(size.value / 100); });
     $('.mc-ar-x').addEventListener('click', () => dlg.close());
     $('.mc-ar-turn').addEventListener('click', async () => { if (!on) return; const t = (await app).tryon, m = t.turn(); hint(m === 0 && t.found ? '' : TIPS[m]); });
     $('.mc-ar-again').addEventListener('click', again);

@@ -1,15 +1,15 @@
 /* 紀念襪試穿：從鏡頭畫面找到腳，算出腳的位置和角度（全部在使用者自己的裝置上算，不上傳畫面）
-   找腳用 WebAR.rocks.hand（MIT 授權，js/webar/LICENSE），只認得「從上往下拍、腳尖朝畫面上方」的腳 */
+   找腳用 WebAR.rocks.hand（MIT 授權，js/webar/LICENSE），光腳、穿襪子、穿鞋都可以，
+   但只認得「從上往下拍、腳尖朝畫面上方」的腳 */
 /* 模型認的 9 個點（腳踝前後內外、腳跟內外、三個腳趾根部），換成 sock3d.js 襪子的座標：x 腳尖、y 往上、z 右腳外側 */
-const P = [[-0.003, -0.483, 0.071], [0.155, -0.349, 0.077], [-0.100, -0.271, 0.197], [0.009, -0.114, 0.210], [0.060, -0.496, -0.146], [-0.079, -0.438, -0.144], [0.161, 0.246, -0.109], [0.036, 0.286, -0.060], [-0.124, 0.327, -0.057]]
-  .map(([x, y, z]) => [y * 1.06 + 0.318, z * 1.06 + 0.24, x * 1.06]);
+const toSock = ([x, y, z]) => [y * 1.06 + 0.318, z * 1.06 + 0.24, x * 1.06];
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 
 export async function startTracker({ THREE, video, view, onFeet }) {
   if (!window.WEBARROCKSHAND) await script('js/webar/WebARRocksHand.js');
   const W = window.WEBARROCKSHAND, canvas = document.createElement('canvas');
   canvas.width = canvas.height = 640;   // 只看鏡頭畫面正中央的正方形：瘦長畫面整張找會常常找不到
-  const pts = { true: P.map(p => new THREE.Vector3(...p)), false: P.map(([x, y, z]) => new THREE.Vector3(x, y, -z)) };
+  let pts = null;
   const v = new THREE.Vector3(), dq = new THREE.Quaternion();
 
   /* 9 個點在畫面上的位置 → 腳在鏡頭前的位置與方向（逐步逼近，讓誤差最小） */
@@ -32,8 +32,8 @@ export async function startTracker({ THREE, video, view, onFeet }) {
     }
     return { q, t, e };
   }
-  /* 腳太大或太小都認不到，所以沒認到時輪流換搜尋框的大小 */
-  const SCAN = [[0.5, 2], [0.3, 1], [0.8, 2]]; let turn = 0, since = 0;
+  /* 腳太大或太小都認不到，所以沒認到時輪流換搜尋框的大小；先找小的，兩腳併攏才不會被當成一隻大腳 */
+  const SCAN = [[0.5, 1], [0.35, 1], [0.7, 1], [0.8, 2]]; let turn = 0, since = 0;
   const mean = (a, k) => a.reduce((s, p) => s + p[k], 0) / a.length;
   const slots = [0, 1].map(() => ({ ok: 0, miss: 0, side: null, q: null, t: null }));
   function foot(s, d, view) {
@@ -64,15 +64,19 @@ export async function startTracker({ THREE, video, view, onFeet }) {
     s.q.slerp(good.q, k); s.t.lerp(good.t, k);
   }
   await new Promise((ok, no) => W.init({
-    canvas, NNsPaths: ['js/webar/NN_BAREFOOT_3.json'], maxHandsDetected: 2, freeZRot: false, videoSettings: { videoElement: video },
-    scanSettings: { threshold: 0.6, multiDetectionSearchSlotsRate: 0.5, multiDetectionMaxOverlap: 0.3, multiDetectionOverlapScaleXY: [0.5, 1], multiDetectionEqualizeSearchSlotScale: true, multiDetectionForceSearchOnOtherSide: true, multiDetectionForceChirality: 1, disableIsRightHandNNEval: true, overlapFactors: [1, 1, 1], translationScalingFactors: [0.3, 0.3, 1], nScaleLevels: 2, scale0Factor: 0.5 },
+    canvas, NNsPaths: ['js/webar/NN_FOOT_23.json'], maxHandsDetected: 2, freeZRot: false, videoSettings: { videoElement: video },
+    scanSettings: { threshold: 0.75, multiDetectionSearchSlotsRate: 0.5, multiDetectionMaxOverlap: 0.3, multiDetectionOverlapScaleXY: [0.5, 1], multiDetectionEqualizeSearchSlotScale: true, multiDetectionForceSearchOnOtherSide: true, multiDetectionForceChirality: 1, disableIsRightHandNNEval: true, overlapFactors: [1, 1, 1], translationScalingFactors: [0.3, 0.3, 1], nScaleLevels: SCAN[0][1], scale0Factor: SCAN[0][0] },
     stabilizationSettings: { NNSwitchMask: { isRightHand: false, isFlipped: false } },
-    callbackReady: e => (e ? no(new Error(e)) : ok()),
+    callbackReady: e => {
+      if (e) { no(new Error(e)); return; }
+      const P = W.get_LM().map(l => toSock(l.position));
+      pts = { true: P.map(p => new THREE.Vector3(...p)), false: P.map(([x, y, z]) => new THREE.Vector3(x, y, -z)) }; ok();
+    },
     callbackTrack: a => {
-      const now = view(); if (!now) return; [].concat(a).forEach((d, i) => foot(slots[i], d, now));
+      const now = pts && view(); if (!now) return; [].concat(a).forEach((d, i) => foot(slots[i], d, now));
       const t = performance.now();
       if ([].concat(a).some(d => d.isDetected)) since = t;
-      else if (t - since > 700) { since = t; turn = (turn + 1) % SCAN.length; W.set_scanSettings({ scale0Factor: SCAN[turn][0], nScaleLevels: SCAN[turn][1] }); }
+      else if (t - since > 600) { since = t; turn = (turn + 1) % SCAN.length; W.set_scanSettings({ scale0Factor: SCAN[turn][0], nScaleLevels: SCAN[turn][1] }); }
       const feet = slots.filter(s => s.ok > 5 && s.q).sort((x, y) => y.p - x.p);
       onFeet(feet.filter((s, i) => feet.findIndex(o => o.side === s.side) === i).map(s => ({ right: s.side, q: s.q, t: s.t })));
     },
