@@ -1664,8 +1664,6 @@ html.a11y-size-1 .hero3d-intro { zoom: 1.12; }
 .bk-latest-t span { font-weight: 700; }
 .bk-latest .btn { flex: none; min-height: 48px; font: inherit; font-weight: 700; cursor: pointer; }
 @media (max-width: 600px) { .bk-latest .btn { width: 100%; justify-content: center; } }
-.bk-skip-note { font-size: 13.5px; color: var(--ink-soft); margin-top: 8px; line-height: 1.5; text-align: center; }
-.bk-skip-note[hidden] { display: none; }
 
 .rd-top { flex-wrap: wrap; row-gap: 8px; }
 .rd-count { font-family: inherit; letter-spacing: .02em; font-size: 14.5px; white-space: nowrap; }
