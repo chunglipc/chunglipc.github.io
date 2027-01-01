@@ -78,12 +78,9 @@
         ${lite(v, 'big')}
         <div class="yt-info">
           <p class="k">${v.dateObj >= today ? '本週主日' : '最新一場主日'}・${v.lang}禮拜</p>
-          <h3>${v.topic}</h3>
+          <div class="yt-title"><h3>${v.topic}</h3><a class="btn primary btn-yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" aria-label="在 YouTube 觀看（另開分頁）" title="在 YouTube 觀看">${typeof ICON !== 'undefined' ? ICON.youtube : 'YouTube'}</a></div>
           ${v.speaker ? `<p class="who">${v.speaker}</p>` : ''}
           <p class="when">${v.dateText}</p>
-          <p class="acts">
-            <a class="btn primary btn-yt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" aria-label="在 YouTube 觀看（另開分頁）" title="在 YouTube 觀看">${typeof ICON !== 'undefined' ? ICON.youtube : 'YouTube'}</a>
-          </p>
         </div>
       </div>`;
     bind(el);

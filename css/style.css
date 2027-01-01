@@ -2362,8 +2362,10 @@ main a[href^="http"], main a[href^="mailto:"] { overflow-wrap: anywhere; }
 @media (max-width: 700px) { .era-close { top: -18px; right: -4px; } }
 
 /* 「在 YouTube 觀看」按鈕前的 YouTube 圖示 */
-.btn.btn-yt { border-radius: 50%; width: 56px; min-width: 56px; height: 56px; min-height: 0; padding: 0; justify-content: center; }   /* 只放 YouTube 圖示 */
-.btn-yt svg { width: 28px; height: 28px; flex: none; margin: 0; }
+.btn.btn-yt { border-radius: 50%; width: 46px; min-width: 46px; height: 46px; min-height: 0; padding: 0; justify-content: center; flex: none; }   /* 只放 YouTube 圖示，接在講題後面 */
+.yt-title { display: flex; align-items: center; gap: 14px; margin: 6px 0 10px; }
+.yt-title h3 { margin: 0; min-width: 0; }
+.btn-yt svg { width: 24px; height: 24px; flex: none; margin: 0; }
 /* 較矮的電腦螢幕（如 1366×768 筆電）：「歡迎回家」排成一行，主日資訊卡的按鈕才不會被切掉 */
 @media (min-width: 1025px) and (max-height: 840px) {
   .hero3d-intro .zh-heavy { font-size: 64px; }
