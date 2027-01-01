@@ -3026,7 +3026,7 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
 @media (max-width: 900px) {
   .menu-open .nav-links > li { --g: 199,74,10; --gt: #b03f06; border: 0; border-radius: 14px; background: rgba(var(--g), .1); margin-top: 8px; padding: 2px 14px; }
   .menu-open .nav-links > li.has-sub { padding: 10px 14px 4px; }
-  .menu-open .nav-links > li:is(:nth-child(3), :last-child) { background: #fff; }   /* 由上到下橘白相間：最新消息橘、奉獻白、認識我們橘、聚會白、講道與資源橘 */
+  .menu-open .nav-links > li:is(:nth-child(3), :last-child) { background: none; }   /* 由上到下相間：最新消息橘、奉獻底色、認識我們橘、聚會底色、講道與資源橘 */
   .menu-open .nav-links > li:first-child { order: -2; }
   .menu-open .nav-links > li:last-child { order: -1; }   /* 奉獻放在最新消息下面，不用往下滑 */
   .menu-open .nav-links > li:not(.has-sub) > a { font-weight: 800; }
