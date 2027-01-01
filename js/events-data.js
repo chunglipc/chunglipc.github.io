@@ -28,6 +28,12 @@ window.EVENT_TYPES = [
 ];
 window.EVENTS = [
   /* ---------- 2026 ---------- */
+  { id: 'newyear-eve-2026', type: 'season', date: '2026-12-31', title: '2026 跨年禱告會', place: '6 樓大堂',
+    desc: '晚上 10 點開始，從敬拜、信息、感恩見證到燭光中的禱告，一起倒數迎接 2027 年。',
+    photos: Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, '0') + '.webp'), thumbs: true, album: 'https://drive.google.com/drive/folders/1UmnMAkOTHKBxC9Kf3amyZqkP0ftm8pmu' },
+  { id: 'baptism-2026', type: 'season', date: '2026-12-27', title: '洗禮與聖餐主日', place: '6 樓大堂',
+    desc: '第二場禮拜舉行成人洗禮、堅信禮，並接納轉籍的弟兄姊妹，大家獻上祝福。',
+    photos: Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, '0') + '.webp'), thumbs: true, album: 'https://drive.google.com/drive/folders/1GRt4_qc7f7eEcncWtzyoXc6Ia6-Y63xb' },
   { id: 'carols-2026', type: 'season', date: '2026-12-24', title: '2026 聖誕報佳音', place: '6 樓大堂集合',
     desc: '19:00 在大堂練詩歌，20:00 戴上聖誕帽出發，到中壢街頭報佳音。',
     photos: Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, '0') + '.webp'), thumbs: true, album: 'https://drive.google.com/drive/folders/136-lcjBsIIXVUCbfzJeRYlhxgxgAfKlK' },
