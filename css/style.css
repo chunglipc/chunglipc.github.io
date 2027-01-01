@@ -635,7 +635,7 @@ button.chip:hover:not(.on) { background: var(--paper-2); }
 }
 .socials a svg { width: 20px; height: 20px; }
 .socials a:hover { background: var(--red); border-color: var(--red); color: #fff; transform: translateY(-3px); }
-.foot-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 30px; font-size: 13px; color: #9a9a9a; }
+.foot-bottom { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 4px 28px; margin-top: 30px; font-size: 13px; color: #9a9a9a; }
 
 /* 浮動按鈕（晴空季「更多資訊」） */
 .float-btn {
@@ -1481,7 +1481,9 @@ main:focus { outline: none; }
 .a11y-btn[aria-pressed="true"] { background: #111; color: #ffd23f; border-color: #111; }
 .a11y-btn[aria-pressed="true"] span::after { content: "：開"; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.foot-a11y { font: inherit; color: inherit; background: none; border: 0; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.foot-a11y { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font: inherit; color: inherit; background: none; border: 0; padding: 8px 0; cursor: pointer; }
+.foot-a11y span { text-decoration: underline; text-underline-offset: 3px; }
+.foot-a11y svg { flex: none; width: 24px; height: 24px; }
 @media (max-width: 700px) {
   .a11y-btn { height: 44px; padding: 0 14px 0 10px; font-size: 14px; gap: 6px; }
   .a11y-btn svg { width: 22px; height: 22px; }

@@ -289,6 +289,8 @@ const A11Y_MODE = ['a11y-size-1', 'a11y-contrast', 'a11y-links', 'a11y-motion'];
 function initA11yToggle() {
   const root = document.documentElement;
   const ICON_A11Y = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8" fill="currentColor"/><path d="M5 8.5c2.3.7 4.6 1 7 1s4.7-.3 7-1M12 9.5v4.5M12 14l-3 6M12 14l3 6"/></svg>`;
+  // 頁尾用：國際通用的無障礙標誌（圓圈裡張開雙手的人）
+  const ICON_ACCESS = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="6.7" r="1.55" fill="currentColor"/><path d="M6.8 9.7c1.7.5 3.4.8 5.2.8s3.500-.3 5.200-.8M12 10.500v3.400M12 13.700l-2.100 4.700M12 13.700l2.100 4.700" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const live = document.createElement('p');
   live.className = 'sr-only';
   live.setAttribute('aria-live', 'polite');
@@ -322,7 +324,7 @@ function initA11yToggle() {
       btn.title = on ? '關閉無障礙模式' : '開啟無障礙模式（大字、高對比、連結底線、減少動態）';
       btn.setAttribute('aria-label', btn.title);
     }
-    document.querySelectorAll('[data-a11y-open]').forEach(b => (b.textContent = on ? '關閉無障礙模式' : '開啟無障礙模式'));
+    document.querySelectorAll('[data-a11y-open]').forEach(b => (b.innerHTML = `${ICON_ACCESS}<span>${on ? '關閉無障礙模式' : '開啟無障礙模式'}</span>`));
   }
   function toggle() {
     const on = !isOn();
