@@ -3148,7 +3148,9 @@ html.a11y-contrast .nc-pause { display: none; }
 .mc-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .35s; touch-action: pan-y; cursor: grab; background: radial-gradient(circle at 50% 42%, #fffaf3, #f3dfc8); }
 .mc-stage canvas:active { cursor: grabbing; }
 .mc-photo.is-3d canvas { opacity: 1; pointer-events: auto; }
-.mc-3d { position: absolute; right: 12px; top: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: #c9480a; color: #fff; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 4px 14px rgba(60,30,10,.28); }
+.mc-tools { position: absolute; right: 12px; top: 12px; z-index: 2; display: flex; align-items: center; gap: 10px; }
+@media (max-width: 700px) { .mc-tools { flex-direction: column-reverse; align-items: flex-end; } }
+.mc-3d { display: inline-flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: #c9480a; color: #fff; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 4px 14px rgba(60,30,10,.28); }
 .mc-3d[hidden] { display: none; }
 .mc-3d svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .mc-photo figcaption { gap: 6px; padding: 8px; }
@@ -3157,9 +3159,9 @@ html.a11y-contrast .nc-pause { display: none; }
 .mc-photo figcaption button[aria-pressed="true"] { background: #ffe0c6; color: #a33a05; }
 html.a11y-motion .mc-stage canvas { transition: none; }
 .mc-buy a { white-space: nowrap; }
-.mc-try { display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #c9480a; color: #fff; cursor: pointer; }
+.mc-try { display: grid; place-items: center; width: 48px; height: 48px; box-shadow: 0 4px 14px rgba(60,30,10,.28); padding: 0; border: 0; border-radius: 50%; background: #c9480a; color: #fff; cursor: pointer; }
 .mc-try:hover { background: #a83a05; }
-.mc-try svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.mc-try svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .mc-try[hidden] { display: none; }
 /* 紀念襪試穿視窗（全螢幕） */
 .mc-ar { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #1b1512; color: #fff; overflow: hidden; }
