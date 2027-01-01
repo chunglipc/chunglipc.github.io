@@ -28,6 +28,7 @@
 - [關於我們](__SITE__/about.html)
 - [教會歷史](__SITE__/history.html)
 - [壢歷在目：138 週年歷史策展](__SITE__/exhibition.html)
+- [教會周邊](__SITE__/merch.html)：140 週年紀念襪建堂義賣、2027 年月曆、春聯
 - [文物典藏](__SITE__/heritage.html)：早期教會刊物《活水泉》電子書、歷史明信片
 - [建堂計畫](__SITE__/rebuild.html)
 - [相簿](__SITE__/photos.html)
