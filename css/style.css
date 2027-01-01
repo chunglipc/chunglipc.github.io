@@ -3024,6 +3024,8 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
   .menu-open .nav-links > li:nth-child(3) { --g: 20,130,235; --gt: #1d5a8c; }
   .menu-open .nav-links > li:nth-child(4) { --g: 60,160,70; --gt: #24663c; }
   .menu-open .nav-links > li:not(.has-sub) { background: none; border: 1.5px solid rgba(46,38,34,.16); }
+  .menu-open .nav-links > li:first-child { order: -2; }
+  .menu-open .nav-links > li:last-child { order: -1; }   /* 奉獻放在最新消息下面，不用往下滑 */
   .menu-open .nav-links > li:last-child:not(.has-sub) { background: #fff7d9; border-color: #f0e2b0; }
   .menu-open .nav-links > li:not(.has-sub) > a { font-weight: 800; }
   .nav-group { display: flex; align-items: center; gap: 8px; padding: 0 0 2px; font-size: 1.0625rem; font-weight: 900; letter-spacing: .04em; line-height: 1.4; color: var(--gt); }
