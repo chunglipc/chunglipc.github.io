@@ -1835,6 +1835,7 @@ html.a11y-size-1 .hero3d-intro { zoom: 1.12; }
 .sec-title .zh { font-size: clamp(38px, 6vw, 76px); margin-top: 16px; text-shadow: 3px 4px 0 var(--peach); }
 .stack-title { text-shadow: 2px 3px 0 var(--peach); }
 .page-h1 { text-shadow: 3px 4px 0 var(--peach); }
+:is(.on-ink, .on-blue) :is(.sec-title .zh, .stack-title, .page-h1) { text-shadow: none; }   /* 深色底的白字標題不加陰影 */
 
 /* 分類／段落標籤：放大成膠囊 */
 .chips { gap: 10px; }
