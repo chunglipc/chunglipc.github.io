@@ -9,24 +9,41 @@ import { webglOK, reduceMotion } from './three-perf.js';
 const box = document.querySelector('[data-sock3d]');
 const KINDS = { fish: 0xf8f4eb, sheep: 0x1d1d1d, water: 0xf8f4eb };
 
-/* 側面輪廓：[直向位置, 前緣 x, 前緣 y, 後緣 x, 後緣 y, 半寬] */
+/* 穿在腳上的側面輪廓：[直向位置, 前緣 x, 前緣 y, 後緣 x, 後緣 y, 半寬]
+   比例參考亞洲人常見的腳型：前腳掌較寬、足弓和腳背較低（1 單位約 21 公分） */
 const PROFILE = [
-  [0,    0.172, 1.12, -0.172, 1.12, 0.150],
-  [0.05, 0.168, 1.05, -0.168, 1.05, 0.146],
-  [0.16, 0.172, 0.86, -0.178, 0.86, 0.150],
-  [0.28, 0.166, 0.63, -0.172, 0.60, 0.143],
-  [0.37, 0.172, 0.46, -0.158, 0.36, 0.134],
-  [0.42, 0.200, 0.375, -0.178, 0.20, 0.138],
-  [0.46, 0.240, 0.325, -0.165, 0.075, 0.142],
-  [0.51, 0.305, 0.285, -0.060, 0.005, 0.146],
-  [0.60, 0.440, 0.245, 0.170, 0.000, 0.148],
-  [0.72, 0.620, 0.215, 0.450, 0.000, 0.156],
-  [0.84, 0.790, 0.190, 0.710, 0.002, 0.156],
-  [0.91, 0.885, 0.176, 0.862, 0.008, 0.146],
-  [0.96, 0.940, 0.148, 0.934, 0.028, 0.116],
-  [0.988, 0.959, 0.118, 0.958, 0.054, 0.068],
-  [1,    0.963, 0.085, 0.963, 0.085, 0],
+  [0,    0.176, 1.12, -0.208, 1.12, 0.180],
+  [0.05, 0.174, 1.05, -0.204, 1.05, 0.177],
+  [0.16, 0.168, 0.86, -0.184, 0.86, 0.162],
+  [0.28, 0.158, 0.63, -0.150, 0.60, 0.139],
+  [0.37, 0.164, 0.46, -0.132, 0.36, 0.130],
+  [0.42, 0.196, 0.372, -0.176, 0.19, 0.138],
+  [0.46, 0.245, 0.315, -0.160, 0.055, 0.144],
+  [0.51, 0.315, 0.272, -0.060, 0.002, 0.146],
+  [0.60, 0.450, 0.226, 0.170, 0.000, 0.160],
+  [0.72, 0.630, 0.186, 0.450, 0.000, 0.196],
+  [0.84, 0.800, 0.152, 0.710, 0.002, 0.198],
+  [0.91, 0.890, 0.136, 0.862, 0.008, 0.188],
+  [0.96, 0.943, 0.118, 0.936, 0.024, 0.162],
+  [0.988, 0.961, 0.094, 0.960, 0.044, 0.112],
+  [1,    0.965, 0.068, 0.965, 0.068, 0],
 ];
+/* 小腿（襪口以上）：[高度, 前緣 x, 後緣 x, 半寬] */
+const LEG = [[0.98, 0.158, -0.184, 0.160], [1.12, 0.165, -0.198, 0.170], [1.28, 0.170, -0.222, 0.183], [1.45, 0.172, -0.232, 0.188], [1.62, 0.172, -0.222, 0.184], [1.8, 0.172, -0.200, 0.176]];
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const bell = (x, c, w) => Math.exp(-((x - c) ** 2) / (w * w));
+/* 左右腳不對稱的地方：腳趾斜線、腳踝骨、足弓、腳趾輪廓。inner＝內側（大拇趾那邊）的 z 方向 */
+function footShape(p, inner) {
+  let [x, y, z] = p;
+  const m = z * inner / 0.2, toe = smooth(0.62, 0.95, x);
+  x -= toe * 0.085 * Math.max(0, 0.45 - m) ** 1.5;                                        // 大拇趾最長、往小趾斜
+  z += inner * (0.02 * bell(x, 0.68, 0.12) - 0.014 * toe);                               // 前腳掌內側的骨頭
+  if (y < 0.1) y += 0.022 * bell(x, 0.34, 0.15) * Math.max(0, m);                        // 足弓（偏低）
+  if (y > 0.07) y += toe * (0.007 * Math.cos(m * Math.PI * 4.6 - 0.5) + 0.01 * Math.max(0, m));  // 腳趾在襪子裡的起伏
+  const ank = z * inner > 0 ? bell(y, 0.37, 0.055) * bell(x, 0.03, 0.065) : bell(y, 0.325, 0.055) * bell(x, -0.02, 0.065);
+  z += Math.sign(z) * 0.022 * ank * smooth(0.05, 0.12, Math.abs(z));                     // 腳踝骨：內側高、外側低
+  return [x, y, z];
+}
 /* 不等距的平滑內插（Catmull-Rom 切線） */
 function at(v) {
   let i = 0; while (i < PROFILE.length - 2 && v > PROFILE[i + 1][0]) i++;
@@ -49,33 +66,46 @@ async function start(kind) {
   const key = new THREE.DirectionalLight(0xfff4e4, 1.55); key.position.set(2.2, 3, 2.6); scene.add(key);
   const rim = new THREE.DirectionalLight(0xdfeaff, 0.9); rim.position.set(-2.5, 1.6, -2.5); scene.add(rim);
 
-  /* 襪身 */
-  const U = 72, V = 150, pos = [], uv = [], idx = [];
-  for (let j = 0; j <= V; j++) {
-    const v = j / V, [fx, fy, bx, by, w] = at(v), cx = (fx + bx) / 2, cy = (fy + by) / 2;
-    for (let i = 0; i <= U; i++) {
-      const a = (i / U - 0.5) * Math.PI * 2, c = Math.cos(a);
-      pos.push(cx + (fx - cx) * c, cy + (fy - cy) * c, -Math.max(0, w) * Math.sin(a)); uv.push(i / U, 1 - v);
+  /* 襪身：左右腳各一隻，花色位置相同 */
+  const U = 96, V = 170, ring = i => (i / U - 0.5) * Math.PI * 2;
+  const quad = (cols, rows) => { const arr = []; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = j * (cols + 1) + i, b = a + cols + 1; arr.push(a, b, a + 1, b, b + 1, a + 1); } return arr; };
+  const mesh = (pos, rows, uv) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    if (uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(quad(U, rows)); geo.computeVertexNormals();
+    /* 接縫兩邊的法線取平均，背面才不會有一條線 */
+    const N = geo.attributes.normal;
+    for (let j = 0; j <= rows; j++) {
+      const a = j * (U + 1), b = a + U, n = new THREE.Vector3(N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)).normalize();
+      N.setXYZ(a, n.x, n.y, n.z); N.setXYZ(b, n.x, n.y, n.z);
     }
-  }
-  const quad = (arr, cols, rows) => { for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = j * (cols + 1) + i, b = a + cols + 1; arr.push(a, b, a + 1, b, b + 1, a + 1); } };
-  quad(idx, U, V);
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setIndex(idx); geo.computeVertexNormals();
-  /* 接縫兩邊的法線取平均，背面才不會有一條線 */
-  const N = geo.attributes.normal;
-  for (let j = 0; j <= V; j++) {
-    const a = j * (U + 1), b = a + U, n = new THREE.Vector3(N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)).normalize();
-    N.setXYZ(a, n.x, n.y, n.z); N.setXYZ(b, n.x, n.y, n.z);
-  }
+    return geo;
+  };
+  const sockGeo = inner => {
+    const pos = [], uv = [];
+    for (let j = 0; j <= V; j++) {
+      const v = j / V, [fx, fy, bx, by, w] = at(v), cx = (fx + bx) / 2, cy = (fy + by) / 2, flat = smooth(0.48, 0.62, v);
+      for (let i = 0; i <= U; i++) {
+        const c = Math.cos(ring(i)), n = Math.sin(ring(i));
+        const side = c < 0 ? Math.sign(n) * Math.abs(n) ** (1 - 0.38 * flat) : n;   // 腳底比較平
+        pos.push(...footShape([cx + (fx - cx) * c, cy + (fy - cy) * c, -Math.max(0, w) * side], inner)); uv.push(i / U, 1 - v);
+      }
+    }
+    return mesh(pos, V, uv);
+  };
   /* 襪口：往內翻一圈有厚度，再往下到看不見的地方 */
-  const ip = [], ii = [], rim0 = [[1, 0], [0.985, 0.012], [0.95, 0.014], [0.92, 0], [0.9, -0.1], [0.86, -0.45], [0, -0.45]];
-  rim0.forEach(([k, dy]) => { for (let i = 0; i <= U; i++) { const a = (i / U - 0.5) * Math.PI * 2; ip.push(0.172 * k * Math.cos(a), 1.12 + dy, -0.15 * k * Math.sin(a)); } });
-  quad(ii, U, rim0.length - 1);
-  const inner = new THREE.BufferGeometry();
-  inner.setAttribute('position', new THREE.Float32BufferAttribute(ip, 3)); inner.setIndex(ii); inner.computeVertexNormals();
+  const ip = [], rim0 = [[1, 0], [0.99, 0.01], [0.965, 0.011], [0.94, 0], [0.92, -0.06], [0.88, -0.12], [0, -0.12]];
+  rim0.forEach(([k, dy]) => { for (let i = 0; i <= U; i++) ip.push(-0.016 + 0.192 * k * Math.cos(ring(i)), 1.12 + dy, -0.18 * k * Math.sin(ring(i))); });
+  const inner = mesh(ip, rim0.length - 1);
+  /* 小腿：往上漸漸淡出 */
+  const lp = [], lc = [], LN = 40, legTop = 1.8;
+  for (let j = 0; j <= LN; j++) {
+    const y = legTop - (legTop - 0.98) * j / LN; let k = 0; while (k < LEG.length - 2 && y > LEG[k + 1][0]) k++;
+    const t = smooth(LEG[k][0], LEG[k + 1][0], y), [f, b, w] = [1, 2, 3].map(n => LEG[k][n] + (LEG[k + 1][n] - LEG[k][n]) * t);
+    for (let i = 0; i <= U; i++) { lp.push((f + b) / 2 + (f - b) / 2 * Math.cos(ring(i)), y, -w * Math.sin(ring(i))); const d = 1 - 0.13 * bell(y, 1.1, 0.07); lc.push(1, d, d, 1 - smooth(1.32, 1.74, y)); }
+  }
+  const legGeo = mesh(lp, LN); legGeo.setAttribute('color', new THREE.Float32BufferAttribute(lc, 4));
 
   /* 針織紋：小 V 字針目＋襪筒直條羅紋，只做凹凸、不改顏色 */
   const bc = document.createElement('canvas'); bc.width = 1024; bc.height = 1536;
@@ -88,24 +118,34 @@ async function start(kind) {
   ribs(0, 575, 0.42);
   const bump = new THREE.CanvasTexture(bc); bump.wrapS = THREE.RepeatWrapping; bump.anisotropy = 8;
 
-  const skin = new THREE.MeshStandardMaterial({ roughness: 0.96, bumpMap: bump, bumpScale: 1.6 });
-  const lining = new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide });
-  const rig = new THREE.Group(), tilt = new THREE.Group(), pair = new THREE.Group(), socks = [], linings = [];
+  const [skinR, skinL] = [0, 1].map(() => new THREE.MeshStandardMaterial({ roughness: 0.96, bumpMap: bump, bumpScale: 1.6 }));
+  const lining = new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide, transparent: true });
+  const legSkin = new THREE.MeshStandardMaterial({ color: 0xf0c8a6, roughness: 0.62, vertexColors: true, transparent: true });
+  const rig = new THREE.Group(), tilt = new THREE.Group(), pair = new THREE.Group(), socks = [], extras = [];
   scene.add(rig); rig.add(tilt); tilt.add(pair);
-  [[0, 0.2, 0], [-0.1, -0.2, 0.07]].forEach(([x, z, r]) => {
-    const s = new THREE.Group(), l = new THREE.Mesh(inner, lining); s.add(new THREE.Mesh(geo, skin), l); socks.push(s); linings.push(l); s.position.set(x - 0.3, -0.56, z); s.rotation.y = r; pair.add(s);
+  /* 右腳在前、左腳稍後，腳尖微微朝外 */
+  [[0, 0.27, -0.08, -1], [-0.1, -0.27, 0.12, 1]].forEach(([x, z, r, side]) => {
+    const s = new THREE.Group(), l = new THREE.Mesh(inner, lining), leg = new THREE.Mesh(legGeo, legSkin); l.renderOrder = 2; leg.renderOrder = 1;   // 先畫小腿再畫襪口內裡，淡出處才不會透出裡面
+    s.add(new THREE.Mesh(sockGeo(side), side < 0 ? skinR : skinL), l, leg); socks.push(s); extras.push(l, leg); s.position.set(x - 0.3, 0, z); s.rotation.y = r; pair.add(s);
   });
   /* 腳下的柔和影子 */
   const sc = document.createElement('canvas'); sc.width = sc.height = 128;
   const sg = sc.getContext('2d'), rg = sg.createRadialGradient(64, 64, 0, 64, 64, 64); rg.addColorStop(0, 'rgba(70,45,25,.42)'); rg.addColorStop(0.55, 'rgba(70,45,25,.2)'); rg.addColorStop(1, 'rgba(70,45,25,0)'); sg.fillStyle = rg; sg.fillRect(0, 0, 128, 128);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.15), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.set(0.02, -0.565, 0); pair.add(shadow);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.set(0.02, -0.005, 0); pair.add(shadow);
 
   const maps = {}, loader = new THREE.TextureLoader();
   async function show(k) {
-    maps[k] ||= loader.loadAsync(`media/merch/sock-${k}.webp`).then(m => { m.colorSpace = THREE.SRGBColorSpace; m.wrapS = THREE.RepeatWrapping; m.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return m; });
-    const m = await maps[k];
-    skin.map = m; skin.needsUpdate = true; lining.color.setHex(KINDS[k]);
+    maps[k] ||= loader.loadAsync(`media/merch/sock-${k}.webp`).then(m => {
+      const set = t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; };
+      if (k !== 'sheep') return [set(m), m];
+      /* 我是主羊：有角的羊要朝外，所以右腳襪筒的圖案左右對調（下半部的 CLPC 不動） */
+      const { width: w, height: h } = m.image, c = document.createElement('canvas'), x = c.getContext('2d'), top = Math.round(h * 0.375);
+      c.width = w; c.height = h; x.drawImage(m.image, 0, 0); x.translate(w, 0); x.scale(-1, 1); x.drawImage(m.image, 0, 0, w, top, 0, 0, w, top);
+      return [set(new THREE.CanvasTexture(c)), set(m)];
+    });
+    const [r, l] = await maps[k];
+    skinR.map = r; skinL.map = l; skinR.needsUpdate = skinL.needsUpdate = true; lining.color.setHex(KINDS[k]);
     box.querySelectorAll('[data-sock]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sock === k)));
     paint();
   }
@@ -114,7 +154,7 @@ async function start(kind) {
   let yaw = -0.75, pitch = 0.2, vel = 0, spin = !reduceMotion(), drag = null, raf = 0, last = 0, seen = true;
   let ar = null, host = stage;   // ar：試穿時襪子在畫面上的位置、大小、傾斜
   const draw = () => {
-    pair.rotation.y = yaw; tilt.rotation.x = pitch; camera.position.set(0, 0, dist);
+    pair.rotation.y = yaw; pair.position.y = ar ? -0.56 : -0.76; tilt.rotation.x = pitch; camera.position.set(0, 0, dist);
     rig.position.set(ar ? ar.x : 0, ar ? ar.y : 0, 0); rig.rotation.z = ar ? ar.roll : 0; rig.scale.setScalar(ar ? ar.s : 1);
     renderer.render(scene, camera);
   };
@@ -130,7 +170,7 @@ async function start(kind) {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
-    const tan = Math.tan(THREE.MathUtils.degToRad(14)); dist = Math.max(0.8 / tan, 0.86 / (tan * camera.aspect)) + 0.45; paint();
+    const tan = Math.tan(THREE.MathUtils.degToRad(14)); dist = Math.max((ar ? 0.8 : 0.96) / tan, 0.9 / (tan * camera.aspect)) + 0.45; paint();
   };
   const el = renderer.domElement; el.tabIndex = 0; el.setAttribute('role', 'img'); el.setAttribute('aria-label', '紀念襪 3D 模型，可以用左右方向鍵旋轉');
   el.addEventListener('pointerdown', e => { if (ar) return; drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; spin = false; vel = 0; el.setPointerCapture(e.pointerId); paint(); });
@@ -172,17 +212,17 @@ async function start(kind) {
   });
   ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, e => pts.delete(e.pointerId)));
   el.addEventListener('wheel', e => { if (ar) { e.preventDefault(); ar.s = THREE.MathUtils.clamp(ar.s * Math.exp(-e.deltaY * 0.0012), 0.25, 4); paint(); } }, { passive: false });
-  const VIEWS = { side: [-0.35, 0.3, 0], top: [Math.PI / 2, 1.72, 0] };
+  const VIEWS = { side: [-0.35, 0.3, 0], top: [Math.PI / 2, 1.5, 0] };
   let keep = null;
   const tryon = {
     enter(h) {
       keep = { yaw, pitch }; spin = false; vel = 0; host = h; h.append(el); ro.observe(h); pts.clear();
-      socks[1].visible = shadow.visible = false; linings.forEach(l => (l.visible = false)); socks[0].position.z = 0;
+      socks[1].visible = shadow.visible = false; extras.forEach(l => (l.visible = false)); socks[0].position.z = 0;
       ar = { x: 0, y: 0, s: 1, roll: 0 }; tryon.view('side'); fit();
     },
     leave() {
       ar = null; ro.unobserve(host); host = stage; stage.append(el); ({ yaw, pitch } = keep);
-      socks[1].visible = shadow.visible = true; linings.forEach(l => (l.visible = true)); socks[0].position.z = 0.2; fit();
+      socks[1].visible = shadow.visible = true; extras.forEach(l => (l.visible = true)); socks[0].position.z = 0.27; fit();
     },
     view(k) { [yaw, pitch] = VIEWS[k]; Object.assign(ar, { x: 0, y: k === 'top' ? -0.1 : 0.1, s: 1, roll: 0 }); paint(); },
     turn(d) { yaw += d; paint(); },

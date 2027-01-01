@@ -2937,7 +2937,7 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
 }
 /* 手機橫放的選單：各分類像電腦版一樣左右排開，不用滑動就看得到全部 */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 900px) {
-  .menu-open .nav-links { display: grid; grid-template-columns: 1fr 1fr 1fr 1.9fr; grid-template-rows: auto auto 1fr; column-gap: 16px; border-top: 1px solid rgba(0,0,0,.1); padding-top: 4px; }
+  .menu-open .nav-links { display: grid; grid-template-columns: 1fr 1fr 1fr 1.9fr; grid-template-rows: auto auto 1fr; column-gap: 16px; border-top: 0; padding-top: 4px; }
   .menu-open .nav-links > li { border-top: 0; }
   .menu-open .nav-links > .has-sub { grid-row: 1 / span 3; }
   .menu-open .nav-links > li:first-child { grid-area: 1 / 1; }
@@ -3022,7 +3022,7 @@ html.a11y-motion::view-transition-group(*), html.a11y-motion::view-transition-ol
 
 /* ---------- 手機選單：分類區塊橘白相間，標題加大 ---------- */
 @media (max-width: 900px) {
-  .menu-open .nav-links > li { --g: 199,74,10; --gt: #b03f06; border: 1.5px solid rgba(var(--g), .16); border-radius: 14px; background: rgba(var(--g), .08); margin-top: 8px; padding: 2px 14px; }
+  .menu-open .nav-links > li { --g: 199,74,10; --gt: #b03f06; border: 0; border-radius: 14px; background: rgba(var(--g), .1); margin-top: 8px; padding: 2px 14px; }
   .menu-open .nav-links > li.has-sub { padding: 10px 14px 4px; }
   .menu-open .nav-links > li:is(:nth-child(3), :last-child) { background: #fff; }   /* 由上到下橘白相間：最新消息橘、奉獻白、認識我們橘、聚會白、講道與資源橘 */
   .menu-open .nav-links > li:first-child { order: -2; }
