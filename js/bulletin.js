@@ -164,6 +164,9 @@
     mode = 'jump'; ft = k; run();
   }
 
+  /* 講題、經文、金句照標點分段，一段不夠寬才整段換行（避免「使／命」「26:20-／25」） */
+  const PART = /[^，、。；：！？,;:!?–—-]*[，、。；：！？,;:!?–—-]+[」』”’）)]*|[^，、。；：！？,;:!?–—-]+$/gu, REF = /[^、；;，,]*[、；;，,]+|[^、；;，,]+$/gu;
+  const lay = (el, text, re = PART) => { el.replaceChildren(...(String(text).match(re) || [text]).map(t => { const s = document.createElement('span'); s.className = 'keep'; s.textContent = t; return s; })); return el; };
   /* 下方的資訊：日期、講題、經文、講員、金句、主日直播 */
   let shown = -1, shownFull = -1;
   function fillInfo(i, animate, light = false) {
@@ -171,17 +174,18 @@
     const b = DATA[i];
     if (i !== shown) {
       info.querySelector('.bk-date').textContent = `${ymd(b.date)}　第 ${b.week} 週`;
-      info.querySelector('.bk-title').textContent = b.title || '主日週報';
+      lay(info.querySelector('.bk-title'), b.title || '主日週報');
     }
     shown = i;
     if (light) return;                                // 拖曳中只換日期與講題，停下來再補完整資訊
     shownFull = i;
     info.querySelector('.bk-meta').innerHTML =
-      (b.scripture ? `<div><dt>經文</dt><dd>${esc(b.scripture)}</dd></div>` : '') +
+      (b.scripture ? '<div><dt>經文</dt><dd class="bk-ref"></dd></div>' : '') +
       (b.speaker ? `<div><dt>講員</dt><dd>${esc(b.speaker)}</dd></div>` : '');
+    if (b.scripture) lay(info.querySelector('.bk-ref'), b.scripture, REF);
     const v = info.querySelector('.bk-verse');
     v.hidden = !b.verse;
-    v.querySelector('p').textContent = b.verse || '';
+    lay(v.querySelector('p'), b.verse || '', /[^，、。；：！？,;:!?]*[，、。；：！？,;:!?]+[」』”’）)]*|[^，、。；：！？,;:!?]+$/gu);
     v.querySelector('cite').textContent = b.verseRef || '';
     showLive(b);
     if (animate) { info.classList.remove('swap'); void info.offsetWidth; info.classList.add('swap'); }
@@ -651,7 +655,7 @@
       ? `<p class="bk-rcount">找到 ${new Set(hits.map(h => h.i)).size} 期、${hits.length} 處</p>` +
         hits.slice(0, 60).map(h => {
           const b = DATA[h.i];
-          return `<button type="button" data-i="${h.i}" data-pg="${h.pg}"><b>${ymd(b.date)}・第 ${b.week} 週・${esc(b.title || '主日週報')}</b><small>原刊第 ${+h.pg} 頁</small><span>${h.snip}</span></button>`;
+          return `<button type="button" data-i="${h.i}" data-pg="${h.pg}"><b><span class="keep">${ymd(b.date)}・</span><span class="keep">第 ${b.week} 週・</span>${((b.title || '主日週報').match(PART) || []).map(t => `<span class="keep">${esc(t)}</span>`).join('')}</b><small>原刊第 ${+h.pg} 頁</small><span>${h.snip}</span></button>`;
         }).join('')
       : `<p class="bk-rcount">找不到「${esc(q)}」</p>`;
   }
@@ -667,14 +671,14 @@
   const latest = DATA[0];
   const lb = document.getElementById('bk-latest');
   if (lb) {
-    document.getElementById('bk-latest-date').textContent = `${ymd(latest.date)}　第 ${latest.week} 週`;
+    lay(document.getElementById('bk-latest-date'), `${ymd(latest.date)}　第 ${latest.week} 週`, /^[^　]+　|.+$/g);
     // 講題與講員各自不拆行（避免「洪／以琳牧師」）
     const lt = document.getElementById('bk-latest-title');
     lt.textContent = '';
     const parts = [latest.title, latest.speaker].filter(Boolean);
     parts.forEach((t, i) => {             // 「・」放在前一段尾，換行時不會出現在行首
       const s = document.createElement('span'); s.className = t === latest.title ? 'keep bk-latest-name' : 'keep';
-      s.textContent = t; if (i < parts.length - 1) { const d = document.createElement('i'); d.textContent = '・'; s.append(d); } lt.append(s);
+      lay(s, t); if (i < parts.length - 1) { const d = document.createElement('i'); d.textContent = '・'; s.lastChild.append(d); } lt.append(s);
     });
     lb.hidden = false;
     document.getElementById('bk-latest-btn').addEventListener('click', () => {

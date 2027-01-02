@@ -1106,6 +1106,7 @@ body { background: var(--paper); color: var(--ink); }
 }
 .bk-results button:hover, .bk-results button:focus-visible { background: var(--paper); outline: none; }
 .bk-results b { font-size: 14px; }
+.bk-results b span { font-size: inherit; color: inherit; line-height: inherit; }
 .bk-results small { font-size: 12px; color: var(--ink-soft); }
 .bk-results span { grid-column: 1 / -1; font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
 .bk-results mark { background: #ffd23f; color: var(--ink); border-radius: 2px; }
@@ -3206,3 +3207,24 @@ html.a11y-motion .mc-ar-rail button { transition: none; }
 
 /* 電腦版「奉獻」只留右上角按鈕，中間選單不重複；手機選單照樣顯示 */
 @media (min-width: 901px) { .nav-links > .nav-dup { display: none; } }
+
+/* 週報頁：窄畫面的搜尋欄自己一行，年份放下面；本週週報的書本圖示不壓到字 */
+.bk-years { flex-wrap: wrap; justify-content: center; }
+.bk-search input:placeholder-shown { text-overflow: ellipsis; }
+.bk-latest-t b .keep, .bk-ref .keep { white-space: nowrap; }
+.bk-latest-t b .keep { font-weight: inherit; }
+.bk-meta dd { text-align: left; }
+@media (max-width: 600px) {
+  .bk-tools { flex-direction: column; align-items: stretch; gap: 12px; }
+  .bk-search { flex: none; }
+  .bk-search input, .bk-go { height: 48px; }
+  .bk-meta { display: grid; justify-content: center; justify-items: start; }
+}
+@media (max-width: 335px) {
+  .bk-years { gap: 6px; }
+  .bk-years button { padding-inline: 12px; }
+  .bk-latest { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; }
+  .bk-latest-txt { display: contents; }
+  .bk-latest-t { grid-column: 1 / -1; grid-row: 2; }
+  .bk-latest .btn { grid-column: 2; grid-row: 1; width: 48px; height: 48px; }
+}

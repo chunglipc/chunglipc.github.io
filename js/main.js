@@ -441,7 +441,7 @@ function initWordBreak() {
   const SEL = 'p, li, dd, dt, td, h1, h2, h3, h4, figcaption, blockquote, summary';
   const SKIP = 'script, style, svg, textarea, select, button, input, .hero3d-view, .fc, .site-header, .site-footer, [contenteditable], .wb-off';
   // 教會常用、瀏覽器會斷錯的詞：整個詞不拆（要加就用 | 隔開）
-  const JOIN = /[一二三四五六七八九十百\d]+ ?週年|[\d,]+ ?[年月日元人點分樓號戶位週次]|週年|苦茶油|台灣小菓|禱告會|讚美禮拜|感恩禮拜|讚美|報佳音|中壢教會|長老教會|中壢長老教會|臨時會堂|禮拜堂|主日學|慕道友|馬偕博士|幼稚園|佈道所|教育館|牧師館|弟兄姊妹|松年|社青|財團法人|中平路/g;
+  const JOIN = /[一二三四五六七八九十百\d]+ ?週年|第?[一二三四五六七八九十百]+[週月日年次屆代期]|[\d,]+ ?[年月日元人點分樓號戶位週次]|建堂專欄|建堂月報|建堂|代禱事項|講道經文|小組分享|忽隱忽現|週年|苦茶油|台灣小菓|禱告會|讚美禮拜|感恩禮拜|讚美|報佳音|中壢教會|長老教會|中壢長老教會|臨時會堂|禮拜堂|主日學|慕道友|馬偕博士|幼稚園|佈道所|教育館|牧師館|弟兄姊妹|松年|社青|財團法人|中平路/g;
   const han = /[\u3400-\u9fff]/;
   const run = el => {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
@@ -456,7 +456,7 @@ function initWordBreak() {
       const inside = new Set();
       for (const m of s.matchAll(JOIN)) for (let i = m.index + 1; i < m.index + m[0].length; i++) inside.add(i);
       for (const x of seg.segment(s)) {
-        if (prev && prev.isWordLike && !inside.has(x.index) && (x.isWordLike || /^[「『（《〈【]/.test(x.segment))) { f.append(buf, document.createElement('wbr')); buf = ''; }
+        if (prev && prev.isWordLike && !inside.has(x.index) && !/^[的了呢嗎吧們]/.test(x.segment) && (x.isWordLike || /^[「『（《〈【]/.test(x.segment))) { f.append(buf, document.createElement('wbr')); buf = ''; }
         buf += x.segment; prev = x;
       }
       f.append(buf);
