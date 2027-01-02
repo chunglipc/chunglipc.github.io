@@ -54,7 +54,7 @@ export function makeSolver(kp, knee) {
   /* 第一次看到這隻腳：從幾個可能的角度開始，挑最吻合的 */
   function fresh(pts, side) {
     const A = pts[8], T = [0, 1].map(k => (pts[0][k] + pts[2][k] + pts[1][k]) / 3), dx = T[0] - A[0], dy = T[1] - A[1], L = Math.hypot(dx, dy) || 0.01, spin = Math.atan2(-dx, dy); let best = null;
-    for (const tilt of [0.15, 0.75, 1.25, -0.5]) for (const roll of [-0.45, 0.45]) {
+    for (const tilt of [0.15, 0.75, 1.25, -0.5, -1.1]) for (const roll of [-0.45, 0.45]) {
       /* 從正上方看：腳尖(z)朝畫面上方(y)、腳背(y)朝鏡頭(z)；再往前後左右傾 */
       const q = qnorm(qmul(qexp(0, 0, spin), qmul(qexp(-tilt, 0, 0), qmul([0, Math.SQRT1_2, Math.SQRT1_2, 0], qexp(0, 0, roll))))), z = -0.235 * Math.max(0.35, Math.cos(tilt)) / L;
       let S = make(q, [0, 0, z], F0, 0); const c = point(5, S, side), g = pts[5]; S.t[0] = g[0] * -c[2] - c[0]; S.t[1] = g[1] * -c[2] - c[1];

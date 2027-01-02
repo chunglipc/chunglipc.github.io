@@ -42,7 +42,7 @@ export function makeFlow(w, h) {
 
 export function makeTracker(net, kp, knee) {
   const W = net.w, H = net.h, kw = W / 4, kh = H / 4, mw = W / 2, mh = H / 2, solver = makeSolver(kp, knee), mask = makeMask(mw, mh), prob = [0, 1, 2].map(() => new Float32Array(mw * mh)), lum = new Float32Array(mw * mh);
-  const feet = {}; let uid = 0, now = 0; const info = { raw: null, err: 0 };
+  const feet = {}; let uid = 0, now = 0, vote = 0; const info = { raw: null, err: 0 };
   const blank = side => ({ side, on: false, alpha: 0, conf: 0, seen: 0, miss: 0, good: 0, S: null, f: null, pts: null, id: 0, snap: true, vel: [0, 0] });
   for (const s of [1, -1]) feet[s] = blank(s);
   /* 熱圖 -> 點（最高的格子，再用旁邊的格子算到小數） */
@@ -61,10 +61,14 @@ export function makeTracker(net, kp, knee) {
     for (let i = 0, j = 0; i < mw * mh; i++, j += 3) for (let c = 0; c < 3; c++) prob[c][i] += (M[j + c] - prob[c][i]) * kc[c];
     info.raw = { crop: crop.slice(), pts: cand };
     /* 輪廓裡真的有腳：腳背到腳趾之間要落在自己的輪廓上 */
-    const on = (P, ch) => Math.max(part(P, ch, [[5, 1, 0.3], [5, 1, 0.6], [5, 3, 0.5], [5, 4, 0.5], [5, 8, 0.3]]), part(P, ch, [[1, 3, 0.3], [1, 3, 0.7], [1, 4, 0.5], [3, 4, 0.3], [3, 4, 0.7]])), part = (P, ch, L) => { let s = 0; for (const [a, b, u] of L) { const x = (P[a][0] + (P[b][0] - P[a][0]) * u) / 2, y = (P[a][1] + (P[b][1] - P[a][1]) * u) / 2; s += prob[ch][clamp(y | 0, 0, mh - 1) * mw + clamp(x | 0, 0, mw - 1)]; } return s / 5; };
-    for (const s of [1, -1]) { const P = cand[s], c = mean(P), m = on(P, s > 0 ? 0 : 1); fresh[s] = { P, c, m, size: sizeOf(P), ok: hit(P, 0.25) >= 4 && c > (feet[s].on ? 0.22 : 0.3) && m > 0.3 }; }
+    const on = (P, ch) => Math.max(part(P, ch, [[5, 1, 0.3], [5, 1, 0.6], [5, 3, 0.5], [5, 4, 0.5], [5, 8, 0.3]]), part(P, ch, [[1, 3, 0.3], [1, 3, 0.7], [1, 4, 0.5], [3, 4, 0.3], [3, 4, 0.7]])), part = (P, ch, L) => { let s = 0; for (const [a, b, u] of L) { const x = (P[a][0] + (P[b][0] - P[a][0]) * u) / 2, y = (P[a][1] + (P[b][1] - P[a][1]) * u) / 2; const i = clamp(y | 0, 0, mh - 1) * mw + clamp(x | 0, 0, mw - 1); s += ch === 3 ? Math.min(1, prob[0][i] + prob[1][i]) : prob[ch][i]; } return s / 5; };
+    for (const s of [1, -1]) { const P = cand[s], c = mean(P), m = on(P, s > 0 ? 0 : 1); const ok = hit(P, 0.25) >= 4 && c > (feet[s].on ? 0.22 : 0.3) && m > 0.3, soft = !ok && hit(P, 0.1) >= 7 && c > (feet[s].on ? 0.18 : 0.235) && m > 0.6; fresh[s] = { P, c, m, size: sizeOf(P), ok: ok || soft, half: soft }; }   // soft：側面、遮住一部分時信心比較低，但輪廓很完整，而且等一下算出來的姿勢要很準才算數
+    /* 側面只看到一隻腳時，模型常常分不清左右，信心被分成兩半：兩邊加起來夠高、位置一樣、輪廓完整，就認比較像的那一邊 */
+    if (!fresh[1].ok && !fresh[-1].ok) { const a = fresh[1], b = fresh[-1], n = Math.min(a.size, b.size); let d = 0; for (const k of [1, 5, 8]) d += Math.hypot(a.P[k][0] - b.P[k][0], a.P[k][1] - b.P[k][1]) / 3;
+      const s = a.c + (feet[1].on ? 0.08 : 0) >= b.c + (feet[-1].on ? 0.08 : 0) ? 1 : -1, f = fresh[s], go = feet[s].on ? 0.8 : 1; if (d < 0.3 * n && Math.max(a.size, b.size) < 1.6 * n && f.c > 0.16 * go && a.c + b.c > 0.34 * go && hit(f.P, 0.12) >= 6 && on(f.P, 3) > 0.7) { f.ok = f.half = f.twin = true; } }
     /* 同一隻腳被同時當成左腳和右腳：留比較像的，已經在追蹤的優先。兩腳併攏時各有自己的輪廓，不算重複 */
-    if (fresh[1].ok && fresh[-1].ok) { const a = fresh[1], b = fresh[-1]; let d = 0; for (const k of [1, 5, 8]) d += Math.hypot(a.P[k][0] - b.P[k][0], a.P[k][1] - b.P[k][1]) / 3; if (d < (Math.min(a.m, b.m) > 0.6 ? 0.1 : 0.3) * Math.min(a.size, b.size)) { const A = a.c + a.m * 0.5 + (feet[1].on ? 0.15 : 0), B = b.c + b.m * 0.5 + (feet[-1].on ? 0.15 : 0); (A > B ? b : a).ok = false; } }
+    if (fresh[1].ok && fresh[-1].ok) { const a = fresh[1], b = fresh[-1]; let d = 0; for (const k of [1, 5, 8]) d += Math.hypot(a.P[k][0] - b.P[k][0], a.P[k][1] - b.P[k][1]) / 3; if (d < (Math.min(a.m, b.m) > 0.6 ? 0.1 : 0.3) * Math.min(a.size, b.size)) { vote += (a.c + a.m * 0.5 - b.c - b.m * 0.5 - vote) * (feet[1].on || feet[-1].on ? 0.2 : 0.6); const A = vote + (feet[1].on ? 0.12 : 0) - (feet[-1].on ? 0.12 : 0); (A > 0 ? b : a).ok = false; (A > 0 ? a : b).twin = true; } else vote = 0; } else if (fresh[1].ok !== fresh[-1].ok) { const s = fresh[1].ok ? 1 : -1, a = fresh[s], b = fresh[-s]; let d = 0; for (const k of [1, 5, 8]) d += Math.hypot(a.P[k][0] - b.P[k][0], a.P[k][1] - b.P[k][1]) / 3; const o = feet[-s], k = W / crop[2]; /* 另一隻腳剛剛還在別的地方，就不是同一隻 */ const two = o.on && o.pts && Math.hypot((o.pts[5][0] - crop[0]) * k - a.P[5][0], (o.pts[5][1] - crop[1]) * k - a.P[5][1]) > a.size * 0.4; const mid = P => FOOT.reduce((m, k) => [m[0] + P[k][0] / 9, m[1] + P[k][1] / 9], [0, 0]), A = mid(a.P), B = mid(b.P), away = Math.hypot(A[0] - B[0], A[1] - B[1]) / a.size; a.twin = !two && !(b.m > 0.6 && away > 0.5) && (b.c < 0.15 || d < 0.35 * a.size || away < 0.4);
+      if (a.twin && away < 0.4) for (const k of [1, 5, 8, 9, 10]) if (b.P[k][2] > 0.25 && b.P[k][2] > a.P[k][2] * 1.5) a.P[k] = b.P[k]; }   // 同一隻腳：腳跟、小腿這些不分左右的點，用比較有把握的那一邊
     const list = [];
     for (const s of [1, -1]) {
       const f = feet[s], c = fresh[s]; f.conf = c.c;
@@ -78,10 +82,10 @@ export function makeTracker(net, kp, knee) {
       const n = f.pts.map(([x, y, q]) => [(x - vw / 2) / foc, (vh / 2 - y) / foc, q > 0.12 ? q : q * 0.2]);
       let S = f.S ? solver.refine(solver.make(f.S.q, f.S.t.slice(), f.S.flex, f.S.side), n, s, 7) : solver.fresh(n, s);
       if (f.S && (S.err > 0.03 || (f.tick = (f.tick || 0) + 1) % 20 === 0)) { const A = solver.fresh(n, s); if (A.err < S.err * 0.75) S = A; }
-      if (!S || S.err > 0.06) { f.why = `姿勢差${S ? S.err.toFixed(3) : ''}`; f.miss += dt; continue; }
+      if (!S || S.err > (!f.on && c.c < 0.42 ? 0.0125 : c.half ? 0.022 : 0.06)) { f.why = `姿勢差${S ? S.err.toFixed(3) : ''}`; f.miss += dt; continue; }
       if (f.P0) { /* 角度：動得慢就慢慢跟，轉得快就跟緊 */ const a = qang(f.P0.q, S.q), k = clamp(1 - Math.exp(-dt * (3.5 + 70 * a)), 0, 1), kz = clamp(1 - Math.exp(-dt * (3 + 50 * Math.abs(S.t[2] - f.P0.t[2]) / 0.1)), 0, 1); const q = slerp(f.P0.q, S.q, a > 1.2 ? 1 : k), z = f.P0.t[2] + (S.t[2] - f.P0.t[2]) * kz, r = z / S.t[2]; S = Object.assign(solver.make(q, [S.t[0] * r, S.t[1] * r, z], f.P0.flex + (S.flex - f.P0.flex) * clamp(k * 0.8, 0, 1), f.P0.side + (S.side - f.P0.side) * clamp(k * 0.8, 0, 1)), { err: S.err }); }
-      if (!f.on || !f.P0) f.snap = true; f.P0 = S; f.S = S; if (!f.on) f.id = ++uid; f.on = true; f.miss = 0; f.hid = false; f.good += 1; if (f.good >= 2 || c.c > 0.5) f.target = 1;
-      const b = [1e9, 1e9, -1e9, -1e9]; for (const k of FOOT) { const x = c.P[k][0] / 2, y = c.P[k][1] / 2; b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } const g = c.size / 2 * 0.3; f.len = c.size / 2; f.box = [b[0] - g, b[1] - g, b[2] + g, b[3] + g]; list.push({ side: s, box: f.box, len: f.len });
+      if (!f.on || !f.P0) f.snap = true; f.P0 = S; f.S = S; if (!f.on) { f.id = ++uid; const o = feet[-s]; if (o.on && o.pts && !fresh[-s].ok && Math.hypot(o.pts[5][0] - px[5][0], o.pts[5][1] - px[5][1]) < len * 0.4) { f.alpha = o.alpha; f.target = o.target; f.good = 2; feet[-s] = blank(-s); } } f.on = true; f.miss = 0; f.hid = false; f.good += 1; if (f.good >= 2 || c.c > 0.5) f.target = 1;
+      const b = [1e9, 1e9, -1e9, -1e9]; for (const k of FOOT) { const x = c.P[k][0] / 2, y = c.P[k][1] / 2; b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } const g = c.size / 2 * 0.3; f.len = c.size / 2; f.box = [b[0] - g, b[1] - g, b[2] + g, b[3] + g]; list.push({ side: s, box: f.box, len: f.len, twin: c.twin, hull: c.P.slice(0, 9).filter(p => p[2] > 0.35).map(p => [p[0] / 2, p[1] / 2]), P: c.P.map((_, k) => { const p = solver.point(k, S, s); let X = p[0] / -p[2] * foc + vw / 2, Y = vh / 2 - p[1] / -p[2] * foc; if (cm) { const d = cm[0] * cm[0] + cm[1] * cm[1], a = X - cm[2], b = Y - cm[3]; X = (cm[0] * a + cm[1] * b) / d; Y = (cm[0] * b - cm[1] * a) / d; } return [(X - crop[0]) / crop[2] * mw, (Y - crop[1]) / crop[3] * mh]; }) });
     }
     mask.build(prob, lum, list); info.Y = lum.reduce((a, b) => a + b, 0) / lum.length;
     /* 這一格認不到的腳：如果是被另一隻腳或褲管蓋住，蓋住的地方馬上不畫；蓋掉一半以上就淡出 */
@@ -104,7 +108,7 @@ export function makeTracker(net, kp, knee) {
     const A = W / H, [x, y, w, h] = full(vis), on = [1, -1].map(s => feet[s]).filter(f => f.on && f.pts && f.miss < 0.3);
     if (on.length) { const P = on.flatMap(f => f.pts.slice(0, 9)), xs = P.map(p => p[0]), ys = P.map(p => p[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys), L = Math.max(...on.map(f => Math.hypot(f.pts[0][0] - f.pts[8][0], f.pts[0][1] - f.pts[8][1]))); const nh = Math.max((d - c) + L * 2.2, ((b - a) + L * 1.6) / A, h * 0.4); if (nh < h * 0.85) { const nw = nh * A; return [clamp((a + b) / 2 - nw / 2, x, x + w - nw), clamp((c + d) / 2 - nh / 2 + L * 0.25, y, y + h - nh), nw, nh]; } } return [x, y, w, h];
   }
-  return { feet: () => [feet[1], feet[-1]], foot: s => feet[s], update, push, fade, crop, full, info, solver, reset() { for (const s of [1, -1]) feet[s] = blank(s); } };
+  return { feet: () => [feet[1], feet[-1]], foot: s => feet[s], update, push, fade, crop, full, info, solver, probs: prob, reset() { for (const s of [1, -1]) feet[s] = blank(s); } };
 }
 
 /* 一格畫面的處理流程：取樣 -> 光流往前推 -> 模型 -> 修正。網頁和測試用同一份 */
