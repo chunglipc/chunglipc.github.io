@@ -67,11 +67,8 @@ jobs:
         run: ./update-videos.ps1
         continue-on-error: true   # YouTube 暫時連不上時，沿用上一版清單
 
-      - name: 放上紀念襪試穿 v2 測試頁（只在 GitHub 版，正式站不受影響）
-        continue-on-error: true   # 分支不在時照常部署
-        run: |
-          git fetch --depth 1 origin feature/ar-socks-v2
-          git checkout FETCH_HEAD -- merch-ar-v2.html css/ar2.css js/ar2 media/merch/ar2-thumbs.webp
+      - name: 紀念襪試穿的測試網址轉到正式的教會周邊頁
+        run: echo '<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>紀念襪試穿</title><script>location.replace("merch.html#socks")</script><a href="merch.html#socks">紀念襪試穿</a>' > merch-ar-v2.html
 
       - name: og:image 改成完整網址、GitHub 版不收錄
         env:
