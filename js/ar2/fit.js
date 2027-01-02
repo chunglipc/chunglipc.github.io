@@ -3,7 +3,7 @@
    2. 每個外緣點沿著垂直方向，量到真實輪廓還差多少；褲管蓋住、超出畫面的地方不量
    3. 差距平滑後分給整個網格，花色跟著伸縮，不會斷開
    4. 輪廓中間的小破洞用模型補起來 */
-export function makeFit(RN, UN) {
+export function makeFit(RN, UN, V) {
   const RS = [], CS = []; for (let j = 0; j < RN - 2; j += 3) RS.push(j); RS.push(RN - 1); for (let i = 0; i < UN; i += 4) CS.push(i);   // 計算用的節點比網格少，手機才跑得動
   const NJ = RS.length, NI = CS.length, NN = NJ * NI, X = new Float32Array(NN), Y = new Float32Array(NN), A = new Float32Array(NN), B = new Float32Array(NN), G = new Float32Array(NN), U = new Float32Array(NN * 2), x0 = new Float32Array(NN), y0 = new Float32Array(NN);
   const table = (L, n) => { const a = new Uint8Array(n), t = new Float32Array(n); for (let i = 0; i < n; i++) { let k = 0; while (k < L.length - 2 && L[k + 1] <= i) k++; a[i] = k; t[i] = (i - L[k]) / (L[k + 1] - L[k]); } return [a, t]; }, [JA, JT] = table(RS, RN), [IA, IT] = table(CS, UN);
@@ -58,6 +58,12 @@ export function makeFit(RN, UN) {
   function round() {
     const K = NI - 1; for (let j = 0; j < 4; j++) { const g = [1, 0.85, 0.55, 0.25][j], o = j * NI * 2; for (let c = 0; c < 2; c++) { let m = 0, a = 0, b = 0; for (let i = 0; i < K; i++) { const v = U[o + i * 2 + c], t = i / K * 6.28319; m += v / K; a += v * Math.cos(t) * 2 / K; b += v * Math.sin(t) * 2 / K; } for (let i = 0; i <= K; i++) { const t = i / K * 6.28319, k = o + i * 2 + c; U[k] += (m + a * Math.cos(t) + b * Math.sin(t) - U[k]) * g; } } }
   }
+  /* 從正上方往下看：鞋子比小腿粗很多，襪口不能跟著鞋子的外緣撐大，要收回小腿的粗細，中間才不會露出鞋子 */
+  const GV = RS.map(j => Math.max(0, Math.min(1, (0.4 - V[j]) / 0.24))), AJ = RS.findIndex(j => V[j] >= 0.4);
+  function narrow(len) {
+    const K = NI - 1, mid = j => { let x = 0, y = 0; for (let i = 0; i < K; i++) { x += x0[j * NI + i]; y += y0[j * NI + i]; } return [x / K, y / K]; }, a = mid(0), b = mid(AJ), o = Math.max(0, Math.min(1, (0.72 - Math.hypot(a[0] - b[0], a[1] - b[1]) / len) / 0.3)); if (o <= 0) return;
+    for (let j = 0; j < AJ; j++) for (let c = 0; c < 2; c++) { let m = 0; for (let i = 0; i < K; i++) m += U[(j * NI + i) * 2 + c] / K; for (let i = 0; i <= K; i++) { const k = (j * NI + i) * 2 + c; U[k] += (m - U[k]) * o * GV[j]; } }
+  }
   const shift = (x0, y0) => { for (let p = 0; p < NN; p++) { X[p] = x0[p] + U[p * 2]; Y[p] = y0[p] + U[p * 2 + 1]; } };
   /* 中間的小破洞（反光、花紋造成）：四周都是這隻腳、模型也在這裡，就補起來 */
   function fill(ch, L) {
@@ -70,7 +76,7 @@ export function makeFit(RN, UN) {
     run(Q, D, F, ch, du, k, { vw, vh, foc, px }) {
       if (F.w !== W || F.h !== H) { W = F.w; H = F.h; cov = new Uint8Array(W * H); tmp = new Float64Array(W * H); } M = F.m; const u = W / F.crop[2], bx = (vw / 2 - F.crop[0]) * u - 0.5, by = (vh / 2 - F.crop[1]) * u - 0.5, L = 0.235 * px * u;
       for (let j = 0, p = 0; j < NJ; j++) for (let i = 0; i < NI; i++, p++) { const v = RS[j] * UN + CS[i], a = Q[v * 3], b = Q[v * 3 + 1], nx = D[v * 6 + 3], ny = D[v * 6 + 4], nz = D[v * 6 + 5]; X[p] = x0[p] = a * u + bx; Y[p] = y0[p] = by - b * u; A[p] = nx; B[p] = -ny; G[p] = nz - (nx * a + ny * b) / foc; }
-      U.fill(0); const over = 0.0042 * px * u + 0.03 * L; raster(); edges(L, ch, 0.34, over); whole(L); shift(x0, y0); raster(); edges(L, ch, 0.28, over); const ok = spread(L, 0.07); if (ok) { shift(x0, y0); raster(); edges(L, ch, 0.14, over); spread(L, 0.035); round(); }
+      U.fill(0); const over = 0.0042 * px * u + 0.03 * L; raster(); edges(L, ch, 0.34, over); whole(L); shift(x0, y0); raster(); edges(L, ch, 0.28, over); const ok = spread(L, 0.07); if (ok) { shift(x0, y0); raster(); edges(L, ch, 0.14, over); spread(L, 0.035); round(); narrow(0.1 * px * u); }
       if (ok || k === 1) { const s = 1 / (u * px); for (let p = 0; p < NN * 2; p += 2) { du[p] += (U[p] * s - du[p]) * k; du[p + 1] += (-U[p + 1] * s - du[p + 1]) * k; } }
       if (!F.filled) { F.filled = true; for (let p = 0; p < NN; p++) { U[p * 2] = du[p * 2] * u * px; U[p * 2 + 1] = -du[p * 2 + 1] * u * px; } shift(x0, y0); raster(); fill(ch, L); return true; } return false;
     },

@@ -7,11 +7,11 @@ const [{ qmat, shinMat }, { makeFit }] = await Promise.all(['pose', 'fit'].map(n
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const bell = (x, c, w) => Math.exp(-((x - c) ** 2) / (w * w));
-/* 各款的實際差別：厚度（公尺）、針目大小、羅紋深淺、腳踝皺摺 */
+/* 各款的實際差別：襪口離地的高度（公尺，照原廠模板：運動襪 18 公分、薄款 16 公分，從襪口量到腳跟，穿上後會縮短一些）、厚度（公尺）、針目大小、羅紋深淺、腳踝皺摺 */
 export const KINDS = {
-  fish: { name: '五餅二魚', thick: 0.0032, knit: 1, rib: 1, wrinkle: 0, lining: [0.93, 0.9, 0.83] },
-  sheep: { name: '我是主羊', thick: 0.0032, knit: 1, rib: 0.85, wrinkle: 0, lining: [0.1, 0.1, 0.1] },
-  water: { name: '行在水面上', thick: 0.0014, knit: 1.35, rib: 0.55, wrinkle: 0, lining: [0.93, 0.9, 0.83] },
+  fish: { name: '五餅二魚', tall: 0.195, thick: 0.0032, knit: 1, rib: 1, wrinkle: 0, lining: [0.93, 0.9, 0.83] },
+  sheep: { name: '我是主羊', tall: 0.195, thick: 0.0032, knit: 1, rib: 0.85, wrinkle: 0, lining: [0.1, 0.1, 0.1] },
+  water: { name: '行在水面上', tall: 0.175, thick: 0.0014, knit: 1.35, rib: 0.55, wrinkle: 0, lining: [0.93, 0.9, 0.83] },
 };
 const VS = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; out vec3 N; out vec2 U; out vec2 S; uniform vec2 puff;
@@ -47,13 +47,13 @@ void main(){
   /* 裁切：邊緣照真實輪廓，中間只有褲管或另一隻腳蓋住時才不畫 */
   float edge = smoothstep(.28, .5, own(m)), block = max(smoothstep(.45, .7, m.b), smoothstep(.55, .8, other(m)) * (1. - smoothstep(.3, .5, own(m))));
   float a = mix(edge, smoothstep(.08, .22, own(m)), smoothstep(.86, .97, face)) * (1. - block); a = mix(1., a, clip);
-  a *= alpha * mix(1., smoothstep(-.3, -.08, face), smoothstep(.18, .28, abs(U.x - .5)));                                            // 襪子裡面那一側：腿會塞滿，看不到
+  a *= alpha * mix(1., smoothstep(-.3, -.08, face), max(smoothstep(.18, .28, abs(U.x - .5)), smoothstep(.36, .3, U.y)));                                            // 襪子裡面那一側：腿會塞滿，看不到
   if (a < .02) discard; O = vec4(col3 * a, a);
 }`;
 const FLAT = HEAD + `
 uniform vec3 color; uniform float mode, clip; void main(){ vec4 m = M(); float block = max(smoothstep(.45, .7, m.b), smoothstep(.55, .8, other(m)) * (1. - smoothstep(.3, .5, own(m)))); float a = alpha * mix(1., (1. - block) * smoothstep(.3, .55, own(m)), clip);
   if (mode < .5) { O = vec4(0.); return; }                                            // 看不見的小腿：只擋住襪子背面
-  if (mode < 1.5) { a *= mix(1., smoothstep(-.3, -.08, N.z), smoothstep(.18, .28, abs(U.x - .5))); if (a < .02) discard; O = vec4(color * mix(.55, .8, U.y) * a, a); return; }             // 襪口的厚度
+  if (mode < 1.5) { a *= smoothstep(-.14, -.02, N.z); if (a < .02) discard; O = vec4(color * mix(.55, .8, U.y) * a, a); return; }             // 襪口的厚度
   a *= U.y * .5 * smoothstep(0., .5, N.z); O = vec4(vec3(.06, .03, .02) * a, a); }`;      // 襪口壓在腿上的淡影
 const BGV = `#version 300 es
 in vec2 q; out vec2 t; uniform vec4 fit; void main(){ t = q * .5 * fit.xy + fit.zw; t.y = 1. - t.y; gl_Position = vec4(q, 0., 1.); }`;
@@ -80,19 +80,26 @@ export async function makeDrawer(canvas, base, pics, ver = '') {
   };
   /* 撫平表面：布料繃在腳上，不會跟著每個小起伏凹進去；腳尖收口的地方也補齊方向 */
   const calm = (N, n) => { const A = new Float32Array(N.length); for (let r = 0; r < n; r++) { A.set(N); for (let j = 0; j < RN; j++) for (let i = 0; i < UN; i++) { const o = (j * UN + i) * 3, a = (Math.max(0, j - 2) * UN + i) * 3, b = (Math.min(RN - 1, j + 2) * UN + i) * 3, c = (j * UN + (i + 2) % (UN - 1)) * 3, d = (j * UN + (i + UN - 3) % (UN - 1)) * 3; for (let k = 0; k < 3; k++) N[o + k] = A[o + k] * 0.4 + (A[a + k] + A[b + k] + A[c + k] + A[d + k]) * 0.15; } } for (let i = 0; i < N.length; i += 3) { const L = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= L; N[i + 1] /= L; N[i + 2] /= L; } return N; };
-  const N0 = normals(P0), flip = (() => { const i = ((RN * 0.1 | 0) * UN + (UN >> 1)) * 3; return N0[i + 2] < 0 ? -1 : 1; })();   // 正面應該朝腳尖
+  /* 網格原本做到小腿中段：照每一款的高度，把襪口到腳跟的花色平均分布到實際的長度 */
+  const HJ = J.v.findIndex(v => v >= 0.46), fo = j => (j * UN + (UN >> 1)) * 3, sole = Math.min(...P0.filter((_, i) => i % 3 === 1)), FL = [0]; for (let j = 1; j <= HJ; j++) FL.push(FL[j - 1] + Math.hypot(P0[fo(j) + 1] - P0[fo(j - 1) + 1], P0[fo(j) + 2] - P0[fo(j - 1) + 2]));   // 沿著正面從上到下的長度
+  const cut = tall => {
+    const P = P0.slice(), W = W0.slice(); let n = 0; while (n < HJ - 1 && P0[fo(n + 1) + 1] > sole + tall) n++; const s0 = FL[n] + (FL[n + 1] - FL[n]) * clamp((P0[fo(n) + 1] - sole - tall) / (P0[fo(n) + 1] - P0[fo(n + 1) + 1]), 0, 1);
+    for (let j = 0; j < HJ; j++) { const s = s0 + (FL[HJ] - s0) * J.v[j] / J.v[HJ]; let k = 0; while (k < HJ - 1 && FL[k + 1] < s) k++; const t = clamp((s - FL[k]) / (FL[k + 1] - FL[k]), 0, 1); for (let i = 0; i < UN; i++) { const a = k * UN + i, b = a + UN, o = j * UN + i; for (let c = 0; c < 3; c++) P[o * 3 + c] = P0[a * 3 + c] + (P0[b * 3 + c] - P0[a * 3 + c]) * t; W[o] = W0[a] + (W0[b] - W0[a]) * t; } }
+    return [P, W];
+  };
+  const flip = (() => { const N0 = normals(P0), i = ((RN * 0.1 | 0) * UN + (UN >> 1)) * 3; return N0[i + 2] < 0 ? -1 : 1; })();   // 正面應該朝腳尖
   /* 每一款各有厚度和皺摺 */
   const bodies = {}; for (const [k, K] of Object.entries(KINDS)) {
-    const P = new Float32Array(P0.length);
-    for (let i = 0; i < NV; i++) { const v = UV[i * 2 + 1], a = (UV[i * 2] - 0.5) * 6.28318, f = bell(v, 0.395, 0.07) * (0.5 + 0.5 * Math.cos(a)), t = K.thick + (v < 0.03 ? 0.0007 : 0) + K.wrinkle * (f * Math.sin(v * 175 + 1.4 * Math.sin(a * 2)) + 0.35 * bell(v, 0.25, 0.1) * Math.sin(v * 90 + 1.2 * Math.sin(a * 3)) + 0.3 * Math.sin(v * 37 + a * 2) * Math.sin(a * 3 + v * 15)); for (let c = 0; c < 3; c++) P[i * 3 + c] = P0[i * 3 + c] + N0[i * 3 + c] * flip * t; }
-    const N = calm(normals(P), 14); for (let i = 0; i < N.length; i++) N[i] *= flip; bodies[k] = { P, N };
+    const P = new Float32Array(P0.length), [C, W] = cut(K.tall), N0 = normals(C);
+    for (let i = 0; i < NV; i++) { const v = UV[i * 2 + 1], a = (UV[i * 2] - 0.5) * 6.28318, f = bell(v, 0.395, 0.07) * (0.5 + 0.5 * Math.cos(a)), t = K.thick + (v < 0.03 ? 0.0007 : 0) + K.wrinkle * (f * Math.sin(v * 175 + 1.4 * Math.sin(a * 2)) + 0.35 * bell(v, 0.25, 0.1) * Math.sin(v * 90 + 1.2 * Math.sin(a * 3)) + 0.3 * Math.sin(v * 37 + a * 2) * Math.sin(a * 3 + v * 15)); for (let c = 0; c < 3; c++) P[i * 3 + c] = C[i * 3 + c] + N0[i * 3 + c] * flip * t; }
+    const N = calm(normals(P), 14); for (let i = 0; i < N.length; i++) N[i] *= flip; bodies[k] = { P, N, W };
   }
   const prog = (v, f) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
   const sock = prog(VS, FS), flat = prog(VS, FLAT), back = prog(BGV, BGF), small = prog(SMV, SMF);
   const buf = () => gl.createBuffer(), grid = (rows, cols) => { const a = []; for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) { const p = j * cols + i, q = p + cols; a.push(p, q, p + 1, q, q + 1, p + 1); } return new Uint16Array(a); };
   const LN = 9, mk = (n, rows) => { const vao = gl.createVertexArray(), vb = buf(), ub = buf(), ib = buf(), data = new Float32Array(n * 6), ix = grid(rows, UN); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); gl.bindBuffer(gl.ARRAY_BUFFER, ub); gl.bufferData(gl.ARRAY_BUFFER, n * 8, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); return { vao, vb, ub, ib, data, n: ix.length }; };
   const put = (b, data, where = gl.ARRAY_BUFFER) => { gl.bindBuffer(where, b); gl.bufferSubData(where, 0, data); };
-  const fit = makeFit(RN, UN), feet = {}; for (const s of [1, -1]) {
+  const fit = makeFit(RN, UN, J.v), feet = {}; for (const s of [1, -1]) {
     const f = feet[s] = { body: mk(NV, RN), leg: mk(LN * UN, LN), rim: mk(3 * UN, 3), du: new Float32Array(fit.NN * 2), warm: false };
     const uv = UV.slice(); if (s < 0) for (let i = 0; i < NV; i++) uv[i * 2] = 1 - uv[i * 2]; put(f.body.ub, uv);
     const lu = new Float32Array(LN * UN * 2); for (let j = 0; j < LN; j++) for (let i = 0; i < UN; i++) { lu[(j * UN + i) * 2] = i / (UN - 1); lu[(j * UN + i) * 2 + 1] = j === 0 ? 1 : j === 1 ? 0.45 : 0; } put(f.leg.ub, lu);
@@ -113,9 +120,9 @@ export async function makeDrawer(canvas, base, pics, ver = '') {
 
   const Q = new Float32Array(NV * 3), XY = [0, 0];
   function shape(f, S, side, kind, F, foc, size, snap) {
-    const { P, N } = bodies[kind], R = S.R, t = S.t, M = shinMat(S.flex, S.side), D = f.body.data, k2 = canvas.width / canvas.height, kv = Math.max(canvas.width / vw, canvas.height / vh), sx = 2 * kv / canvas.width, sy = 2 * kv / canvas.height;
+    const { P, N, W } = bodies[kind], R = S.R, t = S.t, M = shinMat(S.flex, S.side), D = f.body.data, k2 = canvas.width / canvas.height, kv = Math.max(canvas.width / vw, canvas.height / vh), sx = 2 * kv / canvas.width, sy = 2 * kv / canvas.height;
     for (let i = 0; i < NV; i++) {
-      const o = i * 3, w = W0[i]; let x = P[o] * side * size, y = P[o + 1] * size, z = P[o + 2] * size, nx = N[o] * side, ny = N[o + 1], nz = N[o + 2];
+      const o = i * 3, w = W[i]; let x = P[o] * side * size, y = P[o + 1] * size, z = P[o + 2] * size, nx = N[o] * side, ny = N[o + 1], nz = N[o + 2];
       if (w > 0.002) { const a = M[0] * x + M[1] * y + M[2] * z, b = M[3] * x + M[4] * y + M[5] * z, c = M[6] * x + M[7] * y + M[8] * z, d = M[0] * nx + M[1] * ny + M[2] * nz, e = M[3] * nx + M[4] * ny + M[5] * nz, g = M[6] * nx + M[7] * ny + M[8] * nz; x += (a - x) * w; y += (b - y) * w; z += (c - z) * w; nx += (d - nx) * w; ny += (e - ny) * w; nz += (g - nz) * w; }
       const X = R[0] * x + R[1] * y + R[2] * z + t[0], Y = R[3] * x + R[4] * y + R[5] * z + t[1], Z = Math.max(0.04, -(R[6] * x + R[7] * y + R[8] * z + t[2])); Q[o] = X / Z * foc; Q[o + 1] = Y / Z * foc; Q[o + 2] = Z;   // 影片像素，中心原點，y 往上
       const d = i * 6; D[d + 3] = R[0] * nx + R[1] * ny + R[2] * nz; D[d + 4] = R[3] * nx + R[4] * ny + R[5] * nz; D[d + 5] = R[6] * nx + R[7] * ny + R[8] * nz;
@@ -130,6 +137,8 @@ export async function makeDrawer(canvas, base, pics, ver = '') {
     { const z = -t[2], K = J.knee, a = mv(R, mv(M, side * K[0] * 0.3 * size, K[1] * 0.3 * size, K[2] * 0.3 * size)), b = mv(R, mv(M, side * K[0] * 0.95 * size, K[1] * 0.95 * size, K[2] * 0.95 * size)), pz = q => Math.max(0.05, z - q[2]); const za = pz(a), zb = pz(b); up[0] = ((b[0] + t[0]) / zb - (a[0] + t[0]) / za) * foc * sx; up[1] = ((b[1] + t[1]) / zb - (a[1] + t[1]) / za) * foc * sy; up[2] = (zb - za) / 2.4 * 1.9; up[3] = za / zb; }
     for (let j = 0; j < LN; j++) { const h = [0, 0.035, 0.08, 0.16, 0.28, 0.42, 0.58, 0.78, 1][j], g = (1 + (up[3] - 1) * h) * (0.965 + 0.13 * sm(0, 0.12, h) + 0.05 * sm(0.1, 0.5, h)); for (let i = 0; i < UN; i++) { const o = (j * UN + i) * 6, q = (top + i) * 6; for (let k = 0; k < 3; k++) E[o + k] = c[k] + (cx[q + k] - c[k]) * g + up[k] * h; E[o + 2] = clamp(E[o + 2] + 0.001, -0.98, 0.98); E[o + 3] = cx[q + 3]; E[o + 4] = cx[q + 4]; E[o + 5] = cx[q + 5]; } }
     for (let j = 0; j < 3; j++) { const g = [1, 0.985, 0.93][j], h = [0, 0.006, 0][j]; for (let i = 0; i < UN; i++) { const o = (j * UN + i) * 6, q = (top + i) * 6; for (let k = 0; k < 3; k++) G[o + k] = c[k] + (cx[q + k] - c[k]) * g + up[k] * h; G[o + 2] -= 0.0015; G[o + 3] = cx[q + 3]; G[o + 4] = cx[q + 4]; G[o + 5] = cx[q + 5]; } }
+    /* 襪口靠小腿那一側會被小腿擋住：從正上方看時，不能讓那一圈邊浮在腿上 */
+    for (let i = 0; i < UN; i++) { const o = i * 6, x = (cx[o] - c[0]) * canvas.width, y = (cx[o + 1] - c[1]) * canvas.height, r = Math.hypot(x, y) + 1e-6, go = (x * up[0] * canvas.width + y * up[1] * canvas.height) / (r * r) + 0.5 * (up[3] - 1), n = cx[o + 5], k = clamp((0.6 - n) / 0.35, 0, 1) * clamp(go / 0.3, 0, 1); for (let j = 0; j < 3; j++) G[(j * UN + i) * 6 + 5] = n - 0.7 * k; }
     /* 小腿算成往腳尖倒時多半是看錯：這時小腿不遮襪子，免得整隻襪子不見 */
     { let tx = 0, ty = 0; const o = (RN - 1) * UN * 6; for (let i = 0; i < UN - 1; i++) { tx += D[o + i * 6]; ty += D[o + i * 6 + 1]; } tx = (tx / (UN - 1) - c[0]) * canvas.width; ty = (ty / (UN - 1) - c[1]) * canvas.height; const ux = up[0] * canvas.width, uy = up[1] * canvas.height; f.hide = tx * ux + ty * uy < 0.3 * Math.hypot(tx, ty) * Math.hypot(ux, uy);
       /* 小腿把朝向鏡頭的腳面蓋掉一大片，也是看錯 */

@@ -2,7 +2,7 @@
    - 模型直接偵測：22 個關鍵點（每隻腳 11 個）、左腳／右腳／褲管三張輪廓
    - 兩次辨識之間：比對前後兩格畫面的紋理（光流）把腳往前推，畫面不會等模型
    - 平滑：位置、角度、輪廓各自調整；靜止時穩、動得快時跟得緊（One Euro 的做法） */
-const [{ makeSolver, slerp, qang, qmat }, { makeMask }] = await Promise.all(['pose', 'mask'].map(n => import(new URL(n + '.js' + new URL(import.meta.url).search, import.meta.url))));
+const [{ makeSolver, slerp, qang, qmat }, { makeMask, makeBlobs }] = await Promise.all(['pose', 'mask'].map(n => import(new URL(n + '.js' + new URL(import.meta.url).search, import.meta.url))));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const focalOf = (w, h) => Math.max(w, h) / 2 / 0.637;   // 手機主鏡頭長邊視角約 65 度
 export const POINTS = ['大拇趾尖', '中趾尖', '小趾尖', '前腳掌內側', '前腳掌外側', '腳背', '內踝', '外踝', '腳跟', '小腿下段', '小腿中段'];
@@ -41,28 +41,51 @@ export function makeFlow(w, h) {
 }
 
 export function makeTracker(net, kp, knee) {
-  const W = net.w, H = net.h, kw = W / 4, kh = H / 4, mw = W / 2, mh = H / 2, solver = makeSolver(kp, knee), mask = makeMask(mw, mh), prob = [0, 1, 2].map(() => new Float32Array(mw * mh)), lum = new Float32Array(mw * mh);
+  const W = net.w, H = net.h, kw = W / 4, kh = H / 4, mw = W / 2, mh = H / 2, solver = makeSolver(kp, knee), mask = makeMask(mw, mh), blobs = makeBlobs(mw, mh), prob = [0, 1, 2].map(() => new Float32Array(mw * mh)), lum = new Float32Array(mw * mh);
   const feet = {}; let uid = 0, now = 0, vote = 0; const info = { raw: null, err: 0 };
-  const blank = side => ({ side, on: false, alpha: 0, conf: 0, seen: 0, miss: 0, good: 0, S: null, f: null, pts: null, id: 0, snap: true, vel: [0, 0] });
+  const blank = side => ({ side, on: false, alpha: 0, conf: 0, seen: 0, miss: 0, good: 0, S: null, f: null, pts: null, id: 0, snap: true, sure: 0.25, vel: [0, 0] });
   for (const s of [1, -1]) feet[s] = blank(s);
   /* 熱圖 -> 點（最高的格子，再用旁邊的格子算到小數） */
-  function decode(K, s) {
-    const P = [], off = s > 0 ? 0 : 11; for (let k = 0; k < 11; k++) { const ch = off + k; let m = -1, b = 0; for (let i = ch, n = 0; n < kw * kh; i += 22, n++) if (K[i] > m) { m = K[i]; b = n; } const bx = b % kw, by = (b / kw) | 0; let x = 0, y = 0, q = 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const X = bx + i, Y = by + j; if (X < 0 || Y < 0 || X >= kw || Y >= kh) continue; const v = K[(Y * kw + X) * 22 + ch] ** 2; x += X * v; y += Y * v; q += v; } P.push([(x / q + 0.5) * 4, (y / q + 0.5) * 4, m]); } return P;   // 模型輸入的像素
+  function decode(K, s, use) {
+    const P = [], off = s > 0 ? 0 : 11; for (let k = 0; k < 11; k++) { const ch = off + k; let m = -1, b = 0; for (let i = ch, n = 0; n < kw * kh; i += 22, n++) if (K[i] > m && (!use || use[n])) { m = K[i]; b = n; } const bx = b % kw, by = (b / kw) | 0; let x = 0, y = 0, q = 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const X = bx + i, Y = by + j; if (X < 0 || Y < 0 || X >= kw || Y >= kh) continue; const v = K[(Y * kw + X) * 22 + ch] ** 2; x += X * v; y += Y * v; q += v; } P.push([(x / q + 0.5) * 4, (y / q + 0.5) * 4, m]); } return P;   // 模型輸入的像素
   }
   const FOOT = [0, 1, 2, 3, 4, 5, 6, 7, 8], hit = (P, c) => { let n = 0; for (const k of FOOT) if (P[k][2] > c) n++; return n; }, avg = (P, L) => L.reduce((a, k) => a + P[k][2], 0) / L.length, mean = P => Math.max(avg(P, FOOT), avg(P, [0, 1, 2, 3, 4]) * 0.85);   // 褲管蓋住腳踝、腳跟時，看得到前腳掌就算
   const sizeOf = P => Math.max(Math.hypot(P[0][0] - P[8][0], P[0][1] - P[8][1]), 1.6 * Math.hypot(P[3][0] - P[4][0], P[3][1] - P[4][1]), 8);
+
+  /* 旁邊還有別人的左腳（或右腳）：點不可以一半在這隻、一半在那隻。各自只看一隻，留下完整的那一隻（已經在追蹤的優先） */
+  function pick(K, M, s, P, crop, mate) {
+    const c = s > 0 ? 0 : 1, { id, L } = blobs(i => M[i * 3 + c] > 0.5), big = L.map((q, i) => [q, i]).filter(([q]) => q && q.n > 40), top = Math.max(0, ...big.map(([q]) => q.n)), C = big.filter(([q]) => q.n > top * 0.3); if (C.length < 2 || C.length > 5) return P;
+    const gap = (v, a, b) => Math.max(a - v, v - b, 0), seen = new Set(FOOT.map(k => { if (P[k][2] < 0.15) return 0; let m = 1e9, r = 0; for (const [q, i] of C) { const d = Math.hypot(gap(P[k][0] / 2, q.b[0], q.b[2]), gap(P[k][1] / 2, q.b[1], q.b[3])); if (d < m) { m = d; r = i; } } return r; })); seen.delete(0); if (seen.size < 2) return P;
+    const N = new Uint8Array(mw * mh), Z = new Int32Array(mw * mh); let e = 0; for (let i = 0; i < N.length; i++) if (C.some(q => q[1] === id[i])) { N[i] = id[i]; Z[e++] = i; } for (let b = 0; b < e; b++) { const i = Z[b], x = i % mw; for (const j of [x ? i - 1 : -1, x < mw - 1 ? i + 1 : -1, i - mw, i + mw]) if (j >= 0 && j < N.length && !N[j]) { N[j] = N[i]; Z[e++] = j; } }   // 每一格離哪一隻最近
+    const f = feet[s], all = mean(P); let best = null, top2 = all * 0.72 - (mate ? 0.1 : 0); for (const [q, me] of C) { const use = new Uint8Array(kw * kh), gx = (q.b[2] - q.b[0]) * 0.9 + 4, gy = (q.b[3] - q.b[1]) * 0.9 + 4; for (let y = 0, i = 0; y < kh; y++) for (let x = 0; x < kw; x++, i++) { const X = x * 2 + 1, Y = y * 2 + 1, o = Y * mw + X; use[i] = X > q.b[0] - gx && X < q.b[2] + gx && Y > q.b[1] - gy && Y < q.b[3] + gy && N[o] === me ? 1 : 0; }
+      const R = decode(K, s, use); let v = mean(R); if (f.on && f.pts) { const k = W / crop[2], d = Math.hypot((f.pts[1][0] - crop[0]) * k - R[1][0], (f.pts[1][1] - crop[1]) * k - R[1][1]) / sizeOf(R); if (d < 0.5) v += 0.12; } if (mate) v -= 0.1 * clamp(Math.hypot(mate[1][0] - R[1][0], mate[1][1] - R[1][1]) / sizeOf(R) - 0.8, 0, 2.5); if (v > top2) { top2 = v; best = R; } }
+    return best || P;
+  }
+
+  /* 一隻腳不會走到一半從左腳變成右腳：側面時模型的左右常常忽高忽低，所以把證據累積起來，要持續一陣子都像另一邊才換。
+     還沒換之前，直接借用另一邊的點（左右對調：大拇趾<->小趾、內側<->外側） */
+  const SWAP = [2, 1, 0, 4, 3, 5, 7, 6, 8, 9, 10];
+  function keep(cand, crop, dt) {
+    const held = {}; for (const s of [1, -1]) {
+      const f = feet[s], o = feet[-s]; if (!f.on || !f.pts) continue; if (o.on && o.miss < 0.3) { f.sure = Math.min(1, f.sure + dt * 2); continue; }
+      const Q = cand[-s], a = mean(cand[s]), b = mean(Q), k = W / crop[2], L = sizeOf(Q); let d = 0; for (const i of [1, 5, 8]) d += Math.hypot((f.pts[i][0] - crop[0]) * k - Q[i][0], (f.pts[i][1] - crop[1]) * k - Q[i][1]) / 3 / L;
+      const here = d < 0.35; f.sure = clamp(f.sure + (a - (here ? b : 0)) * dt * 4, 0, 1); if (here && b > a && f.sure > 0) { cand[s] = SWAP.map(i => Q[i]); cand[-s] = Q.map(([x, y, q]) => [x, y, q * 0.2]); held[s] = true; }
+    } return held;
+  }
 
   /* 模型跑完一格。crop：這次送進模型的範圍（影片像素 [x,y,w,h]）；carry：模型計算期間，每隻腳又移動了多少（光流） */
   function update(K, M, rgba, crop, vw, vh, t, carry) {
     const dt = clamp((t - now) / 1000, 0.008, 0.25), foc = focalOf(vw, vh); now = t; const fresh = {};
     for (let y = 0, i = 0; y < mh; y++) for (let x = 0; x < mw; x++, i++) { const o = (y * 2 * W + x * 2) * 4, p = o + 4, q = o + W * 4, r = q + 4; lum[i] = ((rgba[o] + rgba[p] + rgba[q] + rgba[r]) * 0.3 + (rgba[o + 1] + rgba[p + 1] + rgba[q + 1] + rgba[r + 1]) * 0.59 + (rgba[o + 2] + rgba[p + 2] + rgba[q + 2] + rgba[r + 2]) * 0.11) / 1020; }
-    const cand = { 1: decode(K, 1), [-1]: decode(K, -1) }; /* 輪廓跨格穩定：腳幾乎沒動時和前一格混合，不會抖；一動就馬上用新的 */
+    const cand = { 1: decode(K, 1), [-1]: decode(K, -1) }; { const mate = P => (mean(P) > 0.35 ? P : null), a = mate(cand[1]), b = mate(cand[-1]); cand[1] = pick(K, M, 1, cand[1], crop, b); cand[-1] = pick(K, M, -1, cand[-1], crop, a && mate(cand[1])); }   // 兩隻腳通常在附近：挑離另一隻近的 
+    const held = keep(cand, crop, dt);
+    /* 輪廓跨格穩定：腳幾乎沒動時和前一格混合，不會抖；一動就馬上用新的 */
     const same = info.raw && info.raw.crop.every((v, i) => Math.abs(v - crop[i]) < 0.5), kc = [1, 1, 1]; if (same) { for (const s of [1, -1]) { const a = info.raw.pts[s], b = cand[s]; let d = 0; for (const k of [1, 5, 8]) d = Math.max(d, Math.hypot(a[k][0] - b[k][0], a[k][1] - b[k][1]) / 2); kc[s > 0 ? 0 : 1] = clamp(0.3 + d * 0.3, 0.3, 1); } kc[2] = Math.max(kc[0], kc[1]); }
     for (let i = 0, j = 0; i < mw * mh; i++, j += 3) for (let c = 0; c < 3; c++) prob[c][i] += (M[j + c] - prob[c][i]) * kc[c];
     info.raw = { crop: crop.slice(), pts: cand };
     /* 輪廓裡真的有腳：腳背到腳趾之間要落在自己的輪廓上 */
     const on = (P, ch) => Math.max(part(P, ch, [[5, 1, 0.3], [5, 1, 0.6], [5, 3, 0.5], [5, 4, 0.5], [5, 8, 0.3]]), part(P, ch, [[1, 3, 0.3], [1, 3, 0.7], [1, 4, 0.5], [3, 4, 0.3], [3, 4, 0.7]])), part = (P, ch, L) => { let s = 0; for (const [a, b, u] of L) { const x = (P[a][0] + (P[b][0] - P[a][0]) * u) / 2, y = (P[a][1] + (P[b][1] - P[a][1]) * u) / 2; const i = clamp(y | 0, 0, mh - 1) * mw + clamp(x | 0, 0, mw - 1); s += ch === 3 ? Math.min(1, prob[0][i] + prob[1][i]) : prob[ch][i]; } return s / 5; };
-    for (const s of [1, -1]) { const P = cand[s], c = mean(P), m = on(P, s > 0 ? 0 : 1); const ok = hit(P, 0.25) >= 4 && c > (feet[s].on ? 0.22 : 0.3) && m > 0.3, soft = !ok && hit(P, 0.1) >= 7 && c > (feet[s].on ? 0.18 : 0.235) && m > 0.6; fresh[s] = { P, c, m, size: sizeOf(P), ok: ok || soft, half: soft }; }   // soft：側面、遮住一部分時信心比較低，但輪廓很完整，而且等一下算出來的姿勢要很準才算數
+    for (const s of [1, -1]) { const P = cand[s], c = mean(P), m = on(P, held[s] ? 3 : s > 0 ? 0 : 1); const ok = hit(P, 0.25) >= 4 && c > (feet[s].on ? 0.22 : 0.3) && m > 0.3, soft = !ok && hit(P, 0.1) >= 7 && c > (feet[s].on ? 0.18 : 0.235) && m > 0.6; fresh[s] = { P, c, m, size: sizeOf(P), ok: ok || soft, half: soft }; }   // soft：側面、遮住一部分時信心比較低，但輪廓很完整，而且等一下算出來的姿勢要很準才算數
     /* 側面只看到一隻腳時，模型常常分不清左右，信心被分成兩半：兩邊加起來夠高、位置一樣、輪廓完整，就認比較像的那一邊 */
     if (!fresh[1].ok && !fresh[-1].ok) { const a = fresh[1], b = fresh[-1], n = Math.min(a.size, b.size); let d = 0; for (const k of [1, 5, 8]) d += Math.hypot(a.P[k][0] - b.P[k][0], a.P[k][1] - b.P[k][1]) / 3;
       const s = a.c + (feet[1].on ? 0.08 : 0) >= b.c + (feet[-1].on ? 0.08 : 0) ? 1 : -1, f = fresh[s], go = feet[s].on ? 0.8 : 1; if (d < 0.3 * n && Math.max(a.size, b.size) < 1.6 * n && f.c > 0.16 * go && a.c + b.c > 0.34 * go && hit(f.P, 0.12) >= 6 && on(f.P, 3) > 0.7) { f.ok = f.half = f.twin = true; } }

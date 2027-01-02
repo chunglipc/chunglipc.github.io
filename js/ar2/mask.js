@@ -29,13 +29,21 @@ const shin = (A, w, h, P, L, K) => {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (A[i] < 0.05) continue; const dx = x - a[0], dy = y - a[1], t = (dx * ux + dy * uy) / len; if (t < 0.1 || t > 1.4) continue; const d = -dx * uy + dy * ux, q = Q[d > 0 ? 0 : 1]; if (!q) continue; const v = (Math.abs(d) - q[0] - q[1] * t) / L; if (v < 0.045) continue; const k = Math.max(near(x, y), 1 - Math.min(1, (v - 0.045) / 0.03), 1 - Math.min(1, (t - 0.1) / 0.08)); if (k < 1) { K[i] = k; hit = true; } }
   return hit;
 };
+/* 連在一起的區塊：回傳每格的編號（0＝沒有）和各區塊 { n 格數, b 外框 }。at(i)：第 i 格是不是 */
+export function makeBlobs(w, h) {
+  const id = new Uint8Array(w * h), st = new Int32Array(w * h);
+  return at => { id.fill(0); const L = [null]; for (let s = 0; s < w * h; s++) { if (id[s] || !at(s)) continue; const c = Math.min(255, L.length), q = { n: 0, b: [w, h, 0, 0] }; let k = 0; st[k++] = s; id[s] = c; while (k) { const i = st[--k], x = i % w, y = (i / w) | 0; q.n++; if (x < q.b[0]) q.b[0] = x; if (x > q.b[2]) q.b[2] = x; if (y < q.b[1]) q.b[1] = y; if (y > q.b[3]) q.b[3] = y; if (x > 0 && !id[i - 1] && at(i - 1)) id[st[k++] = i - 1] = c; if (x < w - 1 && !id[i + 1] && at(i + 1)) id[st[k++] = i + 1] = c; if (y > 0 && !id[i - w] && at(i - w)) id[st[k++] = i - w] = c; if (y < h - 1 && !id[i + w] && at(i + w)) id[st[k++] = i + w] = c; } L.push(q); } return { id, L }; };
+}
 export function makeMask(w, h) {
+  const blobs = makeBlobs(w, h);
   const n = w * h, out = new Uint8Array(n * 4), A = new Float32Array(n), B = new Float32Array(n), C = new Float32Array(n), D = new Float32Array(n), K = new Float32Array(n), keep = [new Float32Array(n), new Float32Array(n)]; out.fill(128);
   /* prob：[左, 右, 褲] 三張 0~1；lum：每格亮度；feet：[{side, box:[x0,y0,x1,y1](格), len(格)}] */
   return { out, build(prob, lum, feet) {
     for (let i = 0; i < n; i++) { out[i * 4 + 2] = prob[2][i] * 255; out[i * 4 + 3] = 128; }
     for (const ch of [0, 1]) {
       let P = prob[ch]; const f = feet.find(t => (t.side > 0 ? 0 : 1) === ch); if (!f) { for (let i = 0; i < n; i++) out[i * 4 + ch] = P[i] * 255; continue; }
+      /* 旁邊別人的腳、別的東西：和這隻腳沒有連在一起、也不在骨架附近的區塊，不算 */
+      if (f.P) { const { id, L } = blobs(i => P[i] > 0.35); if (L.length > 2) { const near = bones(f.P, f.len), ok = new Uint8Array(256); for (let i = 0; i < n; i++) if (id[i] && !ok[id[i]] && near(i % w, (i / w) | 0) > 0.5) ok[id[i]] = 1; if (ok.includes(1)) for (let i = 0; i < n; i++) if (id[i] && !ok[id[i]]) P[i] = 0; } }
       A.set(P); const Z = prob[1 - ch], T = prob[2]; if (f.twin) { const near = bones(f.P, f.len), g = f.len * 0.45, E = [1e9, 1e9, -1e9, -1e9]; for (const p of f.P.slice(0, 10)) { E[0] = Math.min(E[0], p[0]); E[1] = Math.min(E[1], p[1]); E[2] = Math.max(E[2], p[0]); E[3] = Math.max(E[3], p[1]); } for (let y = Math.max(0, (E[1] - g) | 0); y < Math.min(h, E[3] + g); y++) for (let x = Math.max(0, (E[0] - g) | 0); x < Math.min(w, E[2] + g); x++) { const i = y * w + x; if (Z[i] < 0.05) continue; A[i] = Math.min(1, A[i] + Z[i] * near(x, y) * Math.max(0, 1 - 1.6 * T[i])); } }   // 只有一隻腳：模型分不清左右的地方也算這隻腳
       if (f.hull?.length > 2) solid(f.hull, w, h, i => { if (T[i] < 0.45 && (f.twin || Z[i] < 0.45)) A[i] = Math.max(A[i], 0.9); });   // 認到的腳趾、腳跟之間一定是腳
       const cut = f.P ? shin(A, w, h, f.P, f.len, K) : false; if (cut) for (let i = 0; i < n; i++) A[i] *= K[i];
