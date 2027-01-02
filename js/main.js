@@ -31,7 +31,7 @@ const NAV_GROUPS = [
     { href: 'about.html',   label: '關於我們' },
     { href: 'history.html', label: '教會歷史' },
     { href: 'rebuild.html', label: '建堂計畫' },
-    { href: 'merch.html',   label: '教會周邊' },
+    { href: 'merch.html',   label: '周邊' },
   ] },
   { label: '聚會', items: [
     { href: 'visit.html',   label: '第一次來' },
