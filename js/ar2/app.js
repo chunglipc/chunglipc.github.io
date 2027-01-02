@@ -4,7 +4,7 @@
 import { makeDrawer, KINDS } from './draw.js';
 import { makePipe, focalOf, POINTS } from './track.js';
 import { makeSolver } from './pose.js';
-import { loadNet } from './net.js';
+import { loadBrain } from './think.js';
 const BASE = new URL('.', import.meta.url).href, VER = new URL(import.meta.url).search, PIC = k => new URL(`../../media/merch/sock-${k}.webp`, import.meta.url).href;   // VER：部署時加上的版本號，模型和網格也跟著換新
 const ORDER = ['fish', 'sheep', 'water'], clamp = (v, a, b) => Math.min(b, Math.max(a, v)), DEBUG = /[?&]debugAR=1/.test(location.search);
 const UA = navigator.userAgent, IN_LINE = /\bLine\//i.test(UA), IN_IG = /Instagram|FBAN|FBAV/i.test(UA), IOS = /iP(hone|ad|od)/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -76,7 +76,7 @@ if (dlg && btn && dlg.showModal) {
 
   /* 認腳模型只有一份：關閉後留 15 秒，馬上再開不用重新準備；超過就釋放記憶體。相機則是關閉時立刻停止 */
   let brain = null, cleaned = Promise.resolve(), idle = 0;
-  function wake(onProgress) { clearTimeout(idle); if (!brain) { const b = brain = { on: null }; b.p = cleaned.then(() => loadNet(BASE + 'footnet.bin' + VER, p => b.on?.(p))); b.p.then(n => n.gl.canvas.addEventListener('webglcontextlost', () => { if (brain !== b) return; b.busy = null; rest(true); if (run) start(run.fake); }), () => { if (brain === b) brain = null; }); /* 手機收回顯示記憶體時整個重來 */ } brain.on = onProgress; return brain.p; }
+  function wake(onProgress) { clearTimeout(idle); if (!brain) { const b = brain = { on: null }; b.p = cleaned.then(() => loadBrain(BASE + 'footnet.bin' + VER, p => b.on?.(p))); b.p.then(n => { n.onlost = () => { if (brain !== b) return; b.busy = null; rest(true); if (run) start(run.fake); }; }, () => { if (brain === b) brain = null; }); /* 手機收回顯示記憶體時整個重來 */ } brain.on = onProgress; return brain.p; }
   function rest(now) { clearTimeout(idle); const go = () => { const b = brain; brain = null; if (b) cleaned = b.p.then(n => Promise.resolve(b.busy).catch(() => {}).then(() => n.free())).catch(() => {}); }; if (now) go(); else idle = setTimeout(go, 15000); }
   addEventListener('pagehide', () => { if (dlg.open) dlg.close(); rest(true); });
 
@@ -84,7 +84,7 @@ if (dlg && btn && dlg.showModal) {
   async function start(source) {
     stop(); const mine = ++life; quiet(); closeShot(); $('.ar2-manual').setAttribute('aria-pressed', 'false'); dlg.classList.add('loading'); prog.hidden = false; prog.style.setProperty('--p', 0.03);
     const old = $('.ar2-canvas'), cv = old.cloneNode(false); old.replaceWith(cv);   // 每次都用新的畫布：上一次的顯示卡資源已經放掉，不能再用
-    const st = { stream: null, net: null, D: null, T: null, manual: null, raf: 0, dead: false, offs: [] }; run = st; const gone = () => mine !== life || st.dead;
+    const st = { stream: null, net: null, D: null, T: null, manual: null, raf: 0, dead: false, offs: [] }; run = dlg.ar2 = st; const gone = () => mine !== life || st.dead;
     const assets = Promise.all([wake(p => { if (!gone()) prog.style.setProperty('--p', 0.05 + p * 0.9); }).then(n => { st.net = n; }, e => { st.noNet = e; }), makeDrawer(cv, BASE, PIC, VER).then(d => { if (gone()) { d.free(); throw 'gone'; } st.D = d; })]); assets.catch(() => {});
     try {
       if (source) { st.fake = source; } else { st.stream = await camera(mine); if (gone()) { halt(st.stream); return; } video.srcObject = st.stream; st.stream.getVideoTracks()[0].onended = () => { if (!gone() && !document.hidden) start(); }; await video.play(); }
@@ -105,7 +105,7 @@ if (dlg && btn && dlg.showModal) {
   function loop(st, gone) {
     const { net, D } = st, cv = D.gl.canvas, pipe = net ? makePipe(net, D.kp, D.knee) : null, T = st.T = pipe?.T, src = () => st.fake || video;
     let pending = null, lastT = 0, drawT = 0, lostAt = performance.now(), dpr = Math.min(devicePixelRatio || 1, 2), slowN = 0;
-    const S = st.stat = { ms: 0, run: 0, draw: 0, n: 0, r: 0, at: performance.now(), fps: 0, rps: 0, e2e: 0, flow: 0 }, tone = { e: 1, c: [1, 1, 1] }; let fade = null, lock = true;
+    const S = st.stat = { ms: 0, run: 0, draw: 0, n: 0, r: 0, at: performance.now(), fps: 0, rps: 0, e2e: 0, flow: 0, self: 0 }, tone = { e: 1, c: [1, 1, 1] }; let fade = null, lock = true;
     st.swapTo = (a, b) => { fade = { from: a, to: b, t: performance.now() }; };
     const dims = () => { const s = src(); return [s.videoWidth || s.naturalWidth || s.width, s.videoHeight || s.naturalHeight || s.height]; };
     const resize = () => { const r = stage.getBoundingClientRect(), w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }; const ro = new ResizeObserver(resize); ro.observe(stage); st.offs.push(() => ro.disconnect());
@@ -128,22 +128,26 @@ if (dlg && btn && dlg.showModal) {
       D.draw(list, { kind: cur, from, mix, foc: focalOf(vw, vh), size, e: st.manual ? 1 : tone.e, cast: tone.c, clip: !st.manual });
       const found = st.manual || (T && T.feet().some(f => f.on && f.alpha > 0.3)); if (found) lostAt = now; const show = !found && now - lostAt > 500 && panel.hidden; guide.classList.toggle('on', !!show); dlg.classList.toggle('found', !!found);
       guide.classList.toggle('long', now - lostAt > 9000); S.draw += (performance.now() - t0 - S.draw) * 0.1; S.n++;
-      if (now - S.at > 1000) { S.fps = S.n * 1000 / (now - S.at); S.rps = (S.r - (S.r0 || 0)) * 1000 / (now - S.at); S.r0 = S.r; S.n = 0; S.at = now; /* 模型夠快：畫面和襪子用同一格；比較慢：中間用光流補 */ if (net) lock = S.run < (lock ? 40 : 30);
+      if (now - S.at > 1000) { S.fps = S.n * 1000 / (now - S.at); S.rps = (S.r - (S.r0 || 0)) * 1000 / (now - S.at); S.r0 = S.r; S.n = 0; S.at = now; /* 模型夠快：畫面和襪子用同一格；比較慢：中間用光流補 */ if (net) S.lock = lock = S.run + S.self < (lock ? 48 : 38);
         /* 太慢就降低畫布解析度 */ if (S.fps < 22 && ++slowN >= 3 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); slowN = 0; resize(); } else if (S.fps >= 22) slowN = 0; }
       if (!st.shown) { st.shown = true; dlg.classList.add('ready'); }
       if (DEBUG) debug(st, { T, crop: pipe?.crop, vw, vh, lock, dpr, cv });
     }
     st.redraw = () => render(performance.now());
-    async function onFrame(now) {
-      if (gone()) return; next(); if (document.hidden || photo) return; if (D.lost) { start(st.fake); return; } if (st.fake ? false : video.readyState < 2) return; resize();
+    /* 一次只處理一格；處理期間又來新畫面，做完馬上接最新的那一格 */
+    let work = false, again = false, hold = false;
+    async function onFrame() {
+      if (gone()) return; next(); if (work) { again = true; return; } work = true; try { do { again = false; await step(); } while (again && !gone()); } catch (e) { S.error = String(e); } work = false;
+    }
+    async function step() {
+      if (document.hidden || photo || hold) return; if (D.lost) { start(st.fake); return; } if (st.fake ? false : video.readyState < 2) return;
       const [w, h] = dims(); if (!w) return; const seen = performance.now();
-      if (lock && pending) return;   // 同一格模式：等這一格算完再拿下一格
-      vw = w; vh = h; if (!net || st.manual) { D.frame(src(), w, h); render(now); return; }
-      pipe.grab(src(), w, h, visible(w, h)); D.frame(src(), w, h);
+      vw = w; vh = h; if (!net || st.manual) { D.frame(src(), w, h); render(seen); return; }
+      D.frame(src(), w, h); await pipe.grab(D, w, h, visible(w, h)); if (gone()) return;
       const t0 = performance.now(); pipe.follow(); S.flow += (performance.now() - t0 - S.flow) * 0.1;   // 先用光流把腳推到這一格的位置，再由模型修正
-      if (lock) { pending = infer(seen); st.busy = pending; try { await pending; } catch (e) { S.error = String(e); } pending = null; if (gone()) return; }
+      let out = 0; if (lock) { const t1 = performance.now(); pending = infer(seen); st.busy = pending; try { await pending; } catch (e) { S.error = String(e); } pending = null; out = Math.min(S.run, performance.now() - t1); if (gone()) return; }
       else if (!pending) { pending = infer(seen).catch(e => { S.error = String(e); }).then(() => { pending = null; }); st.busy = pending; }
-      render(performance.now()); S.e2e += (performance.now() - seen - S.e2e) * 0.1;
+      render(performance.now()); const all = performance.now() - seen; S.e2e += (all - S.e2e) * 0.1; S.self += (all - out - S.self) * 0.1;
     }
     const byVideo = !st.fake && 'requestVideoFrameCallback' in HTMLVideoElement.prototype; let beat = 0;
     const next = () => { if (gone()) return; if (byVideo) { st.vf = video.requestVideoFrameCallback(n => { beat = performance.now(); onFrame(n); }); } else st.raf = requestAnimationFrame(onFrame); };
@@ -151,15 +155,16 @@ if (dlg && btn && dlg.showModal) {
     if (byVideo) { const id = setInterval(() => { if (!document.hidden && !photo && performance.now() - beat > 1000 && !pending) onFrame(performance.now()); }, 1000); st.offs.push(() => clearInterval(id)); }
     const back = async () => { if (document.hidden || gone() || st.fake) return; const t = st.stream?.getVideoTracks()[0]; if (!t || t.readyState === 'ended') { start(); return; } T?.reset(); pipe?.still(); try { await video.play(); } catch { /* 等使用者再點一下 */ } setTimeout(() => { if (!gone() && !document.hidden && t.muted) start(); }, 2500); }; document.addEventListener('visibilitychange', back); st.offs.push(() => document.removeEventListener('visibilitychange', back));
     /* 拍照：同一格畫面、同一個姿勢，用比較高的解析度重畫一次 */
-    st.take = () => { const w = cv.width, h = cv.height, k = clamp(Math.max(1080 / w, 1920 / h), 1, 3); cv.width = Math.round(w * k); cv.height = Math.round(h * k); const g = guide.classList.contains('on'); render(performance.now()); const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); cv.width = w; cv.height = h; render(performance.now()); guide.classList.toggle('on', g); return c; };
+    st.take = async () => { hold = true; while (work) await new Promise(r => setTimeout(r, 4)); hold = false; const w = cv.width, h = cv.height, k = clamp(Math.max(1080 / w, 1920 / h), 1, 3); cv.width = Math.round(w * k); cv.height = Math.round(h * k); const g = guide.classList.contains('on'); render(performance.now()); const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); cv.width = w; cv.height = h; render(performance.now()); guide.classList.toggle('on', g); return c; };
     st.swap = (a, b) => st.swapTo(a, b); resize(); next();
   }
 
   /* ---------- 拍照、紀念版、分享 ---------- */
   const shotImg = shot.querySelector('img'), tabs = [...shot.querySelectorAll('[data-v]')]; let urls = [];
   const blob = c => new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('blob'))), 'image/jpeg', 0.92));
+  let snapping = false;
   async function snap() {
-    if (!run?.take || photo || !dlg.classList.contains('ready')) return; const c = run.take(); navigator.vibrate?.(20); if (!still()) { const f = $('.ar2-flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+    if (!run?.take || photo || snapping || !dlg.classList.contains('ready')) return; snapping = true; let c; try { c = await run.take(); } finally { snapping = false; } if (!run) return; navigator.vibrate?.(20); if (!still()) { const f = $('.ar2-flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
     photo = { kind: cur, v: 'plain' }; shot.hidden = false; dlg.classList.add('shot'); const me = photo; const memo = await memory(c); const [a, b] = await Promise.all([blob(c), blob(memo)]); if (photo !== me) return;
     photo.files = { plain: new File([a], `中壢教會紀念襪-${KINDS[me.kind].name}.jpg`, { type: 'image/jpeg' }), memo: new File([b], `中壢教會140週年-${KINDS[me.kind].name}.jpg`, { type: 'image/jpeg' }) }; urls = [URL.createObjectURL(a), URL.createObjectURL(b)]; view('plain'); shot.querySelector('.ar2-share').focus();
   }

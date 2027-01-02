@@ -9,6 +9,7 @@
 | `pose.js` | 由 11 個關鍵點解出每隻腳的 3D 位置、角度與小腿方向 |
 | `mask.js` | 輪廓整理（補腳趾縫、柔邊）與真實明暗 |
 | `draw.js` | WebGL2 繪製：襪子網格、針織、羅紋、襪口、遮擋、光影 |
+| `think.js`、`worker.js` | 把認腳計算放到另一個執行緒，畫面和按鈕不會被卡住；Apple 的瀏覽器改在網頁裡算 |
 | `net.js` | TensorFlow.js 裁切版＋模型執行（由 esbuild 打包） |
 | `footnet.bin` | 認腳模型（自行訓練） |
 | `sock.bin`、`sock.json` | 襪子網格與關鍵點的位置 |
@@ -20,6 +21,6 @@
   - 推估的點：小腿下段、小腿中段。腳的遠近是以成人腳長約 24.5 公分推算。
 - 骨幹 MobileNetV3-Large 的 ImageNet 預訓練權重：torchvision，BSD-3-Clause。
 - 訓練圖：用 Blender 產生的第一人稱合成圖。人體是 MakeHuman（CC0），地板、布料和環境光是 Poly Haven（CC0）。
-- 真實照片：Open Images V7，影像 CC BY 2.0、標註 CC BY 4.0，只用來訓練，網站裡沒有放這些照片。
+- 真實照片：Open Images V7，影像 CC BY 2.0、標註 CC BY 4.0，只用來訓練，網站裡沒有放這些照片。標記逐張用眼睛檢查，只留下正確的；另外 23 張從沒拿來訓練，專門用來打分數。
 - TensorFlow.js 4.22.0：Apache-2.0。
 - 襪子花色：教會原有的設計圖 `media/merch/sock-*.webp`，沒有改動。

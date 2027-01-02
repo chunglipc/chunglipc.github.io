@@ -59,6 +59,12 @@ in vec2 q; out vec2 t; uniform vec4 fit; void main(){ t = q * .5 * fit.xy + fit.
 const BGF = `#version 300 es
 precision highp float; in vec2 t; out vec4 O; uniform sampler2D tex; void main(){ O = vec4(texture(tex, t).rgb, 1.); }`;
 
+/* 把鏡頭畫面的某一塊縮成模型輸入的大小：每格平均 16 個點，縮小後不會有雜點；超出畫面的地方填灰色 */
+const SMF = `#version 300 es
+precision highp float; in vec2 t; out vec4 O; uniform sampler2D tex; uniform vec4 crop; uniform vec2 px; void main(){ vec3 c = vec3(0.); for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { vec2 u = crop.xy + (vec2(t.x, t.y) + (vec2(i, j) - .5) * .5 * px) * crop.zw; vec2 k = step(vec2(0.), u) * step(u, vec2(1.)); c += mix(vec3(.467), texture(tex, u).rgb, k.x * k.y); } O = vec4(c * .25, 1.); }`;
+const SMV = `#version 300 es
+in vec2 q; out vec2 t; void main(){ t = q * .5 + .5; gl_Position = vec4(q, 0., 1.); }`;
+
 export async function makeDrawer(canvas, base, pics, ver = '') {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('webgl');
   const [J, B] = await Promise.all([fetch(base + 'sock.json' + ver).then(r => { if (!r.ok) throw new Error('sock'); return r.json(); }), fetch(base + 'sock.bin' + ver).then(r => { if (!r.ok) throw new Error('sock'); return r.arrayBuffer(); })]);
@@ -79,7 +85,7 @@ export async function makeDrawer(canvas, base, pics, ver = '') {
     const N = normals(P); for (let i = 0; i < N.length; i++) N[i] *= flip; bodies[k] = { P, N };
   }
   const prog = (v, f) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
-  const sock = prog(VS, FS), flat = prog(VS, FLAT), back = prog(BGV, BGF);
+  const sock = prog(VS, FS), flat = prog(VS, FLAT), back = prog(BGV, BGF), small = prog(SMV, SMF);
   const buf = () => gl.createBuffer(), grid = (rows, cols) => { const a = []; for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) { const p = j * cols + i, q = p + cols; a.push(p, q, p + 1, q, q + 1, p + 1); } return new Uint16Array(a); };
   const LN = 9, mk = (n, rows) => { const vao = gl.createVertexArray(), vb = buf(), ub = buf(), ib = buf(), data = new Float32Array(n * 6), ix = grid(rows, UN); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); gl.bindBuffer(gl.ARRAY_BUFFER, ub); gl.bufferData(gl.ARRAY_BUFFER, n * 8, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); return { vao, vb, ub, ib, data, n: ix.length }; };
   const put = (b, data, where = gl.ARRAY_BUFFER) => { gl.bindBuffer(where, b); gl.bufferSubData(where, 0, data); };
@@ -89,9 +95,10 @@ export async function makeDrawer(canvas, base, pics, ver = '') {
     const lu = new Float32Array(LN * UN * 2); for (let j = 0; j < LN; j++) for (let i = 0; i < UN; i++) { lu[(j * UN + i) * 2] = i / (UN - 1); lu[(j * UN + i) * 2 + 1] = j === 0 ? 1 : j === 1 ? 0.45 : 0; } put(f.leg.ub, lu);
     const ru = new Float32Array(3 * UN * 2); for (let j = 0; j < 3; j++) for (let i = 0; i < UN; i++) { ru[(j * UN + i) * 2] = i / (UN - 1); ru[(j * UN + i) * 2 + 1] = [1, 1, 0.1][j]; } put(f.rim.ub, ru);
   }
-  const qv = gl.createVertexArray(), qb = buf(); gl.bindVertexArray(qv); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const ql = gl.getAttribLocation(back.p, 'q'); gl.enableVertexAttribArray(ql); gl.vertexAttribPointer(ql, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+  const qv = gl.createVertexArray(), qb = buf(); gl.bindVertexArray(qv); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); for (const pr of [back, small]) { const ql = gl.getAttribLocation(pr.p, 'q'); gl.enableVertexAttribArray(ql); gl.vertexAttribPointer(ql, 2, gl.FLOAT, false, 0, 0); } gl.bindVertexArray(null);
   const tx = (w, h, mip) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const vid = tx(), mt = tx(), an = gl.getExtension('EXT_texture_filter_anisotropic'), T = {};
+  const slots = []; const slot = (i, w, h) => { const o = slots[i]; if (o && o.w === w && o.h === h) return o; const t = tx(), f = gl.createFramebuffer(), b = gl.createBuffer(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.bufferData(gl.PIXEL_PACK_BUFFER, w * h * 4, gl.DYNAMIC_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); return (slots[i] = { w, h, f, b, px: new Uint8Array(w * h * 4) }); };
   let vw = 720, vh = 1280, mw = 0, lost = false;
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
   /* 三款的花色一次載好，切換時只換貼圖。「我是主羊」有角的羊要朝外，所以左腳襪筒的圖案左右對調（下半部 CLPC 不動） */
@@ -147,6 +154,13 @@ export async function makeDrawer(canvas, base, pics, ver = '') {
   return {
     gl, kp: J.kp, knee: J.knee, get lost() { return lost; },
     frame(src, w, h) { vw = w; vh = h; gl.bindTexture(gl.TEXTURE_2D, vid); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); },
+    /* 讀回目前這一格的一塊或兩塊區域（影片像素 [x,y,w,h]），縮成 w×h。不會卡住網頁：顯示卡做好了才拿 */
+    async grab(crops, w, h) {
+      gl.activeTexture(gl.TEXTURE0); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.useProgram(small.p); gl.uniform1i(small.u.tex, 0); gl.uniform2f(small.u.px, 1 / w, 1 / h); gl.bindVertexArray(qv); gl.viewport(0, 0, w, h);
+      const L = crops.map((c, i) => { const o = slot(i, w, h); gl.bindTexture(gl.TEXTURE_2D, vid); gl.bindFramebuffer(gl.FRAMEBUFFER, o.f); gl.uniform4f(small.u.crop, c[0] / vw, c[1] / vh, c[2] / vw, c[3] / vh); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, o.b); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); return o; }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
+      const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (let n = 0; n < 400 && !lost; n++) { await new Promise(r => setTimeout(r, 1)); const k = gl.clientWaitSync(s, 0, 0); if (k === gl.ALREADY_SIGNALED || k === gl.CONDITION_SATISFIED) break; } gl.deleteSync(s); if (lost) throw new Error('lost');
+      for (const o of L) { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, o.b); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, o.px); } gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); return L.map(o => o.px);
+    },
     /* list：[{side, S(姿勢), alpha, snap, F:{m(RGBA 遮罩), w, h, crop}}] */
     draw(list, { kind, from = kind, mix = 1, foc, size = 1, e = 1, cast = [1, 1, 1], clip = true }) {
       if (lost) return; const W = canvas.width, H = canvas.height, k = Math.max(W / vw, H / vh);

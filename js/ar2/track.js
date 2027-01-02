@@ -50,7 +50,7 @@ export function makeTracker(net, kp, knee) {
   function decode(K, s) {
     const P = [], off = s > 0 ? 0 : 11; for (let k = 0; k < 11; k++) { const ch = off + k; let m = -1, b = 0; for (let i = ch, n = 0; n < kw * kh; i += 22, n++) if (K[i] > m) { m = K[i]; b = n; } const bx = b % kw, by = (b / kw) | 0; let x = 0, y = 0, q = 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const X = bx + i, Y = by + j; if (X < 0 || Y < 0 || X >= kw || Y >= kh) continue; const v = K[(Y * kw + X) * 22 + ch] ** 2; x += X * v; y += Y * v; q += v; } P.push([(x / q + 0.5) * 4, (y / q + 0.5) * 4, m]); } return P;   // 模型輸入的像素
   }
-  const FOOT = [0, 1, 2, 3, 4, 5, 6, 7, 8], hit = (P, c) => { let n = 0; for (const k of FOOT) if (P[k][2] > c) n++; return n; }, mean = P => FOOT.reduce((a, k) => a + P[k][2], 0) / 9;
+  const FOOT = [0, 1, 2, 3, 4, 5, 6, 7, 8], hit = (P, c) => { let n = 0; for (const k of FOOT) if (P[k][2] > c) n++; return n; }, avg = (P, L) => L.reduce((a, k) => a + P[k][2], 0) / L.length, mean = P => Math.max(avg(P, FOOT), avg(P, [0, 1, 2, 3, 4]) * 0.85);   // 褲管蓋住腳踝、腳跟時，看得到前腳掌就算
   const sizeOf = P => Math.max(Math.hypot(P[0][0] - P[8][0], P[0][1] - P[8][1]), 1.6 * Math.hypot(P[3][0] - P[4][0], P[3][1] - P[4][1]), 8);
 
   /* 模型跑完一格。crop：這次送進模型的範圍（影片像素 [x,y,w,h]）；carry：模型計算期間，每隻腳又移動了多少（光流） */
@@ -62,24 +62,24 @@ export function makeTracker(net, kp, knee) {
     for (let i = 0, j = 0; i < mw * mh; i++, j += 3) for (let c = 0; c < 3; c++) prob[c][i] += (M[j + c] - prob[c][i]) * kc[c];
     info.raw = { crop: crop.slice(), pts: cand };
     /* 輪廓裡真的有腳：腳背到腳趾之間要落在自己的輪廓上 */
-    const on = (P, ch) => { let s = 0; for (const [a, b, u] of [[5, 1, 0.3], [5, 1, 0.6], [5, 3, 0.5], [5, 4, 0.5], [5, 8, 0.3]]) { const x = (P[a][0] + (P[b][0] - P[a][0]) * u) / 2, y = (P[a][1] + (P[b][1] - P[a][1]) * u) / 2; s += prob[ch][clamp(y | 0, 0, mh - 1) * mw + clamp(x | 0, 0, mw - 1)]; } return s / 5; };
+    const on = (P, ch) => Math.max(part(P, ch, [[5, 1, 0.3], [5, 1, 0.6], [5, 3, 0.5], [5, 4, 0.5], [5, 8, 0.3]]), part(P, ch, [[1, 3, 0.3], [1, 3, 0.7], [1, 4, 0.5], [3, 4, 0.3], [3, 4, 0.7]])), part = (P, ch, L) => { let s = 0; for (const [a, b, u] of L) { const x = (P[a][0] + (P[b][0] - P[a][0]) * u) / 2, y = (P[a][1] + (P[b][1] - P[a][1]) * u) / 2; s += prob[ch][clamp(y | 0, 0, mh - 1) * mw + clamp(x | 0, 0, mw - 1)]; } return s / 5; };
     for (const s of [1, -1]) { const P = cand[s], c = mean(P), m = on(P, s > 0 ? 0 : 1); fresh[s] = { P, c, m, size: sizeOf(P), ok: hit(P, 0.25) >= 4 && c > (feet[s].on ? 0.22 : 0.3) && m > 0.3 }; }
-    /* 同一隻腳被同時當成左腳和右腳：留比較像的，已經在追蹤的優先 */
-    if (fresh[1].ok && fresh[-1].ok) { const a = fresh[1], b = fresh[-1]; let d = 0; for (const k of [1, 5, 8]) d += Math.hypot(a.P[k][0] - b.P[k][0], a.P[k][1] - b.P[k][1]) / 3; if (d < 0.3 * Math.min(a.size, b.size)) { const A = a.c + a.m * 0.5 + (feet[1].on ? 0.15 : 0), B = b.c + b.m * 0.5 + (feet[-1].on ? 0.15 : 0); (A > B ? b : a).ok = false; } }
+    /* 同一隻腳被同時當成左腳和右腳：留比較像的，已經在追蹤的優先。兩腳併攏時各有自己的輪廓，不算重複 */
+    if (fresh[1].ok && fresh[-1].ok) { const a = fresh[1], b = fresh[-1]; let d = 0; for (const k of [1, 5, 8]) d += Math.hypot(a.P[k][0] - b.P[k][0], a.P[k][1] - b.P[k][1]) / 3; if (d < (Math.min(a.m, b.m) > 0.6 ? 0.1 : 0.3) * Math.min(a.size, b.size)) { const A = a.c + a.m * 0.5 + (feet[1].on ? 0.15 : 0), B = b.c + b.m * 0.5 + (feet[-1].on ? 0.15 : 0); (A > B ? b : a).ok = false; } }
     const list = [];
     for (const s of [1, -1]) {
       const f = feet[s], c = fresh[s]; f.conf = c.c;
-      if (!c.ok) { f.miss += dt; f.good = 0; if (f.miss > 0.45) { f.target = 0; } if (f.miss > 1.2) { const k = blank(s); k.alpha = 0; feet[s] = k; } continue; }
+      if (!c.ok) { f.why = `點${c.c.toFixed(2)} 輪廓${c.m.toFixed(2)}`; f.miss += dt; f.good = 0; if (f.miss > 0.45) { f.target = 0; } if (f.miss > 1.2) { const k = blank(s); k.alpha = 0; feet[s] = k; } continue; }
       const cm = carry?.[s], px = c.P.map(([x, y, q]) => { const X = crop[0] + x / W * crop[2], Y = crop[1] + y / H * crop[3]; return cm ? [cm[0] * X - cm[1] * Y + cm[2], cm[1] * X + cm[0] * Y + cm[3], q] : [X, Y, q]; });
       const len = c.size / W * crop[2], jump = f.pts ? Math.hypot(px[5][0] - f.pts[5][0], px[5][1] - f.pts[5][1]) / len : 9;
       /* 突然跳到很遠的地方：要連續兩次都在那裡才相信 */
-      if (f.on && jump > 1.1 && f.miss < 0.4 && !(f.far && Math.hypot(px[5][0] - f.far[0], px[5][1] - f.far[1]) < len * 0.5)) { f.far = [px[5][0], px[5][1]]; f.miss += dt; continue; } f.far = null;
+      if (f.on && jump > 1.1 && f.miss < 0.4 && !(f.far && Math.hypot(px[5][0] - f.far[0], px[5][1] - f.far[1]) < len * 0.5)) { f.far = [px[5][0], px[5][1]]; f.why = '跳太遠'; f.miss += dt; continue; } f.far = null;
       if (!f.f || (f.on && jump > 1.1)) { f.f = c.P.map(() => [new Euro(0.7, 0.01), new Euro(0.7, 0.01)]); f.S = null; f.snap = true; }
       const scale = 300 / len; f.pts = px.map(([x, y, q], k) => { const w = clamp(q * 1.6, 0.05, 1); return [f.f[k][0].next(x, dt, w, scale), f.f[k][1].next(y, dt, w, scale), q]; });
       const n = f.pts.map(([x, y, q]) => [(x - vw / 2) / foc, (vh / 2 - y) / foc, q > 0.12 ? q : q * 0.2]);
       let S = f.S ? solver.refine(solver.make(f.S.q, f.S.t.slice(), f.S.flex, f.S.side), n, s, 7) : solver.fresh(n, s);
       if (f.S && (S.err > 0.03 || (f.tick = (f.tick || 0) + 1) % 20 === 0)) { const A = solver.fresh(n, s); if (A.err < S.err * 0.75) S = A; }
-      if (!S || S.err > 0.06) { f.miss += dt; continue; }
+      if (!S || S.err > 0.06) { f.why = `姿勢差${S ? S.err.toFixed(3) : ''}`; f.miss += dt; continue; }
       if (f.P0) { /* 角度：動得慢就慢慢跟，轉得快就跟緊 */ const a = qang(f.P0.q, S.q), k = clamp(1 - Math.exp(-dt * (3.5 + 70 * a)), 0, 1), kz = clamp(1 - Math.exp(-dt * (3 + 50 * Math.abs(S.t[2] - f.P0.t[2]) / 0.1)), 0, 1); const q = slerp(f.P0.q, S.q, a > 1.2 ? 1 : k), z = f.P0.t[2] + (S.t[2] - f.P0.t[2]) * kz, r = z / S.t[2]; S = Object.assign(solver.make(q, [S.t[0] * r, S.t[1] * r, z], f.P0.flex + (S.flex - f.P0.flex) * clamp(k * 0.8, 0, 1), f.P0.side + (S.side - f.P0.side) * clamp(k * 0.8, 0, 1)), { err: S.err }); }
       if (!f.on || !f.P0) f.snap = true; f.P0 = S; f.S = S; if (!f.on) f.id = ++uid; f.on = true; f.miss = 0; f.hid = false; f.good += 1; if (f.good >= 2 || c.c > 0.5) f.target = 1;
       const b = [1e9, 1e9, -1e9, -1e9]; for (const k of FOOT) { const x = c.P[k][0] / 2, y = c.P[k][1] / 2; b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } const g = c.size / 2 * 0.3; f.len = c.size / 2; f.box = [b[0] - g, b[1] - g, b[2] + g, b[3] + g]; list.push({ side: s, box: f.box, len: f.len });
@@ -98,7 +98,7 @@ export function makeTracker(net, kp, knee) {
     const Q = [e[3] * q[0] - e[2] * q[1], e[3] * q[1] + e[2] * q[0], e[3] * q[2] + e[2] * q[3], e[3] * q[3] - e[2] * q[2]]; f.S = f.P0 = Object.assign(solver.make(Q, [(X - vw / 2) / foc * Z, (vh / 2 - Y) / foc * Z, -Z], f.S.flex, f.S.side), { err: f.S.err });
     f.pts = f.pts.map(([px, py, q], i) => { const nx = m[0] * px - m[1] * py + m[2], ny = m[1] * px + m[0] * py + m[3]; f.f[i][0].shift(nx - px); f.f[i][1].shift(ny - py); return [nx, ny, q]; }); if (f.F) slide(f, m);
   }
-  const fade = dt => { for (const s of [1, -1]) { const f = feet[s]; f.alpha = clamp(f.alpha + ((f.target || 0) > f.alpha ? dt / 0.18 : -dt / (f.hid ? 0.12 : 0.35)), 0, 1); } };
+  const fade = dt => { for (const s of [1, -1]) { const f = feet[s], g = f.target || 0; f.alpha = g > f.alpha ? Math.min(g, f.alpha + dt / 0.18) : Math.max(g, f.alpha - dt / (f.hid ? 0.12 : 0.35)); } };
   /* 下一次要看的範圍：平常看整個畫面；腳太小時靠近一點看 */
   const full = ([x, y, w, h]) => { const A = W / H; if (w / h > A) { const q = w / A; return [x, y - (q - h) / 2, w, q]; } const q = h * A; return [x - (q - w) / 2, y, q, h]; };
   function crop(vis) {
@@ -112,16 +112,16 @@ export function makeTracker(net, kp, knee) {
 const LINES = [[0, 3], [2, 4], [3, 4], [0, 5], [2, 5], [5, 6], [5, 7], [3, 6], [4, 7], [1, 5]], GRID = []; for (let y = 0; y < 8; y++) for (let x = 0; x < 5; x++) GRID.push([(x + 0.5) / 5, (y + 0.5) / 8]);
 const compose = (m, p) => (p ? [m[0] * p[0] - m[1] * p[1], m[1] * p[0] + m[0] * p[1], m[0] * p[2] - m[1] * p[3] + m[2], m[1] * p[2] + m[0] * p[3] + m[3]] : m);
 export function makePipe(net, kp, knee) {
-  const T = makeTracker(net, kp, knee), W = net.w, H = net.h, flow = makeFlow(W, H), mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d', { willReadFrequently: true }); }, a = mk(), b = mk();
+  const T = makeTracker(net, kp, knee), W = net.w, H = net.h, flow = makeFlow(W, H);
   let vw = 0, vh = 0, view = null, crop = null, pv = null, pn = null, carry = {};
   const near = (p, q, t) => p && p.every((v, i) => Math.abs(v - q[i]) < q[2] * t);
-  const take = (x, src, c) => { if (c[0] < 0 || c[1] < 0 || c[0] + c[2] > vw || c[1] + c[3] > vh) { x.fillStyle = '#777'; x.fillRect(0, 0, W, H); } x.drawImage(src, 0, 0, vw, vh, -c[0] / c[2] * W, -c[1] / c[3] * H, vw / c[2] * W, vh / c[3] * H); return x.getImageData(0, 0, W, H).data; };
   return {
     T, get crop() { return crop; }, get size() { return [vw, vh]; },
-    grab(src, w, h, vis) {
+    /* D：畫布（已經放進這一格鏡頭畫面），由顯示卡縮小後讀回來 */
+    async grab(D, w, h, vis) {
       if (w !== vw || h !== vh) { vw = w; vh = h; T.reset(); crop = view = null; } const f = T.full(vis); if (!near(view, f, 0.002)) { view = f; flow.clear(); }
       const want = T.crop(vis); if (near(f, want, 0.1)) crop = f; else if (!near(crop, want, 0.12)) crop = want;
-      pv = take(a, src, view); pn = crop === f || near(crop, view, 0.002) ? pv : take(b, src, crop);
+      const one = crop === f || near(crop, view, 0.002), r = await D.grab(one ? [view] : [view, crop], W, H); pv = r[0]; pn = one ? pv : r[1];
     },
     still() { flow.clear(); },
     /* 每隻腳各自往前推；腳上紋理不夠時，用整個畫面的移動（手機在動）代替 */
