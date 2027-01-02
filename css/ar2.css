@@ -1,0 +1,92 @@
+/* 紀念襪相機試穿 v2：IG 限時動態的版面 */
+.ar2-on { overflow: hidden; }
+.ar2 { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0d0a08; color: #fff; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; --r: 0px; --sb: max(18px, env(safe-area-inset-bottom)); --st: max(12px, env(safe-area-inset-top)); }
+.ar2::backdrop { background: #0d0a08; }
+.ar2 [hidden] { display: none !important; }
+.ar2 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ar2 button:focus-visible { outline: 3px solid #ffb36b; outline-offset: 3px; }
+.ar2 svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ar2-stage { outline: 0; position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); background: #17110d; touch-action: none; }
+.ar2-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+.ar2.live .ar2-stage video { opacity: 1; }
+.ar2-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.ar2.ready .ar2-canvas { opacity: 1; }
+/* 上方：關閉、標題、說明 */
+.ar2-top { position: absolute; inset: 0 0 auto; display: grid; grid-template-columns: 48px 1fr 48px 48px; align-items: center; padding: var(--st) 10px 26px; background: linear-gradient(rgba(0,0,0,.5), transparent); pointer-events: none; }
+.ar2-top h2 { margin: 0; padding-left: 48px; font-size: 17px; font-weight: 800; letter-spacing: .04em; text-align: center; white-space: nowrap; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.ar2-top button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; pointer-events: auto; filter: drop-shadow(0 1px 4px rgba(0,0,0,.6)); }
+.ar2-top svg { width: 27px; height: 27px; }
+/* 還沒認到腳：簡單的雙腳輪廓 */
+.ar2-guide { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 0 24px 120px; text-align: center; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.ar2-guide.on { opacity: 1; }
+.ar2-guide svg { width: min(46vw, 24vh, 210px); stroke: rgba(255,255,255,.92); stroke-width: 3; stroke-dasharray: 9 8; filter: drop-shadow(0 1px 5px rgba(0,0,0,.5)); animation: ar2-breathe 2.4s ease-in-out infinite; }
+.ar2-guide p { margin: 0; font-size: 20px; font-weight: 800; text-shadow: 0 1px 8px rgba(0,0,0,.75); }
+.ar2-guide small { font-size: 16px; text-shadow: 0 1px 8px rgba(0,0,0,.8); visibility: hidden; }
+.ar2-guide.long small { visibility: visible; }
+@keyframes ar2-breathe { 50% { opacity: .55; } }
+.ar2-prog { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: conic-gradient(#ff8a3c calc(var(--p, .05) * 1turn), rgba(255,255,255,.22) 0); -webkit-mask: radial-gradient(closest-side, transparent 78%, #000 80%); mask: radial-gradient(closest-side, transparent 78%, #000 80%); animation: ar2-spin 1.5s linear infinite; pointer-events: none; }
+@keyframes ar2-spin { to { transform: rotate(1turn); } }
+/* 下方：選襪子，中間就是快門 */
+.ar2-bar { isolation: isolate; position: absolute; inset: auto 0 0; padding: 44px 0 var(--sb); background: linear-gradient(transparent, rgba(0,0,0,.55)); pointer-events: none; transition: opacity .2s; }
+.ar2-name { margin: 0 0 12px; font-size: 18px; font-weight: 800; letter-spacing: .04em; text-align: center; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.ar2-rail { position: relative; height: 92px; pointer-events: auto; touch-action: none; }
+.ar2-rail button { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px; padding: 0; border: 0; border-radius: 50%; background: none; transform: translateX(calc(var(--x, 0) * 1px)) scale(var(--s, 1)); transition: transform .24s cubic-bezier(.3,.9,.35,1), opacity .24s; }
+.ar2-rail button[data-p="-1"] { --x: -106; --s: .62; opacity: .92; }
+.ar2-rail button[data-p="1"] { --x: 106; --s: .62; opacity: .92; }
+.ar2-rail button::before { content: ''; position: absolute; inset: 0; border: 5px solid #fff; border-radius: 50%; opacity: 0; transition: opacity .2s; box-shadow: 0 2px 14px rgba(0,0,0,.35); }
+.ar2-rail button[data-p="0"] { z-index: 1; }
+.ar2-rail button[data-p="0"]::before { opacity: 1; }
+.ar2-rail button[data-p="0"]:active { --s: .92; }
+.ar2-rail span { position: absolute; inset: 9px; border-radius: 50%; background: url(../media/merch/ar2-thumbs.webp) 0 0 / 300% 100%; }
+.ar2-rail [data-k="sheep"] span { background-position: 50% 0; }
+.ar2-rail [data-k="water"] span { background-position: 100% 0; }
+.ar2-rail button[style*="--wrap: 1"] { transition: opacity .24s; animation: ar2-wrap .24s; }
+@keyframes ar2-wrap { from { opacity: 0; } }
+.ar2-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.ar2-flash.go { animation: ar2-flash .32s ease-out; }
+@keyframes ar2-flash { from { opacity: .85; } }
+/* 說明、進階調整、訊息 */
+.ar2-sheet, .ar2-panel { z-index: 2; position: absolute; left: 50%; width: min(400px, calc(100% - 32px)); transform: translateX(-50%); box-sizing: border-box; padding: 22px; border-radius: 22px; background: rgba(28,21,17,.94); box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+.ar2-sheet { top: calc(var(--st) + 56px); max-height: calc(100% - 140px); overflow: auto; }
+.ar2-panel { top: 46%; transform: translate(-50%, -50%); text-align: center; max-height: calc(100% - 150px); overflow: auto; }
+.ar2-sheet h3, .ar2-panel h3 { margin: 0 0 10px; font-size: 21px; font-weight: 900; color: #fff; }
+.ar2-sheet ol { margin: 0 0 12px; padding-left: 1.4em; font-size: 17px; line-height: 1.9; }
+.ar2-sheet p, .ar2-panel p { margin: 0 0 10px; font-size: 17px; line-height: 1.7; color: #f0e6de; }
+.ar2-panel > svg { width: 44px; height: 44px; color: #ff9a4d; margin-bottom: 6px; }
+.ar2-panel div, .ar2-more div { display: grid; gap: 10px; margin-top: 14px; }
+.ar2-sheet button, .ar2-panel button { min-height: 50px; padding: 0 18px; border: 0; border-radius: 25px; background: rgba(255,255,255,.15); font-size: 17px; font-weight: 700; }
+.ar2-ok { width: 100%; margin-top: 10px; }
+.ar2-sheet .ar2-ok, .ar2-panel .main { background: #d9560f; color: #fff; }
+.ar2-more label { display: grid; gap: 8px; font-size: 17px; }
+.ar2-more input { width: 100%; height: 40px; margin: 0; accent-color: #ff8a3c; }
+.ar2-more [aria-pressed="true"] { background: #fff; color: #2a1b12; }
+/* 拍好的照片 */
+.ar2-shot { z-index: 3; position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto auto; gap: 12px; justify-items: center; box-sizing: border-box; padding: var(--st) 14px var(--sb); background: #0d0a08; }
+.ar2-shot img { min-height: 0; max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; border-radius: 16px; -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; }
+.ar2-shot img:not([src]) { visibility: hidden; }
+.ar2-tabs { display: flex; padding: 4px; border-radius: 24px; background: rgba(255,255,255,.14); }
+.ar2-tabs button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 21px; background: none; font-size: 16px; font-weight: 700; }
+.ar2-tabs [aria-pressed="true"] { background: #fff; color: #2a1b12; }
+.ar2-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: min(420px, 100%); }
+.ar2-acts button { display: grid; justify-items: center; gap: 4px; min-height: 64px; padding: 8px 0; border: 0; border-radius: 14px; background: none; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.ar2-acts svg { width: 28px; height: 28px; }
+.ar2-acts .ar2-share { color: #ffa35c; }
+.ar2-note { z-index: 4; position: absolute; left: 50%; bottom: 190px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px); margin: 0; padding: 10px 18px; border-radius: 22px; background: rgba(0,0,0,.78); font-size: 16px; text-align: center; }
+/* 除錯（?debugAR=1） */
+.ar2-dbg, .ar2-dbgt { position: absolute; inset: 0; pointer-events: none; }
+.ar2-dbgt { inset: 74px auto auto 8px; margin: 0; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.6); color: #d8ffd8; font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; }
+.ar2-dbgb { position: absolute; left: 8px; bottom: 200px; padding: 8px 12px; border: 1px solid #fff8; border-radius: 8px; background: rgba(0,0,0,.6); font-size: 13px !important; }
+/* 平板、電腦：中間 9:16 */
+@media (min-width: 620px) and (min-height: 560px) {
+  .ar2 { --r: 24px; }
+  .ar2-stage, .ar2-top, .ar2-bar, .ar2-shot { left: 50%; right: auto; width: min(100vw, calc((100dvh - 32px) * 9 / 16)); transform: translateX(-50%); }
+  .ar2-stage { top: 16px; bottom: 16px; } .ar2-top { top: 16px; border-radius: 24px 24px 0 0; } .ar2-bar { bottom: 16px; border-radius: 0 0 24px 24px; } .ar2-shot { top: 16px; bottom: 16px; border-radius: 24px; }
+}
+/* 手機橫放：選擇列移到右邊 */
+@media (orientation: landscape) and (max-height: 559px) {
+  .ar2-bar { inset: 0 0 0 auto; width: 128px; padding: 0 env(safe-area-inset-right) 0 0; background: linear-gradient(90deg, transparent, rgba(0,0,0,.5)); display: grid; align-content: center; }
+  .ar2-rail { height: 250px; } .ar2-rail button { transform: translateY(calc(var(--x, 0) * .84px)) scale(var(--s, 1)); } .ar2-name { order: 2; margin: 0; font-size: 16px; }
+  .ar2-top { padding-right: 128px; } .ar2-sheet, .ar2-panel { left: calc(50% - 64px); width: min(520px, calc(100% - 180px)); top: 50%; transform: translate(-50%, -50%); max-height: calc(100% - 20px); padding: 14px 18px; } .ar2-panel > svg { display: none; } .ar2-panel div { grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 8px; } .ar2-sheet ol { line-height: 1.6; } .ar2-guide { padding: 30px 130px 0 24px; } .ar2-guide svg { width: 110px; } .ar2-shot { grid-template: 1fr 1fr / 1fr auto; } .ar2-shot img { grid-row: 1 / 3; } .ar2-tabs { align-self: end; } .ar2-acts { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .ar2 *, .ar2 { animation-duration: .01s !important; transition-duration: .01s !important; } }
+.a11y-motion .ar2 * { animation: none !important; transition: none !important; }
